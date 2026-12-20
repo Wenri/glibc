@@ -242,6 +242,7 @@ tests := \
   bug-regex36 \
   bug-regex37 \
   bug-regex38 \
+  bug-regex40 \
   regexbug1 \
   runptests \
   runtests \
@@ -309,6 +310,7 @@ tests := \
   tst-regcomp-truncated \
   tst-regex \
   tst-regex2 \
+  tst-regexec-regs-free \
   tst-regexloc \
   tst-rxspencer \
   tst-rxspencer-no-utf8 \

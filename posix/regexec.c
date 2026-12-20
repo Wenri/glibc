@@ -476,6 +476,7 @@ re_copy_regs (struct re_registers *regs, regmatch_t *pmatch, Idx nregs,
       if (__glibc_unlikely (regs->end == NULL))
 	{
 	  re_free (regs->start);
+	  regs->start = NULL;
 	  return REGS_UNALLOCATED;
 	}
       regs->num_regs = need_regs;
@@ -488,16 +489,14 @@ re_copy_regs (struct re_registers *regs, regmatch_t *pmatch, Idx nregs,
 	{
 	  regoff_t *new_start = re_realloc (regs->start, regoff_t, need_regs);
 	  regoff_t *new_end;
-	  if (__glibc_unlikely (new_start == NULL))
-	    return REGS_UNALLOCATED;
+	  if (new_start != NULL)
+	    regs->start = new_start;
 	  new_end = re_realloc (regs->end, regoff_t, need_regs);
-	  if (__glibc_unlikely (new_end == NULL))
-	    {
-	      re_free (new_start);
-	      return REGS_UNALLOCATED;
-	    }
-	  regs->start = new_start;
-	  regs->end = new_end;
+	  if (new_end != NULL)
+	    regs->end = new_end;
+	  if (__glibc_unlikely (new_start == NULL
+				|| new_end == NULL))
+	    return REGS_UNALLOCATED;
 	  regs->num_regs = need_regs;
 	}
     }
@@ -1072,13 +1071,13 @@ check_matching (re_match_context_t *mctx, bool fl_longest_match,
 	  at_init_state = false;
 	  err = check_subexp_matching_top (mctx, &cur_state->nodes, 0);
 	  if (__glibc_unlikely (err != REG_NOERROR))
-	    return err;
+	    return -2;
 
 	  if (cur_state->has_backref)
 	    {
 	      err = transit_state_bkref (mctx, &cur_state->nodes);
 	      if (__glibc_unlikely (err != REG_NOERROR))
-		return err;
+		return -2;
 	    }
 	}
     }
