@@ -61,7 +61,7 @@ static const struct envvar_t filtered_envvars[] =
   { "LD_LIBRARY_PATH",         FILTERED_VALUE },
   { "LD_PRELOAD",              FILTERED_VALUE },
   { "LD_PROFILE",              PROFILE_LIB },
-  { "LD_PROFILE_OUTPUT",       "/data/data/com.termux.nix/files/usr/var/tmp" },      /* Not actually used.  */
+  { "LD_PROFILE_OUTPUT",       "/data/data/com.termux.nix/files/var/tmp" },      /* Not actually used.  */
   { "MALLOC_ARENA_MAX",        FILTERED_VALUE },
   { "MALLOC_PERTURB_",         FILTERED_VALUE },
   { "MALLOC_TRACE",            FILTERED_VALUE },

@@ -91,12 +91,27 @@ bool fakechroot_localdir (const char *);
 /* Compile-time constant for ANDROID_BASE length */
 #define ANDROID_BASE_LEN (sizeof(ANDROID_BASE) - 1)
 
-static inline void narrow_chroot_path(char *path)
-{
-    if (path == NULL || *path == '\0') {
-        return;
-    }
+/* PATH names DIR or something below it.  */
+#define PATH_IS_BELOW(path, dir) \
+    (strncmp((path), (dir), sizeof(dir) - 1) == 0 \
+     && ((path)[sizeof(dir) - 1] == '/' || (path)[sizeof(dir) - 1] == '\0'))
 
+/* The name of PATH in here: what follows ANDROID_BASE, or NULL if PATH keeps
+ * the name it has.  This is the only place that decides it.
+ *
+ * ANDROID_BASE is the app's files directory, with two parts that are special:
+ *
+ *  - The home directory keeps its real name.  Programs that make system calls
+ *    of their own live in it as well (Bun, Go, everything of Android's), and
+ *    they cannot open a /home/... that git or pwd printed.  Translation the
+ *    other way is not affected: a /home/... given to us is found.
+ *
+ *  - files/usr is the app's own $PREFIX, and was ANDROID_BASE itself until
+ *    2.44.  Symbolic links made back then, in the store above all, still point
+ *    to files/usr/nix/... and so on, where there are links to the directories
+ *    of today.  What they name is /nix/..., not /usr/nix/...  */
+static inline const char *chroot_name(const char *path)
+{
     /* ANDROID_DISABLE_NARROW: suppress prefix stripping in libc-level
      * readback paths (getcwd, readlink, etc.).  Callers that mix libc
      * calls with direct syscalls (e.g. Bun's Zig-based module resolver)
@@ -114,23 +129,31 @@ static inline void narrow_chroot_path(char *path)
      * common/pkgs/proot-android.nix, and deliberately unset in
      * hosts/nix-on-droid/home.nix, so the two repos must move together with the
      * android-glibc.nix pin.  go-proot calls it REQUIRED.  */
-    if (getenv("ANDROID_DISABLE_NARROW")) {
-        return;
+    if (!PATH_IS_BELOW(path, ANDROID_BASE) || getenv("ANDROID_DISABLE_NARROW")) {
+        return NULL;
     }
 
-    char *fakechroot_ptr = strstr(path, ANDROID_BASE);
-    if (fakechroot_ptr != path) {
-        return;
+    path += ANDROID_BASE_LEN;
+    if (*path == '\0') {
+        return "/";
     }
-
-    const size_t path_len = strlen(path);
-
-    if (path_len == ANDROID_BASE_LEN) {
-        path[0] = '/';
-        path[1] = '\0';
+    if (PATH_IS_BELOW(path, "/home")) {
+        return NULL;
     }
-    else if (path[ANDROID_BASE_LEN] == '/') {
-        memmove(path, path + ANDROID_BASE_LEN, 1 + path_len - ANDROID_BASE_LEN);
+    if (PATH_IS_BELOW(path, "/usr/nix") || PATH_IS_BELOW(path, "/usr/etc")
+        || PATH_IS_BELOW(path, "/usr/tmp") || PATH_IS_BELOW(path, "/usr/dev")
+        || PATH_IS_BELOW(path, "/usr/root")) {
+        return path + sizeof("/usr") - 1;
+    }
+    return path;
+}
+
+static inline void narrow_chroot_path(char *path)
+{
+    const char *name;
+
+    if (path != NULL && (name = chroot_name(path)) != NULL) {
+        memmove(path, name, strlen(name) + 1);
     }
 }
 

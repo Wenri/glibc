@@ -41,17 +41,7 @@ wrapper(glob64, int, (const char * pattern, int flags, int (* errfunc) (const ch
 
     /* Strip ANDROID_BASE prefix from results */
     for (i = 0; i < pglob->gl_pathc; i++) {
-        char tmp[FAKECHROOT_PATH_MAX], *tmpptr;
-
-        strcpy(tmp, pglob->gl_pathv[i]);
-
-        const char *ptr = strstr(tmp, ANDROID_BASE);
-        if (ptr != tmp) {
-            tmpptr = tmp;
-        } else {
-            tmpptr = tmp + ANDROID_BASE_LEN;
-        }
-        strcpy(pglob->gl_pathv[i], tmpptr);
+        narrow_chroot_path(pglob->gl_pathv[i]);
     }
     return rc;
 }

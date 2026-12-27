@@ -182,7 +182,7 @@ find_sgid_group (gid_t *target, const char *name)
 {
   /* Do not use getgrname_r because it does not work in statically
      linked binaries if the system libc is different.  */
-  FILE *fp = fopen ("/data/data/com.termux.nix/files/usr/etc/group", "rce");
+  FILE *fp = fopen ("/data/data/com.termux.nix/files/etc/group", "rce");
   if (fp == NULL)
     return false;
   __fsetlocking (fp, FSETLOCKING_BYCALLER);

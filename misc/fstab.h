@@ -45,8 +45,8 @@
  * if type is "rq", then use concatenation of fs_file and "quotas" to locate
  * quota file.
  */
-#define	_PATH_FSTAB	"/data/data/com.termux.nix/files/usr/etc/fstab"
-#define	FSTAB		"/data/data/com.termux.nix/files/usr/etc/fstab"	/* deprecated */
+#define	_PATH_FSTAB	"/data/data/com.termux.nix/files/etc/fstab"
+#define	FSTAB		"/data/data/com.termux.nix/files/etc/fstab"	/* deprecated */
 
 #define	FSTAB_RW	"rw"		/* read/write device */
 #define	FSTAB_RQ	"rq"		/* read/write with quotas */

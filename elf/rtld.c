@@ -1849,7 +1849,7 @@ dl_main (const ElfW(Phdr) *phdr,
      program run under THIS loader exercises the in-glibc wrappers alone.
      Anything that genuinely needs a preload with this loader can use
      ld-nix.so.preload, which nothing writes today.  */
-  static const char preload_file[] = "/data/data/com.termux.nix/files/usr/etc/ld-nix.so.preload";
+  static const char preload_file[] = "/data/data/com.termux.nix/files/etc/ld-nix.so.preload";
   if (__glibc_unlikely (__access (preload_file, R_OK) == 0))
     {
       /* Read the contents of the file.  */

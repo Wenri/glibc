@@ -22,7 +22,7 @@
 /* nix-on-droid: Path translation for Android environment.
 
    On Android, the Nix store is not at /nix/store but at:
-   /data/data/com.termux.nix/files/usr/nix/store
+   /data/data/com.termux.nix/files/nix/store
 
    ELF binaries from nixpkgs binary cache have hardcoded /nix/store paths
    in their RPATH/RUNPATH. This module intercepts library path lookups
@@ -53,7 +53,7 @@
 
 /* Android glibc library path - set via CFLAGS at build time.
    Format: full path to android glibc lib directory, e.g.
-   /data/data/com.termux.nix/files/usr/nix/store/XXX-glibc-2.42-a1/lib  */
+   /data/data/com.termux.nix/files/nix/store/XXX-glibc-2.42-a1/lib  */
 #ifndef ANDROID_GLIBC_LIB
 #define ANDROID_GLIBC_LIB NULL
 #endif

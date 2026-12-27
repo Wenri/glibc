@@ -190,7 +190,7 @@ static int is_direct_exec_interp(const char *interp)
     }
 
     /* nix-ld shim path (patched nix binaries) */
-    if (strcmp(interp, "/data/data/com.termux.nix/files/usr/lib/ld-linux-aarch64.so.1") == 0) {
+    if (strcmp(interp, ANDROID_BASE "/lib/ld-linux-aarch64.so.1") == 0) {
         return 1;
     }
 

@@ -29,7 +29,8 @@ wrapper(readlink, READLINK_TYPE_RETURN, (const char * path, char * buf, READLINK
 {
     char fakechroot_buf[FAKECHROOT_PATH_MAX];
     int linksize;
-    char tmp[FAKECHROOT_PATH_MAX], *tmpptr;
+    char tmp[FAKECHROOT_PATH_MAX];
+    const char *name;
 
     debug("readlink(\"%s\", &buf, %zd)", path, bufsiz);
     if (!strcmp(path, "/etc/malloc.conf")) {
@@ -43,31 +44,16 @@ wrapper(readlink, READLINK_TYPE_RETURN, (const char * path, char * buf, READLINK
     }
     tmp[linksize] = '\0';
 
-    /* Strip ANDROID_BASE prefix from symlink target if present.
-     * ANDROID_DISABLE_NARROW suppresses this strip (see wrapper.h). */
-    if (getenv("ANDROID_DISABLE_NARROW")) {
-        tmpptr = tmp;
+    if ((name = chroot_name(tmp)) != NULL) {
+        linksize = strlen(name);
     }
     else {
-        tmpptr = strstr(tmp, ANDROID_BASE);
-        if (tmpptr != tmp) {
-            tmpptr = tmp;
-        }
-        else if (tmp[ANDROID_BASE_LEN] == '\0') {
-            tmpptr = "/";
-            linksize = 1;
-        }
-        else if (tmp[ANDROID_BASE_LEN] == '/') {
-            tmpptr = tmp + ANDROID_BASE_LEN;
-            linksize -= ANDROID_BASE_LEN;
-        }
-        else {
-            tmpptr = tmp;
-        }
+        name = tmp;
     }
+
     if ((size_t)linksize > bufsiz) {
         linksize = bufsiz;
     }
-    strncpy(buf, tmpptr, linksize);
+    memcpy(buf, name, linksize);
     return linksize;
 }

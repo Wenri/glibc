@@ -22,7 +22,7 @@
 #include <not-cancel.h>
 #include <stdbool.h>
 
-#define HOSTIDFILE "/data/data/com.termux.nix/files/usr/etc/hostid"
+#define HOSTIDFILE "/data/data/com.termux.nix/files/etc/hostid"
 
 #ifdef SET_PROCEDURE
 int

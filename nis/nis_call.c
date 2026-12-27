@@ -592,7 +592,7 @@ nis_server_cache_search (const_nis_name name, int search_parent,
   struct stat64 st;
 
   int saved_errno = errno;
-  if (stat64 ("/data/data/com.termux.nix/files/usr/var/nis/NIS_COLD_START", &st) < 0)
+  if (stat64 ("/data/data/com.termux.nix/files/var/nis/NIS_COLD_START", &st) < 0)
     st.st_mtime = nis_cold_start_mtime + 1;
   __set_errno (saved_errno);
 

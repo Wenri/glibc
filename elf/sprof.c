@@ -804,8 +804,8 @@ load_profdata (const char *name, struct shobj *shobj)
       /* A file with the given name does not exist in the current
 	 directory, try it in the default location where the profiling
 	 files are created.  */
-      ext_name = (char *) alloca (strlen (name) + sizeof "/data/data/com.termux.nix/files/usr/var/tmp/");
-      stpcpy (stpcpy (ext_name, "/data/data/com.termux.nix/files/usr/var/tmp/"), name);
+      ext_name = (char *) alloca (strlen (name) + sizeof "/data/data/com.termux.nix/files/var/tmp/");
+      stpcpy (stpcpy (ext_name, "/data/data/com.termux.nix/files/var/tmp/"), name);
       name = ext_name;
 
       fd = open (ext_name, O_RDONLY);

@@ -64,7 +64,7 @@ support_nscd_start (void)
 
   /* Create the directory for the persistent database files.  Without
      this, nscd cannot create the shared memory mappings.  */
-  xmkdirp ("/data/data/com.termux.nix/files/usr/var/db/nscd", 0755);
+  xmkdirp ("/data/data/com.termux.nix/files/var/db/nscd", 0755);
 
   char *nscd_path = xasprintf ("%s/nscd/nscd", support_objdir_root);
   char *args[] = { nscd_path, (char *) "--foreground",

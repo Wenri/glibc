@@ -160,14 +160,14 @@ struct database_dyn
 
 
 /* Paths of the file for the persistent storage.  */
-#define _PATH_NSCD_PASSWD_DB	"/data/data/com.termux.nix/files/usr/var/db/nscd/passwd"
-#define _PATH_NSCD_GROUP_DB	"/data/data/com.termux.nix/files/usr/var/db/nscd/group"
-#define _PATH_NSCD_HOSTS_DB	"/data/data/com.termux.nix/files/usr/var/db/nscd/hosts"
-#define _PATH_NSCD_SERVICES_DB	"/data/data/com.termux.nix/files/usr/var/db/nscd/services"
-#define _PATH_NSCD_NETGROUP_DB	"/data/data/com.termux.nix/files/usr/var/db/nscd/netgroup"
+#define _PATH_NSCD_PASSWD_DB	"/data/data/com.termux.nix/files/var/db/nscd/passwd"
+#define _PATH_NSCD_GROUP_DB	"/data/data/com.termux.nix/files/var/db/nscd/group"
+#define _PATH_NSCD_HOSTS_DB	"/data/data/com.termux.nix/files/var/db/nscd/hosts"
+#define _PATH_NSCD_SERVICES_DB	"/data/data/com.termux.nix/files/var/db/nscd/services"
+#define _PATH_NSCD_NETGROUP_DB	"/data/data/com.termux.nix/files/var/db/nscd/netgroup"
 
 /* Path used when not using persistent storage.  */
-#define _PATH_NSCD_XYZ_DB_TMP	"/data/data/com.termux.nix/files/usr/var/run/nscd/dbXXXXXX"
+#define _PATH_NSCD_XYZ_DB_TMP	"/data/data/com.termux.nix/files/var/run/nscd/dbXXXXXX"
 
 /* Maximum alignment requirement we will encounter.  */
 #define BLOCK_ALIGN_LOG 3

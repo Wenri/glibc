@@ -12,7 +12,7 @@
  * BUILD AND RUN.  Both halves matter, and getting either wrong makes every
  * probe pass against the wrong libc:
  *
- *   A=/data/data/com.termux.nix/files/usr
+ *   A=/data/data/com.termux.nix/files
  *   gcc -O0 -g -o exec-test exec-test.c \
  *       -Wl,--dynamic-linker=$A<fc>/lib/ld-linux-aarch64.so.1 \
  *       -Wl,-rpath,$A<fc>/lib

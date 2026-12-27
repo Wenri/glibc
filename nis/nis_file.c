@@ -72,7 +72,7 @@ write_nis_obj (const char *name, const void *obj, iofct_t writefct)
 }
 
 
-static const char cold_start_file[] = "/data/data/com.termux.nix/files/usr/var/nis/NIS_COLD_START";
+static const char cold_start_file[] = "/data/data/com.termux.nix/files/var/nis/NIS_COLD_START";
 
 directory_obj *
 readColdStartFile (void)
