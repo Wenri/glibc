@@ -1,0 +1,49 @@
+# What check-patches.sh finds different from Termux's and nixpkgs' patches, and
+# why that is right.  PATCH FILE, then the reason.  For glibc 2.44.
+
+# Both name the same files in /etc, each in its own way.  In here they have the
+# names nixpkgs gives them (ld-nix.so.preload, bin and usr/bin for getconf),
+# under the prefix, where Termux has them.
+termux/set-dirs.patch elf/ldconfig.c
+termux/set-dirs.patch elf/rtld.c
+termux/set-dirs.patch sysdeps/generic/dl-cache.h
+termux/set-dirs.patch sysdeps/unix/confstr.h
+nixpkgs/dont-use-system-ld-so-cache.patch elf/ldconfig.c
+nixpkgs/dont-use-system-ld-so-cache.patch sysdeps/generic/dl-cache.h
+nixpkgs/dont-use-system-ld-so-preload.patch elf/rtld.c
+nixpkgs/fix_path_attribute_in_getconf.patch sysdeps/unix/confstr.h
+
+# Termux hands syscall() the number of arguments as its first argument, which
+# INLINE_SYSCALL took and syscall() does not.  In here it is left out.
+termux/set-fakesyscalls.patch sysdeps/unix/sysv/linux/local-setxid.h
+termux/set-fakesyscalls.patch sysdeps/unix/sysv/linux/mq_open.c
+termux/set-fakesyscalls.patch sysdeps/unix/sysv/linux/setegid.c
+termux/set-fakesyscalls.patch sysdeps/unix/sysv/linux/seteuid.c
+termux/set-fakesyscalls.patch sysdeps/unix/sysv/linux/setgid.c
+termux/set-fakesyscalls.patch sysdeps/unix/sysv/linux/setregid.c
+termux/set-fakesyscalls.patch sysdeps/unix/sysv/linux/setresgid.c
+termux/set-fakesyscalls.patch sysdeps/unix/sysv/linux/setresuid.c
+termux/set-fakesyscalls.patch sysdeps/unix/sysv/linux/setreuid.c
+termux/set-fakesyscalls.patch sysdeps/unix/sysv/linux/setuid.c
+
+# The path wrappers take over the public name, so the alias these patches end
+# with is under IS_IN (rtld) in here.  The change itself is there.
+termux/faccessat.c.patch sysdeps/unix/sysv/linux/faccessat.c
+termux/fchmodat.c.patch sysdeps/unix/sysv/linux/fchmodat.c
+termux/fstatat64.c.patch sysdeps/unix/sysv/linux/fstatat64.c
+termux/set-fakesyscalls.patch sysdeps/unix/sysv/linux/statx.c
+
+# Written for 2.39 and applied by Termux with fuzz.  clone3 is gone from
+# spawni.c in here as well; the i386 list is not built for any phone.
+termux/disable-clone3.patch sysdeps/unix/sysv/linux/spawni.c
+termux/i386-syscalls.list.patch sysdeps/unix/sysv/linux/i386/syscalls.list
+
+# The release branch includes sysdep-cancel.h there, Termux's 2.44 sysdep.h.
+termux/set-fakesyscalls.patch sysdeps/unix/sysv/linux/epoll_pwait2.c
+
+# The same three conditions, with the context of the release branch.
+nixpkgs/0001-aarch64-math-vector.h-add-NVCC-include-guard.patch sysdeps/aarch64/fpu/bits/math-vector.h
+
+# A whole file of Termux.  In here it is renamed out of the way, so that the
+# path wrapper is the public syscall() and this is what it calls.
+termux/syscall.c sysdeps/unix/sysv/linux/syscall.c
