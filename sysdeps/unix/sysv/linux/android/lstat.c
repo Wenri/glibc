@@ -33,16 +33,9 @@ wrapper(lstat, int, (const char * filename, struct stat * buf))
     char abs_filename[FAKECHROOT_PATH_MAX];
     debug("lstat(\"%s\", &buf)", filename);
 
-    if (!fakechroot_localdir(filename)) {
-        if (filename != NULL) {
-            /* ADAPTED FOR GLIBC: rel2abs signals failure with NULL and does not
-               write ABS_FILENAME; upstream points FILENAME at it regardless.
-               lstat64.c:47 already checks -- match it.  */
-            if (rel2abs(filename, abs_filename) == NULL) {
-                return -1;
-            }
-            filename = abs_filename;
-        }
+    if (filename != NULL
+        && (filename = expand_chroot_path(filename, abs_filename)) == NULL) {
+        return -1;
     }
 
     return lstat_rel(filename, buf);

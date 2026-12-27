@@ -376,20 +376,18 @@ __spawnix (int *pid, const char *file,
                                                  really is disabled: ctx is
                                                  address-taken at :291, so the
                                                  callee cannot build in place.
-       rel2abs        cwd[PATH_MAX-1]    4,160   rel2abs.c:35 (48 + 4,112)
-       fakechroot_localdir              ~4,176   libfakechroot.c:148
        fakechroot_debug newfmt[2048]     2,400   libfakechroot.c:98 -- the frame
                                                  is allocated BEFORE the getenv
                                                  test at :104, so it is paid
                                                  even with debugging off
-       snprintf -> __vfprintf_internal  ~1,600   rel2abs.c:56
                                        -------
-                                       ~41,920
+                                       ~32,000
 
-     against the 36,864 bytes the line above yields on a 4KiB-page device --
+     (~42,000 while every relative path was made absolute in there) against the
+     36,864 bytes the line above yields on a 4KiB-page device --
      plus three VLAs in execve.c (:552, :553, :567) scaling with argc, envc and
-     the preserved-environment strings.  So this overflows by ~5KiB in the
-     SIMPLEST case; it is not a margin question.  On a 16KiB-page device
+     the preserved-environment strings.  So it used to overflow in the
+     SIMPLEST case, and still does with a large environment.  On a 16KiB-page device
      ALIGN_UP rounds to 49,152 and it happens to fit, which is the worst
      possible failure mode: correct on one phone, silent corruption on another.
 

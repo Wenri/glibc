@@ -989,7 +989,7 @@ endif # $(subdir) == string
 # Sources are a byte-for-byte vendor import under android/ (see
 # nix-on-droid/docs/ANDROID-GLIBC.md); the fc-*.c files here are the build-visible
 # wrappers.  Every build-visible source is fc-PREFIXED and lives here, NOT in
-# the module directory, and there is deliberately NO vpath: the module holds 164
+# the module directory, and there is deliberately NO vpath: the module holds 161
 # files named after libc functions (getcwd.c, opendir.c, ...), so a vpath makes
 # them silently SHADOW glibc's own sources of the same name.  That is invisible
 # until a shadowed routine happens to be wired -- it first showed up as
@@ -1081,8 +1081,10 @@ sysdep_routines += $(android-syscall-$(subdir))
 
 # Support objects: compiled the same way, but they take over no glibc name, so
 # no glibc source is renamed for them -- they only need the include path.
-android-support-io      := libfakechroot rel2abs getcwd_real dedotdot \
-                              rel2absat selfexe
+# Keep the continuation line: verify-fc.sh reads a table up to the first line
+# that ends in something other than a backslash, and an empty line is not one.
+android-support-io      := libfakechroot dedotdot \
+                              selfexe
 
 android-wrappers := $(android-wrappers-$(subdir))
 android-objs     := $(android-wrappers) $(android-support-$(subdir))
@@ -1135,8 +1137,8 @@ ifneq ($(boost-pp-inc),)
 android-inc += -isystem $(boost-pp-inc)
 endif
 
-# --- shims: 113 generated, 6 checked in ------------------------------------
-# 113 wrappers + 6 support objects = 119, minus the 6 in android-shim-hand.
+# --- shims: 110 generated, 6 checked in ------------------------------------
+# 113 wrappers + 3 support objects = 116, minus the 6 in android-shim-hand.
 # (Was 106/111 until verify-fc.sh's table regex was corrected: [a-z]* never
 # matched android-wrappers-stdio-common, so six wrappers were uncounted AND
 # unverified by check 3.)
@@ -1146,12 +1148,12 @@ endif
 #
 # A shim's whole job is to be the build-visible file that #includes a vendor
 # body (the module is deliberately off the source path -- see the vpath note
-# above).  For 106 of the 111 that is fully determined by the function name plus
+# above).  For most of them that is fully determined by the function name plus
 # three table lookups -- binding, assert, asm -- so they are generated into
 # $(objpfx) by android/gen-shim.sh rather than tracked.  THE INVARIANT IS THE
 # POINT: a checked-in fc-*.c means something no table can express.
 #
-# The 5 below are that set, and NONE of them is the .globl/.set case: that used
+# The 6 below are that set, and NONE of them is the .globl/.set case: that used
 # to require a checked-in file, but gen-shim.sh grew a fourth argument and the
 # fourteen android-asm-* entries below are now generated like everything else.
 # What is left cannot be generated for a different reason each time:
@@ -1159,7 +1161,8 @@ endif
 #   execve, syscall              real adaptations -- 62 and 197 lines of glue
 #                                ahead of the vendor body
 #   glob_lstat_compat            compat_symbol, and no vendor body to include
-#   execveat, scandirat64        no vendor body AT ALL -- upstream fakechroot
+#   execveat, scandirat64,
+#   openat2                      no vendor body AT ALL -- upstream fakechroot
 #                                never wrapped either, so there is nothing for
 #                                the generator to #include
 android-shim-hand := execve syscall glob_lstat_compat execveat \
@@ -1257,12 +1260,8 @@ $(android-shim-gen:%=$(objpfx)fc-%.c): $(objpfx)fc-%.c: \
 # noassert for support objects is STRUCTURAL, not an oversight: the assertion
 # gen-shim.sh emits is `extern __typeof (__fc_<f>) __fc_<f>;', and a support
 # object defines no __fc_<f> -- it takes over no glibc name -- so there is
-# nothing to assert against.  Their exposure to precondition 6 is correspondingly
-# small: libfakechroot.c, rel2abs.c and dedotdot.c carry no whole-body HAVE_
-# guard at all, getcwd_real.c uses HAVE___LXSTAT64 as a branch selector with a
-# live #else, and only rel2absat.c has a true body guard (HAVE_FCHDIR, which
-# config.h defines).  If a support object ever grows a body guard on a macro
-# that could be unset, it needs a hand-written check here.
+# nothing to assert against.  Nor is there a need: none of the three has a guard
+# around its whole body (precondition 6).
 	$(SHELL) $< $* \
 	  $(if $(filter $*,$(android-strong)),strong,plain) \
 	  $(if $(filter $*,$(android-support-$(subdir))),noassert,assert) \

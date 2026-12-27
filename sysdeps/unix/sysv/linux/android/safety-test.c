@@ -67,7 +67,7 @@ static void probe(const char *what, int (*fn)(void))
 /* ------------------------------------------------------------------------
    1.  expand_chroot_rel_path() overran its buffer by ANDROID_BASE_LEN.
 
-   rel2abs fills the caller's char[PATH_MAX] to 4095, then the prefix is
+   The caller's char[PATH_MAX] holds up to 4095, then the prefix is
    memmove'd in on top with no bound -- 35 bytes past the end for any
    absolutised path of 4061+.  Reachable from ~115 wrappers, and in syscall.c
    the destination is alloca'd, so nothing sits between it and the return
@@ -96,9 +96,9 @@ static int t_longpath (void)
 }
 
 /* ------------------------------------------------------------------------
-   2.  rel2absat() left the process CWD moved.
+   2.  The *at wrappers left the process CWD moved.
 
-   It resolves a dirfd by fchdir'ing the WHOLE PROCESS to it and back.  If it
+   They resolved a dirfd by fchdir'ing the WHOLE PROCESS to it and back.  If it
    failed in between -- upstream's error path closed the descriptor and returned
    without restoring -- the process stayed parked in the dirfd, and every later
    relative path resolved against the wrong directory.  */
@@ -107,8 +107,8 @@ static int t_at_cwd (void)
   char before[4096], after[4096];
   if (getcwd (before, sizeof before) == NULL) return 0;
 
-  /* A closed and a never-valid descriptor: both make rel2absat fail, one of
-     them after the first fchdir has already succeeded.  */
+  /* A closed and a never-valid descriptor: both made the lookup fail, one
+     of them after the first fchdir had already succeeded.  */
   int fd = open ("/", O_RDONLY | O_DIRECTORY);
   if (fd >= 0) close (fd);
 
@@ -415,7 +415,7 @@ int main (int argc, char **argv)
 
   puts ("safety-test: regressions for the proofread memory-safety fixes");
   probe ("expand_chroot_rel_path 35-byte overrun", t_longpath);
-  probe ("rel2absat leaves CWD moved",             t_at_cwd);
+  probe ("*at wrappers leave CWD moved",             t_at_cwd);
   probe ("glob GLOB_DOOFFS / positive rc",         t_glob_dooffs);
   probe ("glob@GLIBC_2.17 compat arm",             t_glob_compat);
   probe ("raw syscall(SYS_rt_sigaction) OOB write", t_raw_rt_sigaction);

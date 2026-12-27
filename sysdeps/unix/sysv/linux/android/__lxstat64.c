@@ -49,9 +49,7 @@ wrapper(__lxstat64, int, (int ver, const char * filename, struct stat64 * buf))
     debug("__lxstat64(%d, \"%s\", &buf)", ver, filename);
 
     if (filename && !fakechroot_localdir(filename)) {
-        /* rel2abs signals failure with NULL and does not write ABS_FILENAME;
-           upstream points FILENAME at it regardless.  lstat64.c:47 checks.  */
-        if (rel2abs(filename, abs_filename) == NULL) {
+        if (expand_chroot_path(filename, abs_filename) == NULL) {
             return -1;
         }
         filename = abs_filename;

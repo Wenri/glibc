@@ -33,8 +33,11 @@
 #include <stdio.h>
 /* pwd.h, dlfcn.h and setenv.h were vendor-inherited and unused here: no
    getpw*, no dlsym, no setenv in this file.  */
+#include <fd_to_filename.h>
+
 #include "wrapper.h"
-#include "getcwd_real.h"
+#include "getcwd.h"
+#include "readlink.h"
 
 /* Compile-time exclude list from configure --with-android-exclude-path */
 #if defined(ANDROID_PATH_TABLES)
@@ -123,9 +126,6 @@ LOCAL int fakechroot_debug (const char *fmt, ...)
 }
 
 
-/* getcwd.h was here and unused -- this file calls getcwd_real (declared by
-   getcwd_real.h above), never getcwd.  */
-
 
 /* Check if path matches any prefix in the given list */
 static inline bool match_prefix_list(const char *v_path, size_t len,
@@ -150,8 +150,7 @@ static inline bool match_prefix_list(const char *v_path, size_t len,
 }
 
 
-/* Decide from an already-absolute path.  Split out so the two callers below can
-   share it across the frame boundary the next comment explains.  */
+/* Decide for an absolute path.  */
 static inline bool localdir_decide(const char *v_path)
 {
     const size_t len = strlen(v_path);
@@ -165,36 +164,124 @@ static inline bool localdir_decide(const char *v_path)
 }
 
 
-/* ADAPTED FOR GLIBC -- not upstream fakechroot.  Upstream keeps CWD_PATH in
-   fakechroot_localdir's own frame, where only the relative-path case uses it.
-   GCC sizes a frame at entry, so that charged all 4096 bytes to every call --
-   and this function is on EVERY translation, ahead of the wrapper's own buffer
-   and rel2abs.  Measured in the built libc.so.6: fakechroot_localdir 4112,
-   which put the open() chain at 8272 bytes and lstat() at 16480 -- past this
-   architecture's SIGSTKSZ of 16384, on a signal stack, for functions POSIX
-   declares async-signal-safe.  noinline keeps the buffer out of the caller.  */
-static bool __attribute__ ((noinline))
-localdir_from_cwd(void)
+/* Whether PATH, an absolute one, is real as it is: on the exclude list and not
+   on the include list.  A relative one is not known to be, see below.  */
+LOCAL bool fakechroot_localdir(const char *p_path)
 {
-    char cwd_path[FAKECHROOT_PATH_MAX];
+    if (!p_path || p_path[0] != '/')
+        return false;
 
-    getcwd_real(cwd_path, FAKECHROOT_PATH_MAX);
-    narrow_chroot_path(cwd_path);
-    return localdir_decide(cwd_path);
+    return localdir_decide(p_path);
 }
 
 
-/* Check if path is on exclude list (but not on include list) */
-LOCAL bool fakechroot_localdir(const char *p_path)
+/* Whether the kernel could resolve PATH, a relative one, to something else
+   than its name in here means.  That takes passing through the root: by a ".."
+   that climbs to it, or by beginning there with the name of one of Android's
+   directories.  Whether it begins there costs a system call to know, so this
+   only says whether it could.  */
+static bool relative_meets_root(const char *path)
 {
-    if (!p_path)
-        return false;
+    const char *p = path;
+    size_t len, i;
 
-    /* Expand relative paths */
-    if (p_path[0] != '/')
-        return localdir_from_cwd();
+    while (p[0] == '.' && p[1] == '/') {
+        for (p += 2; *p == '/'; p++);
+    }
 
-    return localdir_decide(p_path);
+    len = strcspn(p, "/");
+    for (i = 0; len > 0 && i < exclude_max; i++) {
+        const char *name = exclude_list[i] + 1;
+
+        if (strncmp(name, p, len) == 0 && (name[len] == '\0' || name[len] == '/'))
+            return true;
+    }
+
+    for (; (p = strstr(p, "..")) != NULL; p += 2) {
+        if ((p == path || p[-1] == '/') && (p[2] == '/' || p[2] == '\0'))
+            return true;
+    }
+    return false;
+}
+
+
+/* Whether PATH, followed by name from the directory NAME in here, comes to the
+   root: it starts there, or its ".." climb as far.  */
+static bool relative_reaches_root(const char *name, const char *path)
+{
+    const char *p;
+    long depth = 0;
+
+    for (p = name; *p != '\0'; p++) {
+        if (p[0] == '/' && p[1] != '/' && p[1] != '\0')
+            depth++;
+    }
+    if (depth == 0)
+        return true;
+
+    for (p = path; *p != '\0'; p += strspn(p, "/")) {
+        const size_t len = strcspn(p, "/");
+
+        if (len == 2 && p[0] == '.' && p[1] == '.') {
+            if (--depth == 0)
+                return true;
+        }
+        else if (len > 1 || p[0] != '.')
+            depth++;
+        p += len;
+    }
+    return false;
+}
+
+
+extern __typeof (getcwd) __android_next_getcwd;
+extern __typeof (readlink) __android_next_readlink;
+
+/* The real path for PATH, a relative one, that starts at DIRFD: PATH itself
+   where that is right, which wrapper.h explains.  */
+LOCAL const char *fakechroot_expand_relative(int dirfd, const char *path, char *buf)
+{
+    char dir[FAKECHROOT_PATH_MAX];
+    const char *name;
+    size_t len;
+    int saved_errno = errno;
+
+    if (!relative_meets_root(path))
+        return path;
+
+    /* Where it starts.  If the kernel does not say, the path is its to judge
+       as well.  */
+    if (dirfd == AT_FDCWD) {
+        if (nextcall(getcwd)(dir, sizeof dir) == NULL)
+            dir[0] = '\0';
+    }
+    else {
+        struct fd_to_filename link;
+        ssize_t n = dirfd < 0 ? -1
+            : nextcall(readlink)(__fd_to_filename(dirfd, &link), dir, sizeof dir - 1);
+
+        dir[n < 0 ? 0 : n] = '\0';
+    }
+    __set_errno(saved_errno);
+
+    /* Outside of the root the kernel's names are the ones that count, and so
+       they are where chroot_name() leaves them alone.  Inside, the kernel
+       walks the path as we would until it comes to the root, which it does
+       not know: there ".." has to stop and Android's directories begin.  */
+    if (dir[0] != '/' || (name = chroot_name(dir)) == NULL
+        || !relative_reaches_root(name, path))
+        return path;
+
+    len = strlen(name);
+    if (len + 1 + strlen(path) >= FAKECHROOT_PATH_MAX) {
+        __set_errno(ENAMETOOLONG);
+        return NULL;
+    }
+    memcpy(buf, name, len);
+    buf[len] = '/';
+    strcpy(buf + len + 1, path);
+    dedotdot(buf);
+    return expand_chroot_rel_path(buf, buf);
 }
 
 

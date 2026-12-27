@@ -308,6 +308,35 @@ int main(int argc,char**argv){
         printf ("  realpath(\"/nix/../nix\")      %s\n", ok ? "ok" : "MISMATCH");
         if (!ok) fails++;
         free (rp); } }
+  /* Relative paths are the kernel's to resolve, except through the root: a ".."
+     stops there, and Android's directories begin there.  /nix and /etc are
+     below it, /proc is not.  */
+  if (!raw_exists ("/nix") && expect)
+    { struct stat a, b; char cwd[PATH_MAX];
+      int ok = chdir ("/") == 0 && access ("proc/self/stat", F_OK) == 0
+               && access ("./proc/self/stat", F_OK) == 0;
+      printf ("  from /, proc/self/stat        %s\n", ok ? "ok" : "MISMATCH");
+      if (!ok) fails++;
+      ok = chdir ("..") == 0 && getcwd (cwd, sizeof cwd) && !strcmp (cwd, "/")
+           && stat ("../../nix", &a) == 0 && stat ("/nix", &b) == 0
+           && a.st_ino == b.st_ino;
+      printf ("  .. stops at /                 %s\n", ok ? "ok" : "MISMATCH");
+      if (!ok) fails++;
+      int fd = open ("/nix", O_RDONLY | O_DIRECTORY);
+      ok = fd >= 0 && fstatat (fd, "../../etc", &a, 0) == 0
+           && stat ("/etc", &b) == 0 && a.st_ino == b.st_ino
+           && fstatat (fd, "../proc/self", &a, 0) == 0
+           && fstatat (fd, "store", &a, 0) == 0 && stat ("/nix/store", &b) == 0
+           && a.st_ino == b.st_ino && getcwd (cwd, sizeof cwd)
+           && !strcmp (cwd, "/");
+      printf ("  .. from a directory fd        %s\n", ok ? "ok" : "MISMATCH");
+      if (!ok) fails++;
+      if (fd >= 0) close (fd);
+      const char *home = getenv ("HOME");
+      ok = home == NULL || (chdir (home) == 0 && getcwd (cwd, sizeof cwd)
+                            && !strncmp (cwd, BASE "/home", sizeof BASE + 4));
+      printf ("  home keeps its real name      %s\n", ok ? "ok" : "MISMATCH");
+      if (!ok) fails++; }
   printf("%s\n",fails?"BEHAVIOURAL FAILURES":"behaviour as expected");
   return fails!=0;
 }

@@ -290,8 +290,8 @@ LOCAL exec_ctx_t exec_prepare(const char *filename)
     /* Expand filename path directly into ctx.expandedFilename */
     const char *const ptr = expand_chroot_file(filename, ctx.expandedFilename);
     /* ADAPTED FOR GLIBC: expand_chroot_path can now fail, and the failure is
-       NOT inert here.  rel2abs has already absolutised into ctx.expandedFilename
-       by the time the length check rejects it, so the buffer holds a valid
+       NOT inert here.  The path is already in ctx.expandedFilename by the time
+       the length check rejects it, so the buffer holds a valid
        UNTRANSLATED path -- and this function reports failure by returning ctx
        with type still EXEC_TYPE_DIRECT_ELF (0), which the caller at :560 feeds
        straight to nextcall(execve).  That would execute the path OUTSIDE the
@@ -364,6 +364,23 @@ LOCAL exec_ctx_t exec_prepare(const char *filename)
 
 
 /*
+ * The path of a program for the elfloader.  It looks for a name without a
+ * slash in its library path, where execve() means the file of that name in
+ * the current directory.
+ */
+static char *exec_loader_path(char *path)
+{
+    const size_t len = strlen(path);
+
+    if (len > 0 && strchr(path, '/') == NULL && len + 2 < FAKECHROOT_PATH_MAX) {
+        memmove(path + 2, path, len + 1);
+        memcpy(path, "./", 2);
+    }
+    return path;
+}
+
+
+/*
  * Build argument vector for ELF binary execution via elfloader.
  *
  * argv layout: [filename, --argv0, argv0, expanded_path, user_args...]
@@ -387,7 +404,7 @@ static void exec_build_elf_argv(exec_ctx_t *ctx, char **newargv, char * const ar
     n = 1;
     newargv[n++] = ANDROID_ARGV0_OPT;    /* --argv0 */
     newargv[n++] = argv[0];              /* program's argv[0] */
-    newargv[n] = ctx->expandedFilename;  /* program path */
+    newargv[n] = exec_loader_path(ctx->expandedFilename);  /* program path */
 }
 
 
@@ -529,7 +546,7 @@ static void exec_build_script_argv(exec_ctx_t *ctx, char **newargv, char * const
         newargv[n++] = displayArgv0;         /* ld.so's argv[0] for ps/top */
         newargv[n++] = ANDROID_ARGV0_OPT;    /* --argv0 option */
         newargv[n++] = displayArgv0;         /* interpreter's argv[0] for $^X */
-        newargv[n++] = ctx->interpPath;      /* actual interpreter to load */
+        newargv[n++] = exec_loader_path(ctx->interpPath);  /* actual interpreter to load */
     }
 
     /* Common suffix for both execution types: [shebang_arg?, script, user_args...] */

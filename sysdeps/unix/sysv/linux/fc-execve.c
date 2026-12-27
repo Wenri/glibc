@@ -52,10 +52,9 @@
    because android/posix_spawn.c calls them across TU boundaries,
    and posix_spawn is not wired.
 
-   Hygiene, not a new hazard: rel2abs, rel2absat, dedotdot, getcwd_real and
-   lstat_rel are already GLOBAL HIDDEN in libc.a.  Namespacing those is a
-   separate sweep -- wrapper.h's inline expand_chroot_path calls rel2abs
-   from all 111 TUs, so it needs one force-included header, not per-shim
+   Hygiene, not a new hazard: dedotdot and lstat_rel are already GLOBAL
+   HIDDEN in libc.a.  Namespacing those is a separate sweep -- wrapper.h's
+   inline expand_chroot_path calls dedotdot from all the TUs, so it needs one force-included header, not per-shim
    defines.  */
 #define exec_prepare       __android_exec_prepare
 #define exec_preserve_env  __android_exec_preserve_env

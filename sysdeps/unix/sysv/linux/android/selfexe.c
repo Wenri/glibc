@@ -32,7 +32,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-#include <_itoa.h>
+#include <fd_to_filename.h>
 #include <ldsodefs.h>
 #include <not-cancel.h>
 #include <sys/auxv.h>
@@ -41,6 +41,8 @@
 #include "open.h"
 #include "readlink.h"
 #include "selfexe.h"
+
+extern __typeof (readlink) __android_next_readlink;
 
 #ifdef SHARED
 
@@ -97,12 +99,9 @@ android_self_exe (const char *path, char *buf)
   int fd = nextcall (open) (buf, O_PATH | O_CLOEXEC);
   if (fd >= 0)
     {
-      char number[3 * sizeof (int) + 1];
-      char link[sizeof "/proc/self/fd/" + sizeof number];
-      number[sizeof number - 1] = '\0';
-      __stpcpy (__stpcpy (link, "/proc/self/fd/"),
-		_itoa_word (fd, number + sizeof number - 1, 10, 0));
-      ssize_t len = nextcall (readlink) (link, buf, FAKECHROOT_PATH_MAX - 1);
+      struct fd_to_filename link;
+      ssize_t len = nextcall (readlink) (__fd_to_filename (fd, &link), buf,
+					 FAKECHROOT_PATH_MAX - 1);
       if (len > 0)
 	buf[len] = '\0';
       __close_nocancel (fd);

@@ -119,8 +119,8 @@ static int sigsys_saved_flags;
    Faithful to SYS_GEN_AT1 (syscall.h:215-224) and SYS_GEN_FORWARD (:150-159)
    under the signal-handler context macros at sigaction.c:136-148, including
    that the handler does NO path expansion: CTX_EXPAND_PATH_AT is a plain cast
-   there, which is what keeps rel2abs/getcwd_real/the path tables -- and with
-   them the whole support layer -- out of ld.so.
+   there, which is what keeps the path tables -- and with them the whole
+   support layer -- out of ld.so.
 
    INTERNAL_SYSCALL_NCS_CALL, not the named form: NCS takes the number, so this
    keeps building if a target syscall later joins fakesyscall.json and loses its

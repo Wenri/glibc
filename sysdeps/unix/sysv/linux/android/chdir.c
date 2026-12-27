@@ -22,27 +22,14 @@
 
 #include <string.h>
 #include "wrapper.h"
-#include "getcwd_real.h"
 
 
 wrapper(chdir, int, (const char * path))
 {
     char fakechroot_buf[FAKECHROOT_PATH_MAX];
-    char cwd[FAKECHROOT_PATH_MAX];
 
     debug("chdir(\"%s\")", path);
 
-    if (getcwd_real(cwd, FAKECHROOT_PATH_MAX) == NULL) {
-        return -1;
-    }
-
-    /* Check if cwd is inside ANDROID_BASE */
-    if (strstr(cwd, ANDROID_BASE) == cwd) {
-        path = expand_chroot_path(path, fakechroot_buf);
-    }
-    else {
-        path = expand_chroot_rel_path(path, fakechroot_buf);
-    }
-
+    path = expand_chroot_path(path, fakechroot_buf);
     return nextcall(chdir)(path);
 }

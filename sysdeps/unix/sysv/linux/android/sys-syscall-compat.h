@@ -4,9 +4,8 @@
    wrapper (sysdeps/unix/sysv/linux/include/sys/syscall.h), which deliberately
    defines ONLY __NR_* via <arch-syscall.h> -- the public SYS_* spellings do not
    exist.  Without this header every `#ifdef SYS_foo' in an imported file
-   silently takes its portability fallback: getcwd_real.c, for instance, drops
-   from a one-line raw SYS_getcwd into a 200-line BSD tree-walk that calls
-   lstat/opendir and drags in wrappers that are not wired yet.
+   silently takes its portability fallback: syscall.c, for instance, would
+   drop every case it has.
 
    Note where the numbers come from.  Roughly half of these syscalls have had
    their __NR_ REMOVED from <arch-syscall.h> by

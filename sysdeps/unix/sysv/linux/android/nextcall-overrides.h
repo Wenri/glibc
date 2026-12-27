@@ -23,8 +23,8 @@
    None of that is needed to satisfy nextcall(open).  nextcall means "the raw,
    untranslated implementation", and that is __libc_open -- declared with a
    hidden proto at include/fcntl.h:9 and variadic, matching the wrapper
-   prototype in open.h.  This lets rel2absat.c, and therefore every *at
-   wrapper, build without wiring the open wrapper at all.
+   prototype in open.h.  This lets execve.c and selfexe.c open a file
+   without wiring the open wrapper at all.
 
    IT MUST BE __libc_open, NOT __open.  wrapper() unconditionally emits
    strong_alias (__fc_f, __f) (wrapper.h:230), so the day `open' is wired

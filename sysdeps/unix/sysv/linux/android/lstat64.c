@@ -36,17 +36,10 @@
 wrapper(lstat64, int, (const char * file_name, struct stat64 * buf))
 {
     char fakechroot_buf[FAKECHROOT_PATH_MAX];
-    char resolved[FAKECHROOT_PATH_MAX];
     int retval;
     const char *orig;
 
     debug("lstat64(\"%s\", &buf)", file_name);
-
-    if (rel2abs(file_name, resolved) == NULL) {
-        return -1;
-    }
-
-    file_name = resolved;
 
     orig = file_name;
     file_name = expand_chroot_path(file_name, fakechroot_buf);

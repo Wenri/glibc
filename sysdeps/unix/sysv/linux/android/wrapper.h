@@ -29,13 +29,13 @@
    or dlopen -- every remaining mention is in a comment -- and this header is
    included by every one of the ~112 wrapper TUs, so it was pure build cost.  */
 #include <errno.h>
+#include <fcntl.h>
 #include <limits.h>
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 
-#include "rel2abs.h"
-#include "rel2absat.h"
+#include "dedotdot.h"
 #include "selfexe.h"
 
 
@@ -85,8 +85,11 @@
 # define vfork fork
 #endif
 
-/* Forward declaration needed by inline functions below */
+/* Whether a path, an absolute one, is real as it is: one of Android's.  */
 bool fakechroot_localdir (const char *);
+
+/* expand_chroot_path_at() for a relative path.  */
+const char *fakechroot_expand_relative (int, const char *, char *);
 
 /* ANDROID_BASE is guaranteed non-empty by configure */
 /* Compile-time constant for ANDROID_BASE length */
@@ -158,30 +161,31 @@ static inline void narrow_chroot_path(char *path)
     }
 }
 
-/* ADAPTED FOR GLIBC -- not upstream fakechroot.  These three return NULL on
-   failure; upstream's cannot fail.  Two reasons, both memory safety:
+/* From the name of a path in here to the real one.
 
-   1. The translated form is ANDROID_BASE_LEN bytes longer than PATH, and every
-      expansion buffer in this tree is exactly FAKECHROOT_PATH_MAX -- verified
-      for fakechroot_buf, old/newpath_buf, abs_filename, resolved, execve.h's
-      ctx fields and both alloca() sites in syscall.c.  Upstream memmove()s
-      without a bound, so an absolutised path of 4061+ bytes writes 35 bytes
-      past the end; in syscall.c the destination is alloca'd, so there is no
-      canary between it and the return address.  Rejecting beats truncating: a
-      truncated path can name a DIFFERENT EXISTING FILE.  Nothing is lost, since
-      the expanded path exceeds the kernel's own PATH_MAX and would be refused
-      anyway -- this just returns that errno from here.
+   An absolute path gets ANDROID_BASE in front, unless fakechroot_localdir()
+   says that it is one of Android's.
 
-   2. rel2abs()/rel2absat() signal failure by returning NULL WITHOUT writing
-      RESOLVED.  Upstream ignores that and expands the buffer regardless, so a
-      failed getcwd or fchdir leaves the wrapper translating uninitialised
-      stack -- and if the garbage happens to start with '/', it gets the
-      ANDROID_BASE prefix and is opened.
+   A relative path starts at the current directory or at a DIRFD, which are
+   real, so the kernel resolves it, as it does on any Unix, and to what its
+   name in here means.  That ends at the root, which is not the kernel's: a
+   ".." that climbs to it has to stop there, and from it the names of Android's
+   directories lead out (cd /; cat proc/version).  Only a path with a ".." in
+   it, or one that begins with such a name, can come to the root.  Of those the
+   directory is asked for, and the ones that do come there are resolved by
+   name, as every relative path is upstream.  The others cost nothing.
 
-   The ~115 wrappers that pass the result straight to nextcall() need no change:
-   nextcall(f)(NULL, ...) fails, which is the correct outcome.  Callers that
-   instead COPY or DEREFERENCE the result must check -- see chroot.c, glob.c,
-   realpath.c, execve.c.  */
+   Upstream makes every relative path absolute first, with a getcwd() each, and
+   for a DIRFD by an fchdir() of the whole process to it and back, under the
+   feet of the other threads.  Here /proc/self/fd names the directory.
+
+   ADAPTED FOR GLIBC -- not upstream fakechroot.  These return NULL, with errno
+   set, if the real path is longer than BUF, which has FAKECHROOT_PATH_MAX
+   bytes.  Upstream memmove()s without a bound.  Rejecting beats truncating: a
+   truncated path can name a DIFFERENT EXISTING FILE.  Nothing is lost, since
+   the kernel has the same limit.  The wrappers that pass the result straight to
+   nextcall() need no change: nextcall(f)(NULL, ...) fails.  Callers that COPY or
+   DEREFERENCE it have to check -- see chroot.c, glob.c, realpath.c, execve.c.  */
 
 static inline const char *expand_chroot_rel_path(const char *path, char *buf)
 {
@@ -199,15 +203,26 @@ static inline const char *expand_chroot_rel_path(const char *path, char *buf)
     return buf;
 }
 
-static inline const char *expand_chroot_path(const char *path, char *buf)
+static inline const char *expand_chroot_path_at(int dirfd, const char *path, char *buf)
 {
     if (path == NULL || fakechroot_localdir(path)) {
         return path;
     }
-    if (rel2abs(path, buf) == NULL) {
+    if (*path != '/') {
+        return fakechroot_expand_relative(dirfd, path, buf);
+    }
+    if (strlen(path) >= FAKECHROOT_PATH_MAX) {
+        __set_errno(ENAMETOOLONG);
         return NULL;
     }
+    strcpy(buf, path);
+    dedotdot(buf);
     return expand_chroot_rel_path(buf, buf);
+}
+
+static inline const char *expand_chroot_path(const char *path, char *buf)
+{
+    return expand_chroot_path_at(AT_FDCWD, path, buf);
 }
 
 /* expand_chroot_path() for what opens or runs PATH: /proc/self/exe is the
@@ -215,17 +230,6 @@ static inline const char *expand_chroot_path(const char *path, char *buf)
 static inline const char *expand_chroot_file(const char *path, char *buf)
 {
     return android_self_exe(path, buf) ? buf : expand_chroot_path(path, buf);
-}
-
-static inline const char *expand_chroot_path_at(int dirfd, const char *path, char *buf)
-{
-    if (path == NULL || fakechroot_localdir(path)) {
-        return path;
-    }
-    if (rel2absat(dirfd, path, buf) == NULL) {
-        return NULL;
-    }
-    return expand_chroot_rel_path(buf, buf);
 }
 
 static inline const char *expand_chroot_file_at(int dirfd, const char *path, char *buf)
@@ -288,9 +292,8 @@ static inline const char *expand_chroot_file_at(int dirfd, const char *path, cha
    It is safe because translation is idempotent: glibc's internal paths are
    mostly already real (the set-dirs layer rewrote the compile-time _PATH_*
    constants), and an already-real path matches the exclude list and passes
-   through unchanged.  Recursion is handled by fakechroot's own design -- rel2abs
-   resolves the cwd via getcwd_real, which issues a raw SYS_getcwd precisely so
-   it cannot re-enter a wrapper.
+   through unchanged.  Nor can it recurse: translating a path makes no system
+   call.
 
    strong_alias and libc_hidden_ver are glibc's own macros; both are no-ops in a
    static build, where hidden_proto marks visibility instead.

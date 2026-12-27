@@ -42,7 +42,7 @@
 # define STAT(path, sb) nextcall(stat)(path, sb)
 #endif
 
-#include "getcwd_real.h"
+#include "getcwd.h"
 
 /* ADAPTED FOR GLIBC -- not upstream fakechroot.  Under LD_PRELOAD, nextcall(stat)
    is a dlsym(RTLD_NEXT) lookup and needs no declaration.  Compiled into glibc it
@@ -53,14 +53,14 @@
    so this cross-caller has to declare it.
 
    chroot is the only live case: the other cross-nextcall callers (execve,
-   syscall, rel2absat) reach __libc_open, a glibc name its own headers declare,
-   and getcwd_real's nextcall(lstat) sits in the dead #else of #ifdef SYS_getcwd.
+   syscall, selfexe) reach __libc_open, a glibc name its own headers declare.
 
    __typeof (stat) so the prototype matches what the call site passes -- a
    struct stat *, layout-identical here to the struct stat64 * the
    implementation takes.  glibc makes the same claim with
    strong_alias (__stat64, __stat).  */
 extern __typeof (stat) __android_next_stat64;
+extern __typeof (getcwd) __android_next_getcwd;
 
 wrapper(chroot, int, (const char * path))
 {
@@ -84,43 +84,24 @@ wrapper(chroot, int, (const char * path))
         return -1;
     }
 
-    if (getcwd_real(cwd, FAKECHROOT_PATH_MAX - 1) == NULL) {
-        __set_errno(EIO);
-        return -1;
-    }
-
     /* ADAPTED FOR GLIBC: the expand helpers can now fail, and strlcpy() below
        would dereference NULL.  errno is set by the helper.  */
-    if (strstr(cwd, ANDROID_BASE) == cwd) {
-        path = expand_chroot_path(path, fakechroot_buf);
-        if (path == NULL) {
-            return -1;
-        }
+    path = expand_chroot_path(path, fakechroot_buf);
+    if (path == NULL) {
+        return -1;
+    }
+    if (*path == '/') {
         strlcpy(tmp, path, FAKECHROOT_PATH_MAX);
-        dedotdot(tmpptr);
-        path = tmpptr;
     }
     else {
-        size_t tmplen;
-        if (*path == '/') {
-            path = expand_chroot_rel_path(path, fakechroot_buf);
-            if (path == NULL) {
-                return -1;
-            }
-            strlcpy(tmp, path, FAKECHROOT_PATH_MAX);
-            dedotdot(tmpptr);
-            path = tmpptr;
+        if (nextcall(getcwd)(cwd, FAKECHROOT_PATH_MAX - 1) == NULL) {
+            __set_errno(EIO);
+            return -1;
         }
-        else {
-            snprintf(tmp, FAKECHROOT_PATH_MAX, "%s/%s", cwd, path);
-            dedotdot(tmpptr);
-            path = tmpptr;
-        }
-        tmplen = strlen(tmpptr);
-        while(tmplen > 1 && tmpptr[tmplen - 1] == '/') {
-            tmpptr[--tmplen] = '\0';
-        }
+        snprintf(tmp, FAKECHROOT_PATH_MAX, "%s/%s", cwd, path);
     }
+    dedotdot(tmpptr);
+    path = tmpptr;
 
     /* Suppress a trailing slash */
     {
