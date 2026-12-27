@@ -1,6 +1,6 @@
 /* Determine floating-point rounding mode within libc.  LoongArch version.
 
-   Copyright (C) 2022-2025 Free Software Foundation, Inc.
+   Copyright (C) 2022-2026 Free Software Foundation, Inc.
 
    This file is part of the GNU C Library.
 
@@ -31,8 +31,9 @@ get_rounding_mode (void)
 {
   fpu_control_t fpcr;
 
-  _FPU_GETCW (fpcr);
-  return fpcr & _FPU_RC_MASK;
+  _FPU_GET_RM (fpcr);
+
+  return fpcr;
 }
 
 #endif /* get-rounding-mode.h */

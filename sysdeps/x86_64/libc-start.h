@@ -1,5 +1,5 @@
 /* x86-64 definitions for libc main startup.
-   Copyright (C) 2018-2025 Free Software Foundation, Inc.
+   Copyright (C) 2018-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -18,7 +18,6 @@
 
 #ifndef SHARED
 # define ARCH_SETUP_IREL() apply_irel ()
-# define ARCH_APPLY_IREL()
 # ifdef __CET__
 /* Get CET features enabled in the static executable.  */
 

@@ -1,4 +1,4 @@
-# Copyright (C) 1998-2025 Free Software Foundation, Inc.
+# Copyright (C) 1998-2026 Free Software Foundation, Inc.
 # This file is part of the GNU C Library.
 
 # The GNU C Library is free software; you can redistribute it and/or
@@ -46,6 +46,9 @@ install-sbin := nscd
 
 extra-objs = $(nscd-modules:=.o)
 
+tests-container += \
+  tst-nscd-basic \
+  # tests-container
 endif
 
 all-nscd-modules := $(nscd-modules) selinux

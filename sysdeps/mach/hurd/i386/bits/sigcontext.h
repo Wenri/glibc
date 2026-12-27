@@ -1,5 +1,5 @@
 /* Machine-dependent signal context structure for GNU Hurd.  i386 version.
-   Copyright (C) 1991-2025 Free Software Foundation, Inc.
+   Copyright (C) 1991-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -90,6 +90,7 @@ struct sigcontext
     int sc_fpexcsr;		/* FPSR including exception bits.  */
 
     struct i386_xfloat_state *xstate;
+    size_t xstate_size;
   };
 
 /* Traditional BSD names for some members.  */

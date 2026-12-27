@@ -1,5 +1,5 @@
 /* Parse the Linux auxiliary vector.
-   Copyright (C) 1995-2025 Free Software Foundation, Inc.
+   Copyright (C) 1995-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -22,6 +22,7 @@
 #include <ldsodefs.h>
 #include <link.h>
 #include <rseq-internal.h>
+#include <unistd.h>		/* For __libc_enable_secure.  */
 
 typedef ElfW(Addr) dl_parse_auxv_t[AT_MINSIGSTKSZ + 1];
 

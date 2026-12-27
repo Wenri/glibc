@@ -1,5 +1,5 @@
 /* Test module with global-dynamic TLS.  Used to trigger DTV reallocation.
-   Copyright (C) 2024-2025 Free Software Foundation, Inc.
+   Copyright (C) 2024-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -19,10 +19,10 @@
 /* Compiled with VAR and FUNC set via -D.  FUNC requires some
    relocation against TLS variable VAR.  */
 
-__thread int VAR;
+__thread char VAR[32768];
 
 int
 FUNC (void)
 {
-  return VAR;
+  return VAR[0];
 }

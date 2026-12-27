@@ -1,6 +1,6 @@
 /* Define INIT_ARCH so that midr is initialized before use by IFUNCs.
    This file is part of the GNU C Library.
-   Copyright (C) 2017-2025 Free Software Foundation, Inc.
+   Copyright (C) 2017-2026 Free Software Foundation, Inc.
 
    The GNU C Library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Lesser General Public
@@ -19,24 +19,13 @@
 #include <ldsodefs.h>
 #include <sys/auxv.h>
 
-/* Make glibc MTE-safe on a system that supports MTE in case user code
-   enables tag checks independently of the mte_status of glibc.  There
-   is currently no ABI contract for enabling tag checks in user code,
-   but this can be useful for debugging with MTE.  */
-#define MTE_ENABLED() (GLRO(dl_hwcap2) & HWCAP2_MTE)
-
 #define INIT_ARCH()							      \
   uint64_t __attribute__((unused)) midr =				      \
     GLRO(dl_aarch64_cpu_features).midr_el1;				      \
   unsigned __attribute__((unused)) zva_size =				      \
     GLRO(dl_aarch64_cpu_features).zva_size;				      \
-  bool __attribute__((unused)) bti =					      \
-    GLRO(dl_aarch64_cpu_features).bti;					      \
-  bool __attribute__((unused)) mte =					      \
-    MTE_ENABLED ();							      \
-  bool __attribute__((unused)) sve =					      \
-    GLRO(dl_aarch64_cpu_features).sve;					      \
-  bool __attribute__((unused)) prefer_sve_ifuncs =			      \
-    GLRO(dl_aarch64_cpu_features).prefer_sve_ifuncs;			      \
-  bool __attribute__((unused)) mops =					      \
-    GLRO(dl_aarch64_cpu_features).mops;
+  bool __attribute__((unused)) bti = GLRO(dl_aarch64_cpu_features).bti;	      \
+  bool __attribute__((unused)) mte = GLRO(dl_hwcap2) & HWCAP2_MTE;	      \
+  bool __attribute__((unused)) sve = GLRO(dl_aarch64_cpu_features).sve;	      \
+  bool __attribute__((unused)) sve2 = GLRO(dl_aarch64_cpu_features).sve2;     \
+  bool __attribute__((unused)) mops = GLRO(dl_aarch64_cpu_features).mops;

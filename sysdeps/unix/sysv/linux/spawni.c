@@ -1,5 +1,5 @@
 /* POSIX spawn interface.  Linux version.
-   Copyright (C) 2016-2025 Free Software Foundation, Inc.
+   Copyright (C) 2016-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -349,9 +349,6 @@ __spawnix (int *pid, const char *file,
 	return errno;
       }
 
-  int prot = (PROT_READ | PROT_WRITE
-	     | ((GL (dl_stack_flags) & PF_X) ? PROT_EXEC : 0));
-
   /* Add a slack area for child's stack.  */
   size_t argv_size = (argc * sizeof (void *)) + 512;
   /* We need at least a few pages in case the compiler's stack checking is
@@ -413,7 +410,7 @@ __spawnix (int *pid, const char *file,
      silent write into the parent's heap -- the difference between a bug found
      in an afternoon and one never found at all.  */
   size_t guard_size = GLRO(dl_pagesize);
-  void *map = __mmap (NULL, stack_size + guard_size, prot,
+  void *map = __mmap (NULL, stack_size + guard_size, GL (dl_stack_prot_flags),
 		      MAP_PRIVATE | MAP_ANONYMOUS | MAP_STACK, -1, 0);
   if (__glibc_unlikely (map == MAP_FAILED))
     return errno;
@@ -422,7 +419,7 @@ __spawnix (int *pid, const char *file,
   __mprotect (map, guard_size, PROT_NONE);
   void *stack = (char *) map + guard_size;
 #else
-  void *stack = __mmap (NULL, stack_size, prot,
+  void *stack = __mmap (NULL, stack_size, GL (dl_stack_prot_flags),
 			MAP_PRIVATE | MAP_ANONYMOUS | MAP_STACK, -1, 0);
   if (__glibc_unlikely (stack == MAP_FAILED))
     return errno;

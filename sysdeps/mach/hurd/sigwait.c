@@ -1,4 +1,4 @@
-/* Copyright (C) 2022-2025 Free Software Foundation, Inc.
+/* Copyright (C) 2022-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -27,7 +27,7 @@ __sigwait (const sigset_t *set, int *sig)
   ret = __sigtimedwait (set, NULL, NULL);
 
   if (ret < 0)
-    return -1;
+    return errno;
 
   if (!ret)
     return __hurd_fail(EAGAIN);

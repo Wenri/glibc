@@ -1,4 +1,4 @@
-/* Copyright (C) 1999-2025 Free Software Foundation, Inc.
+/* Copyright (C) 1999-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    This program is free software; you can redistribute it and/or modify
@@ -44,10 +44,15 @@
 #include <dl-cache.h>
 #include <dl-hwcaps.h>
 #include <dl-is_dso.h>
+#include "tunconf.h"
 
 
 #ifndef LD_SO_CONF
 # define LD_SO_CONF "/data/data/com.termux.nix/files/etc/ld.so.conf"
+#endif
+
+#ifndef TUNABLES_CONF
+# define TUNABLES_CONF "/data/data/com.termux.nix/files/etc/tunables.conf"
 #endif
 
 /* Get libc version number.  */
@@ -104,11 +109,17 @@ static int opt_manual_link;
 /* Should we ignore an old auxiliary cache file?  */
 static int opt_ignore_aux_cache;
 
+/* Install a pre-existing cache file instead of generating a new one.  */
+static int opt_install;
+
 /* Cache file to use.  */
 static char *cache_file;
 
-/* Configuration file.  */
+/* Configuration file for libraries.  */
 static const char *config_file;
+
+/* Configuration file for tunables.  */
+static const char *tunconfig_file;
 
 /* Name and version of program.  */
 static void print_version (FILE *stream, struct argp_state *state);
@@ -127,11 +138,13 @@ static const struct argp_option options[] =
   { NULL, 'X', NULL, 0, N_("Don't update symbolic links"), 0},
   { NULL, 'r', N_("ROOT"), 0, N_("Change to and use ROOT as root directory"), 0},
   { NULL, 'C', N_("CACHE"), 0, N_("Use CACHE as cache file"), 0},
-  { NULL, 'f', N_("CONF"), 0, N_("Use CONF as configuration file"), 0},
+  { NULL, 'f', N_("CONF"), 0, N_("Use CONF as configuration file for libraries"), 0},
+  { NULL, 't', N_("TUNCONF"), 0, N_("Use TUNCONF as configuration file for tunables"), 0},
   { NULL, 'n', NULL, 0, N_("Only process directories specified on the command line.  Don't build cache."), 0},
   { NULL, 'l', NULL, 0, N_("Manually link individual libraries."), 0},
   { "format", 'c', N_("FORMAT"), 0, N_("Format to use: new (default), old, or compat"), 0},
   { "ignore-aux-cache", 'i', NULL, 0, N_("Ignore auxiliary cache file"), 0},
+  { "install", 'I', NULL, 0, N_("Install pre-existing cache file"), 0},
   { NULL, 0, NULL, 0, NULL, 0 }
 };
 
@@ -163,6 +176,9 @@ parse_opt (int key, char *arg, struct argp_state *state)
       break;
     case 'f':
       config_file = arg;
+      break;
+    case 't':
+      tunconfig_file = arg;
       break;
     case 'i':
       opt_ignore_aux_cache = 1;
@@ -196,6 +212,9 @@ parse_opt (int key, char *arg, struct argp_state *state)
 	opt_format = opt_format_compat;
       else if (strcmp (arg, "new") == 0)
 	opt_format = opt_format_new;
+      break;
+    case 'I':
+      opt_install = 1;
       break;
     default:
       return ARGP_ERR_UNKNOWN;
@@ -419,6 +438,19 @@ add_dir_1 (const char *line, const char *from_file, int from_line)
   if (opt_chroot != NULL)
     free (path);
 }
+
+static void
+add_dir_callback (char *line, const char *from_file, int from_line)
+{
+  /* Denotes file boundaries.  Not needed here.  */
+  if (line == NULL)
+    return;
+  if (!strncasecmp (line, "hwcap", 5) && isblank (line[5]))
+    error (0, 0, _("%s:%u: hwcap directive ignored"), from_file, from_line);
+  else
+    add_dir_1 (line, from_file, from_line);
+}
+
 
 static void
 add_dir (const char *line)
@@ -1016,156 +1048,155 @@ search_dirs (void)
     }
 }
 
-
-static void parse_conf_include (const char *config_file, unsigned int lineno,
-				bool do_chroot, const char *pattern);
-
-/* Parse configuration file.  */
 static void
-parse_conf (const char *filename, bool do_chroot)
+install_cache_file (const char *source_arg)
 {
-  FILE *file = NULL;
-  char *line = NULL;
-  const char *canon;
-  size_t len = 0;
-  unsigned int lineno;
+  int e;
 
-  if (do_chroot && opt_chroot)
+  if (source_arg == NULL)
+    error (EXIT_FAILURE, 0, _("Missing source file name"));
+
+  const char *source = (opt_chroot
+			? chroot_canon (opt_chroot, source_arg)
+			: source_arg);
+  if (source == NULL)
+    error (EXIT_FAILURE, errno, _("Can't find %s"), source_arg);
+
+  int src_fd = open (source, O_RDONLY);
+  if (src_fd < 0)
+    error (EXIT_FAILURE, errno, _("Can't open %s"), source);
+
+  char *dest = xmalloc (strlen (cache_file) + 1 + 1);
+
+  /* This matches the temp file created by cache.c, and should be
+     on the same filesystem as the cache file.  */
+  sprintf (dest, "%s~", cache_file);
+  int dest_fd;
+
+  struct stat st;
+  if (fstat (src_fd, &st) < 0)
+    error (EXIT_FAILURE, errno, _("Can't stat %s"), source);
+
+  char buf[512];
+  ssize_t r, w = 0, sz = 0;
+  char *bp = buf;
+
+  /* Read the first part of the file and verify it looks
+     reasonable.  */
+  while (sz < sizeof (buf)
+	 && (r = read (src_fd, bp, sizeof (buf) - sz)) > 0)
     {
-      canon = chroot_canon (opt_chroot, filename);
-      if (canon)
-	file = fopen (canon, "r");
-      else
-	canon = filename;
+      sz += r;
+      bp += r;
     }
-  else
+  if (r < 0)
+    error (EXIT_FAILURE, errno, _("Error reading file %s"), source);
+
+  if (! ((sz >= sizeof (CACHEMAGIC)
+	  && memcmp (buf, CACHEMAGIC,
+		     sizeof (CACHEMAGIC) - 1) == 0)
+	 || (sz >= sizeof (CACHEMAGIC_NEW)
+	     && memcmp (buf, CACHEMAGIC_NEW,
+			sizeof (CACHEMAGIC_NEW) - 1) == 0)))
     {
-      canon = filename;
-      file = fopen (filename, "r");
+      error (EXIT_FAILURE, 0,
+	     _("File %s does not look like an ld.so.cache file"),
+	     source);
     }
 
-  if (file == NULL)
+  /* Now write that first part out.  */
+  dest_fd = open (dest, O_CREAT|O_WRONLY|O_TRUNC|O_NOFOLLOW,
+		  S_IRUSR|S_IWUSR);
+  if (dest_fd < 0)
+    error (EXIT_FAILURE, errno, _("Can't create %s"), dest);
+
+  r = sz;
+  bp = buf;
+  while (r > 0 && (w = write (dest_fd, bp, r)) > 0)
     {
-      if (errno != ENOENT)
-	error (0, errno, _("\
-Warning: ignoring configuration file that cannot be opened: %s"),
-	       canon);
-      if (canon != filename)
-	free ((char *) canon);
-      return;
+      r -= w;
+      bp += w;
+    }
+  if (w < 0)
+    {
+      e = errno;
+      unlink (dest);
+      close (dest_fd);
+      error (EXIT_FAILURE, e, _("Error writing file %s"), dest);
     }
 
-  /* No threads use this stream.  */
-  __fsetlocking (file, FSETLOCKING_BYCALLER);
-
-  if (canon != filename)
-    free ((char *) canon);
-
-  lineno = 0;
-  do
+  /* At this point, sz contains the number of bytes copied so far.
+     Copy the rest of the file.  */
+  while ((r = read (src_fd, buf, sizeof(buf))) > 0)
     {
-      ssize_t n = getline (&line, &len, file);
-      if (n < 0)
-	break;
-
-      ++lineno;
-      if (line[n - 1] == '\n')
-	line[n - 1] = '\0';
-
-      /* Because the file format does not know any form of quoting we
-	 can search forward for the next '#' character and if found
-	 make it terminating the line.  */
-      *strchrnul (line, '#') = '\0';
-
-      /* Remove leading whitespace.  NUL is no whitespace character.  */
-      char *cp = line;
-      while (isspace (*cp))
-	++cp;
-
-      /* If the line is blank it is ignored.  */
-      if (cp[0] == '\0')
-	continue;
-
-      if (!strncmp (cp, "include", 7) && isblank (cp[7]))
+      bp = buf;
+      while (r > 0 && (w = write (dest_fd, bp, r)) > 0)
 	{
-	  char *dir;
-	  cp += 8;
-	  while ((dir = strsep (&cp, " \t")) != NULL)
-	    if (dir[0] != '\0')
-	      parse_conf_include (filename, lineno, do_chroot, dir);
+	  bp += w;
+	  r -= w;
+	  sz += w;
 	}
-      else if (!strncasecmp (cp, "hwcap", 5) && isblank (cp[5]))
-	error (0, 0, _("%s:%u: hwcap directive ignored"), filename, lineno);
-      else
-	add_dir_1 (cp, filename, lineno);
+      if (w <= 0)
+	break;
     }
-  while (!feof_unlocked (file));
+  if (r < 0)
+    {
+      e = errno;
+      unlink (dest);
+      close (dest_fd);
+      error (EXIT_FAILURE, e, _("Error reading file %s"), source);
+    }
+  if (w < 0)
+    {
+      e = errno;
+      unlink (dest);
+      close (dest_fd);
+      error (EXIT_FAILURE, e, _("Error writing file %s"), dest);
+    }
 
-  /* Free buffer and close file.  */
-  free (line);
-  fclose (file);
+  close (src_fd);
+
+  /* Make sure we copied it all.  */
+  if (sz < st.st_size)
+    {
+      unlink (dest);
+      close (dest_fd);
+      error (EXIT_FAILURE, 0, _("Unable to copy file %s to %s"),
+	     source, dest);
+    }
+
+  /* Make sure user can always read the cache file */
+  if (fchmod (dest_fd, S_IROTH|S_IRGRP|S_IRUSR|S_IWUSR))
+    {
+      e = errno;
+      unlink (dest);
+      close (dest_fd);
+      error (EXIT_FAILURE, e,
+	     _("Changing access rights of %s to %#o failed"), dest,
+	     S_IROTH|S_IRGRP|S_IRUSR|S_IWUSR);
+    }
+
+  if (fsync (dest_fd) != 0)
+    {
+      e = errno;
+      unlink (dest);
+      close (dest_fd);
+      error (EXIT_FAILURE, e, _("Writing to %s failed"), dest);
+    }
+
+  if (rename (dest, cache_file) < 0)
+    {
+      e = errno;
+      unlink (dest);
+      close (dest_fd);
+      error (EXIT_FAILURE, e, _("Can't rename %s to %s"),
+	     dest, cache_file);
+    }
+
+  if (close (dest_fd) != 0)
+    error (EXIT_FAILURE, errno, _("Writing to %s failed"), dest);
+  exit (0);
 }
-
-/* Handle one word in an `include' line, a glob pattern of additional
-   config files to read.  */
-static void
-parse_conf_include (const char *config_file, unsigned int lineno,
-		    bool do_chroot, const char *pattern)
-{
-  if (opt_chroot != NULL && pattern[0] != '/')
-    error (EXIT_FAILURE, 0,
-	   _("need absolute file name for configuration file when using -r"));
-
-  char *copy = NULL;
-  if (pattern[0] != '/' && strchr (config_file, '/') != NULL)
-    {
-      if (asprintf (&copy, "%s/%s", dirname (strdupa (config_file)),
-		    pattern) < 0)
-	error (EXIT_FAILURE, 0, _("memory exhausted"));
-      pattern = copy;
-    }
-
-  glob64_t gl;
-  int result;
-  if (do_chroot && opt_chroot)
-    {
-      char *canon = chroot_canon (opt_chroot, pattern);
-      if (canon == NULL)
-	return;
-      result = glob64 (canon, 0, NULL, &gl);
-      free (canon);
-    }
-  else
-    result = glob64 (pattern, 0, NULL, &gl);
-
-  switch (result)
-    {
-    case 0:
-      for (size_t i = 0; i < gl.gl_pathc; ++i)
-	parse_conf (gl.gl_pathv[i], false);
-      globfree64 (&gl);
-      break;
-
-    case GLOB_NOMATCH:
-      break;
-
-    case GLOB_NOSPACE:
-      errno = ENOMEM;
-      /* Fall through.  */
-    case GLOB_ABORTED:
-      if (opt_verbose)
-	error (0, errno, _("%s:%u: cannot read directory %s"),
-	       config_file, lineno, pattern);
-      break;
-
-    default:
-      abort ();
-      break;
-    }
-
-  free (copy);
-}
-
 
 int
 main (int argc, char **argv)
@@ -1185,8 +1216,8 @@ main (int argc, char **argv)
   argp_parse (&argp, argc, argv, 0, &remaining, NULL);
 
   /* Remaining arguments are additional directories if opt_manual_link
-     is not set.  */
-  if (remaining != argc && !opt_manual_link)
+     and opt_install are not set.  */
+  if (remaining != argc && !opt_manual_link && !opt_install)
     {
       int i;
       for (i = remaining; i < argc; ++i)
@@ -1228,6 +1259,9 @@ main (int argc, char **argv)
 
   if (config_file == NULL)
     config_file = LD_SO_CONF;
+
+  if (tunconfig_file == NULL)
+    tunconfig_file = TUNABLES_CONF;
 
   if (opt_print_cache)
     {
@@ -1279,13 +1313,15 @@ main (int argc, char **argv)
       exit (0);
     }
 
+  if (opt_install)
+    install_cache_file (argv[remaining]);
 
   if (opt_build_cache)
     init_cache ();
 
   if (!opt_only_cline)
     {
-      parse_conf (config_file, true);
+      ldconfig_parse_config (config_file, opt_chroot, add_dir_callback);
 
       /* Always add the standard search paths.  */
       add_system_dir (SLIBDIR);
@@ -1303,6 +1339,8 @@ main (int argc, char **argv)
     init_aux_cache ();
 
   search_dirs ();
+
+  parse_tunconf (tunconfig_file, opt_chroot);
 
   if (opt_build_cache)
     {

@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 #
 # Generate a Unicode conforming LC_CTYPE category from a UnicodeData file.
-# Copyright (C) 2014-2025 Free Software Foundation, Inc.
+# Copyright (C) 2014-2026 Free Software Foundation, Inc.
 # This file is part of the GNU C Library.
 #
 # The GNU C Library is free software; you can redistribute it and/or
@@ -173,7 +173,7 @@ def output_head(i18n_file, unicode_version, head=''):
                         + 'DerivedCoreProperties.txt"\n')
         i18n_file.write('address   ""\n')
         i18n_file.write('contact   ""\n')
-        i18n_file.write('email     "bug-glibc-locales@gnu.org"\n')
+        i18n_file.write('email     "libc-alpha@sourceware.org"\n')
         i18n_file.write('tel       ""\n')
         i18n_file.write('fax       ""\n')
         i18n_file.write('language  ""\n')
@@ -181,7 +181,8 @@ def output_head(i18n_file, unicode_version, head=''):
         i18n_file.write('revision  "{:s}"\n'.format(unicode_version))
         i18n_file.write('date      "{:s}"\n'.format(
             time.strftime('%Y-%m-%d')))
-        i18n_file.write('category  "i18n:2012";LC_CTYPE\n')
+        i18n_file.write('\n')
+        i18n_file.write('category "i18n:2012";LC_CTYPE\n')
         i18n_file.write('END LC_IDENTIFICATION\n')
         i18n_file.write('\n')
         i18n_file.write('LC_CTYPE\n')

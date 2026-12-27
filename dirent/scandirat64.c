@@ -1,4 +1,4 @@
-/* Copyright (C) 2000-2025 Free Software Foundation, Inc.
+/* Copyright (C) 2000-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -38,7 +38,8 @@ scandirat64 (int dfd, const char *dir, struct dirent64 ***namelist,
 	     int (*select) (const struct dirent64 *),
 	     int (*cmp) (const struct dirent64 **, const struct dirent64 **))
 {
-  return __scandir64_tail (__opendirat (dfd, dir), namelist, select, cmp);
+  return __scandir64_tail (__opendirat (dfd, dir, 0, NULL), namelist, select,
+			   cmp);
 }
 
 #if _DIRENT_MATCHES_DIRENT64

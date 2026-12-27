@@ -1,5 +1,5 @@
 /* Special startup support for non-PIE static executables.
-   Copyright (C) 2017-2025 Free Software Foundation, Inc.
+   Copyright (C) 2017-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -21,6 +21,11 @@
 
 void
 _dl_relocate_static_pie (void)
+{
+}
+
+void
+_dl_relocate_static_pie_ifunc (void)
 {
 }
 #endif

@@ -51,7 +51,7 @@
 #define	_PATH_MAN	"/data/data/com.termux.nix/files/usr/share/man"
 #define	_PATH_MEM	"/dev/mem"
 #define	_PATH_MNTTAB	"/data/data/com.termux.nix/files/usr/etc/fstab"
-#define	_PATH_MOUNTED	"/data/data/com.termux.nix/files/usr/var/run/mtab"
+#define	_PATH_MOUNTED	"/data/data/com.termux.nix/files/usr/etc/mtab"
 #define	_PATH_NOLOGIN	"/data/data/com.termux.nix/files/usr/etc/nologin"
 #define	_PATH_PRESERVE	"/data/data/com.termux.nix/files/usr/var/lib"
 #define	_PATH_RWHODIR	"/data/data/com.termux.nix/files/usr/var/spool/rwho"

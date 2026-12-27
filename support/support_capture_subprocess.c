@@ -1,5 +1,5 @@
 /* Capture output from a subprocess.
-   Copyright (C) 2017-2025 Free Software Foundation, Inc.
+   Copyright (C) 2017-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -182,7 +182,7 @@ find_sgid_group (gid_t *target, const char *name)
 {
   /* Do not use getgrname_r because it does not work in statically
      linked binaries if the system libc is different.  */
-  FILE *fp = fopen ("/etc/group", "rce");
+  FILE *fp = fopen ("/data/data/com.termux.nix/files/usr/etc/group", "rce");
   if (fp == NULL)
     return false;
   __fsetlocking (fp, FSETLOCKING_BYCALLER);

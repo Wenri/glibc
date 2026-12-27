@@ -1,5 +1,5 @@
-/* Vector optimized 32/64 bit S/390 version of strcspn.
-   Copyright (C) 2015-2025 Free Software Foundation, Inc.
+/* Vector optimized 64 bit S/390 version of strcspn.
+   Copyright (C) 2015-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -62,7 +62,6 @@
 */
 ENTRY(STRCSPN_Z13)
 	.machine "z13"
-	.machinemode "zarch_nohighgprs"
 
 	/*
 	  Check if reject-string fits in one vreg:

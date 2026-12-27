@@ -5,6 +5,12 @@
    the symbols the imported sources actually test are listed -- see
    nix-on-droid/docs/ANDROID-GLIBC.md.  */
 
+/* This directory is first on the include path of whatever sees this file, so
+   it is also what include/libc-symbols.h gets for every such file when it asks
+   for glibc's own config.h.  That is the next one.  Since 2.43 glibc's headers
+   do not compile without it (HAVE_64B_ATOMICS in include/atomic.h).  */
+#include_next <config.h>
+
 #ifndef _FAKECHROOT_CONFIG_H
 #define _FAKECHROOT_CONFIG_H
 

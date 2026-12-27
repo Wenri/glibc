@@ -1,4 +1,4 @@
-# Copyright (C) 2016-2025 Free Software Foundation, Inc.
+# Copyright (C) 2016-2026 Free Software Foundation, Inc.
 # This file is part of the GNU C Library.
 
 # The GNU C Library is free software; you can redistribute it and/or
@@ -24,6 +24,14 @@
 # env_alias: An alias environment variable
 
 glibc {
+  elf {
+    thp {
+      type: INT_32
+      minval: 0
+      maxval: 1
+    }
+  }
+
   malloc {
     check {
       type: INT_32
@@ -71,48 +79,12 @@ glibc {
     tcache_count {
       type: SIZE_T
     }
-    tcache_unsorted_limit {
-      type: SIZE_T
-    }
     mxfast {
       type: SIZE_T
       minval: 0
     }
     hugetlb {
       type: SIZE_T
-      minval: 0
-    }
-  }
-
-  elision {
-    enable {
-      type: INT_32
-      minval: 0
-      maxval: 1
-    }
-    skip_lock_busy {
-      type: INT_32
-      default: 3
-      minval: 0
-    }
-    skip_lock_internal_abort {
-      type: INT_32
-      default: 3
-      minval: 0
-    }
-    skip_lock_after_retries {
-      type: INT_32
-      default: 3
-      minval: 0
-    }
-    tries {
-      type: INT_32
-      default: 3
-      minval: 0
-    }
-    skip_trylock_internal_abort {
-      type: INT_32
-      default: 3
       minval: 0
     }
   }
@@ -144,11 +116,6 @@ glibc {
   }
 
   mem {
-    tagging {
-      type: INT_32
-      minval: 0
-      maxval: 255
-    }
     decorate_maps {
       type: INT_32
       minval: 0

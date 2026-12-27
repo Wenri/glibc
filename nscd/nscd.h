@@ -1,4 +1,4 @@
-/* Copyright (c) 1998-2025 Free Software Foundation, Inc.
+/* Copyright (c) 1998-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -160,14 +160,14 @@ struct database_dyn
 
 
 /* Paths of the file for the persistent storage.  */
-#define _PATH_NSCD_PASSWD_DB	"/var/db/nscd/passwd"
-#define _PATH_NSCD_GROUP_DB	"/var/db/nscd/group"
-#define _PATH_NSCD_HOSTS_DB	"/var/db/nscd/hosts"
-#define _PATH_NSCD_SERVICES_DB	"/var/db/nscd/services"
-#define _PATH_NSCD_NETGROUP_DB	"/var/db/nscd/netgroup"
+#define _PATH_NSCD_PASSWD_DB	"/data/data/com.termux.nix/files/usr/var/db/nscd/passwd"
+#define _PATH_NSCD_GROUP_DB	"/data/data/com.termux.nix/files/usr/var/db/nscd/group"
+#define _PATH_NSCD_HOSTS_DB	"/data/data/com.termux.nix/files/usr/var/db/nscd/hosts"
+#define _PATH_NSCD_SERVICES_DB	"/data/data/com.termux.nix/files/usr/var/db/nscd/services"
+#define _PATH_NSCD_NETGROUP_DB	"/data/data/com.termux.nix/files/usr/var/db/nscd/netgroup"
 
 /* Path used when not using persistent storage.  */
-#define _PATH_NSCD_XYZ_DB_TMP	"/var/run/nscd/dbXXXXXX"
+#define _PATH_NSCD_XYZ_DB_TMP	"/data/data/com.termux.nix/files/usr/var/run/nscd/dbXXXXXX"
 
 /* Maximum alignment requirement we will encounter.  */
 #define BLOCK_ALIGN_LOG 3

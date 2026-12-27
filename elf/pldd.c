@@ -1,5 +1,5 @@
 /* List dynamic shared objects linked into given process.
-   Copyright (C) 2011-2025 Free Software Foundation, Inc.
+   Copyright (C) 2011-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -137,7 +137,7 @@ main (int argc, char *argv[])
   } *thread_list = NULL;
 
   int taskfd = openat (dfd, "task", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
-  if (taskfd == 1)
+  if (taskfd == -1)
     error (EXIT_FAILURE, errno, gettext ("cannot open %s/task"), buf);
   DIR *dir = fdopendir (taskfd);
   if (dir == NULL)

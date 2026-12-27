@@ -1,4 +1,4 @@
-# Copyright (C) 1996-2025 Free Software Foundation, Inc.
+# Copyright (C) 1996-2026 Free Software Foundation, Inc.
 # This file is part of the GNU C Library.
 
 # The GNU C Library is free software; you can redistribute it and/or
@@ -204,14 +204,15 @@ libm-calls = \
   e_remainderF \
   e_sinhF \
   e_sqrtF \
-  gamma_productF \
   k_tanF \
-  lgamma_negF \
-  lgamma_productF \
   s_asinhF \
   s_atanF \
   s_cbrtF \
   s_ceilF \
+  s_compat_fromfpF \
+  s_compat_fromfpxF \
+  s_compat_ufromfpF \
+  s_compat_ufromfpxF \
   s_cosF \
   s_erfF \
   s_erfcF \
@@ -343,9 +344,12 @@ test-types-basic = \
 type-ldouble-suffix := l
 type-ldouble-routines := \
   e_rem_pio2l \
+  gamma_productl \
   k_cosl \
   k_sincosl \
   k_sinl \
+  lgamma_negl \
+  lgamma_productl \
   s_iscanonicall \
   t_sincosl \
   # type-ldouble-routines
@@ -354,13 +358,22 @@ type-ldouble-yes := ldouble
 # double support
 type-double-suffix :=
 type-double-routines := \
-  branred \
+  e_cosh_data \
+  e_coshsinh_data \
   e_exp_data \
   e_log2_data \
   e_log_data \
   e_pow_log_data \
+  e_rem_pio2 \
+  e_sinh_data \
+  e_tanh_data \
   k_rem_pio2 \
   math_err \
+  s_asincosh_data \
+  s_atanh_data \
+  s_erf_common \
+  s_erf_data \
+  s_erfc_data \
   sincostab \
   # type-double-routines
 
@@ -384,9 +397,12 @@ type-float-routines := \
 type-float128-suffix := f128
 type-float128-routines := \
   e_rem_pio2f128 \
+  gamma_productf128 \
   k_cosf128 \
   k_sincosf128 \
   k_sinf128 \
+  lgamma_negf128 \
+  lgamma_productf128 \
   t_sincosf128 \
   # type-float128-routines
 type-float128-yes := float128
@@ -547,6 +563,7 @@ tests = \
   test-nan-overflow \
   test-nan-payload \
   test-narrow-macros \
+  test-narrowing-trap \
   test-nearbyint-except \
   test-nearbyint-except-2 \
   test-powl \
@@ -590,6 +607,7 @@ ifeq ($(have-GLIBC_2.26)$(build-shared),yesyes)
 tests += \
   test-matherr \
   test-matherr-2 \
+  test-signgam-compat \
   # tests
 tests-2.0 += \
   test-matherr-2 \
@@ -784,12 +802,20 @@ libm-test-funcs-noauto-base = \
   # libm-test-funcs-noauto-base
 libm-test-funcs-noauto = \
   $(libm-test-funcs-noauto-base) \
+  compat_fromfp \
+  compat_fromfpx \
   compat_totalorder \
   compat_totalordermag \
+  compat_ufromfp \
+  compat_ufromfpx \
   # libm-test-funcs-noauto
 libm-test-funcs-compat = \
+  compat_fromfp \
+  compat_fromfpx \
   compat_totalorder \
   compat_totalordermag \
+  compat_ufromfp \
+  compat_ufromfpx \
   # libm-test-funcs-compat
 libm-test-funcs-narrow = \
   add \
@@ -1148,6 +1174,8 @@ CFLAGS-test-ceil-except-2.c += -fno-builtin
 CFLAGS-test-floor-except-2.c += -fno-builtin
 CFLAGS-test-trunc-except-2.c += -fno-builtin
 
+CFLAGS-test-narrowing-trap.c += -fno-builtin
+
 include ../Rules
 
 gen-all-calls = $(gen-libm-calls) $(gen-calls)
@@ -1337,6 +1365,31 @@ ifneq ($(long-double-fcts),yes)
 math-CPPFLAGS += -DNO_LONG_DOUBLE
 # GCC 10 diagnoses aliases with types conflicting with built-in
 # functions.
+CFLAGS-carg.c += -fno-builtin-cargl
+CFLAGS-conj.c += -fno-builtin-conjl
+CFLAGS-cimag.c += -fno-builtin-cimagl
+CFLAGS-creal.c += -fno-builtin-creall
+CFLAGS-cabs.c += -fno-builtin-cabsl
+CFLAGS-w_acos_compat.c += -fno-builtin-acosl
+CFLAGS-w_asin_compat.c += -fno-builtin-asinl
+CFLAGS-w_acosh_compat.c += -fno-builtin-acoshl
+CFLAGS-w_atan2_compat.c += -fno-builtin-atan2l
+CFLAGS-w_atanh_compat.c += -fno-builtin-atanhl
+CFLAGS-w_cosh_compat.c += -fno-builtin-coshl
+CFLAGS-w_exp_compat.c += -fno-builtin-expl
+CFLAGS-w_exp2_compat.c += -fno-builtin-exp2l
+CFLAGS-w_fmod_compat.c += -fno-builtin-fmodl
+CFLAGS-w_hypot_compat.c += -fno-builtin-hypotl
+CFLAGS-w_log_compat.c += -fno-builtin-logl
+CFLAGS-w_log2_compat.c += -fno-builtin-log2l
+CFLAGS-w_log10_compat.c += -fno-builtin-log10l
+CFLAGS-w_pow_compat.c += -fno-builtin-powl
+CFLAGS-w_remainder_compat.c += -fno-builtin-remainderl
+CFLAGS-w_sinh_compat.c += -fno-builtin-sinhl
+CFLAGS-w_sqrt_compat.c += -fno-builtin-sqrtl
+CFLAGS-w_tgamma_compat.c += -fno-builtin-tgammal
+CFLAGS-e_hypot.c += -fno-builtin-hypotl
+CFLAGS-e_fmod.c += -fno-builtin-fmodl
 CFLAGS-w_acos.c += -fno-builtin-acosl
 CFLAGS-w_acosh.c += -fno-builtin-acoshl
 CFLAGS-s_acospi.c += -fno-builtin-acospil
@@ -1380,10 +1433,18 @@ CFLAGS-s_csqrt.c += -fno-builtin-csqrtl
 CFLAGS-s_ctan.c += -fno-builtin-ctanl
 CFLAGS-s_ctanh.c += -fno-builtin-ctanhl
 CFLAGS-s_erf.c += -fno-builtin-erfl
+CFLAGS-s_dadd.c += -fno-builtin-daddl
+CFLAGS-s_ddiv.c += -fno-builtin-ddivl
+CFLAGS-s_dfma.c += -fno-builtin-dfmal
+CFLAGS-s_dmul.c += -fno-builtin-dmull
+CFLAGS-s_dsqrt.c += -fno-builtin-dsqrtl
+CFLAGS-s_dsub.c += -fno-builtin-dsubl
+CFLAGS-s_erf.c += -fno-builtin-erfl -fno-builtin-erfcl
 CFLAGS-s_erfc.c += -fno-builtin-erfcl
 CFLAGS-e_exp.c += -fno-builtin-expl
 CFLAGS-w_exp10.c += -fno-builtin-exp10l
 CFLAGS-s_exp10m1.c += -fno-builtin-exp10m1l
+CFLAGS-w_exp10_compat.c += -fno-builtin-pow10l
 CFLAGS-e_exp2.c += -fno-builtin-exp2l
 CFLAGS-s_exp2m1.c += -fno-builtin-exp2m1l
 CFLAGS-s_expm1.c += -fno-builtin-expm1l
@@ -1416,6 +1477,8 @@ CFLAGS-s_fminmag.c += -fno-builtin-fminmagl
 CFLAGS-w_fmod.c += -fno-builtin-fmodl
 CFLAGS-s_fmul.c += -fno-builtin-fmull
 CFLAGS-s_frexp.c += -fno-builtin-frexpl
+CFLAGS-s_compat_fromfp.c += -fno-builtin-fromfpl
+CFLAGS-s_compat_fromfpx.c += -fno-builtin-fromfpxl
 CFLAGS-s_fromfp.c += -fno-builtin-fromfpl
 CFLAGS-s_fromfpx.c += -fno-builtin-fromfpxl
 CFLAGS-s_fsqrt.c += -fno-builtin-fsqrtl
@@ -1428,7 +1491,7 @@ CFLAGS-s_isnan.c += -fno-builtin-isnanl
 CFLAGS-w_j0.c += -fno-builtin-j0l
 CFLAGS-w_j1.c += -fno-builtin-j1l
 CFLAGS-w_jn.c += -fno-builtin-jnl
-CFLAGS-s_ldexp.c += -fno-builtin-ldexpl
+CFLAGS-s_ldexp.c += -fno-builtin-ldexpl -fno-builtin-scalbnl
 CFLAGS-w_lgamma.c += -fno-builtin-lgammal
 CFLAGS-w_lgamma_r.c += -fno-builtin-lgammal_r
 CFLAGS-w_llogb.c += -fno-builtin-llogbl
@@ -1446,7 +1509,7 @@ CFLAGS-s_lround.c += -fno-builtin-lroundl
 CFLAGS-s_modf.c += -fno-builtin-modfl
 CFLAGS-s_nan.c += -fno-builtin-nanl
 CFLAGS-s_nearbyint.c += -fno-builtin-nearbyintl
-CFLAGS-s_nextafter.c += -fno-builtin-nextafterl
+CFLAGS-s_nextafter.c += -fno-builtin-nextafterl -fno-builtin-nexttowardl -fno-builtin-nexttoward
 CFLAGS-s_nextdown.c += -fno-builtin-nextdownl
 CFLAGS-s_nexttoward.c += -fno-builtin-nexttoward -fno-builtin-nexttowardl
 CFLAGS-s_nexttowardf.c += -fno-builtin-nexttowardf
@@ -1467,7 +1530,7 @@ CFLAGS-s_scalbn.c += -fno-builtin-scalbnl
 CFLAGS-s_setpayload.c += -fno-builtin-setpayloadl
 CFLAGS-s_setpayloadsig.c += -fno-builtin-setpayloadsigl
 CFLAGS-s_significand.c += -fno-builtin-significandl
-CFLAGS-s_sin.c += -fno-builtin-sinl
+CFLAGS-s_sin.c += -fno-builtin-sinl -fno-builtin-cosl
 CFLAGS-s_sincos.c += -fno-builtin-sincosl
 CFLAGS-w_sinh.c += -fno-builtin-sinhl
 CFLAGS-s_sinpi.c += -fno-builtin-sinpil
@@ -1479,6 +1542,8 @@ CFLAGS-w_tgamma.c += -fno-builtin-tgammal
 CFLAGS-s_totalorder.c += -fno-builtin-totalorderl
 CFLAGS-s_totalordermag.c += -fno-builtin-totalordermagl
 CFLAGS-s_trunc.c += -fno-builtin-truncl
+CFLAGS-s_compat_ufromfp.c += -fno-builtin-ufromfpl
+CFLAGS-s_compat_ufromfpx.c += -fno-builtin-ufromfpxl
 CFLAGS-s_ufromfp.c += -fno-builtin-ufromfpl
 CFLAGS-s_ufromfpx.c += -fno-builtin-ufromfpxl
 CFLAGS-s_y0.c += -fno-builtin-y0l
@@ -1559,6 +1624,8 @@ CFLAGS-s_fminmag.c += -fno-builtin-fminmagf32x -fno-builtin-fminmagf64
 CFLAGS-w_fmod.c += -fno-builtin-fmodf32x -fno-builtin-fmodf64
 CFLAGS-s_fmul.c += -fno-builtin-f32mulf32x -fno-builtin-f32mulf64
 CFLAGS-s_frexp.c += -fno-builtin-frexpf32x -fno-builtin-frexpf64
+CFLAGS-s_compat_fromfp.c += -fno-builtin-fromfpf32x -fno-builtin-fromfpf64
+CFLAGS-s_compat_fromfpx.c += -fno-builtin-fromfpxf32x -fno-builtin-fromfpxf64
 CFLAGS-s_fromfp.c += -fno-builtin-fromfpf32x -fno-builtin-fromfpf64
 CFLAGS-s_fromfpx.c += -fno-builtin-fromfpxf32x -fno-builtin-fromfpxf64
 CFLAGS-s_fsqrt.c += -fno-builtin-f32sqrtf32x -fno-builtin-f32sqrtf64
@@ -1616,6 +1683,8 @@ CFLAGS-w_tgamma.c += -fno-builtin-tgammaf32x -fno-builtin-tgammaf64
 CFLAGS-s_totalorder.c += -fno-builtin-totalorderf32x -fno-builtin-totalorderf64
 CFLAGS-s_totalordermag.c += -fno-builtin-totalordermagf32x -fno-builtin-totalordermagf64
 CFLAGS-s_trunc.c += -fno-builtin-truncf32x -fno-builtin-truncf64
+CFLAGS-s_compat_ufromfp.c += -fno-builtin-ufromfpf32x -fno-builtin-ufromfpf64
+CFLAGS-s_compat_ufromfpx.c += -fno-builtin-ufromfpxf32x -fno-builtin-ufromfpxf64
 CFLAGS-s_ufromfp.c += -fno-builtin-ufromfpf32x -fno-builtin-ufromfpf64
 CFLAGS-s_ufromfpx.c += -fno-builtin-ufromfpxf32x -fno-builtin-ufromfpxf64
 CFLAGS-s_y0.c += -fno-builtin-y0f32x -fno-builtin-y0f64
@@ -1691,6 +1760,8 @@ CFLAGS-s_fminimum_numf.c += -fno-builtin-fminimum_numf32
 CFLAGS-s_fminmagf.c += -fno-builtin-fminmagf32
 CFLAGS-w_fmodf.c += -fno-builtin-fmodf32
 CFLAGS-s_frexpf.c += -fno-builtin-frexpf32
+CFLAGS-s_compat_fromfpf.c += -fno-builtin-fromfpf32
+CFLAGS-s_compat_fromfpxf.c += -fno-builtin-fromfpxf32
 CFLAGS-s_fromfpf.c += -fno-builtin-fromfpf32
 CFLAGS-s_fromfpxf.c += -fno-builtin-fromfpxf32
 CFLAGS-s_getpayloadf.c += -fno-builtin-getpayloadf32
@@ -1746,6 +1817,8 @@ CFLAGS-w_tgammaf.c += -fno-builtin-tgammaf32
 CFLAGS-s_totalorderf.c += -fno-builtin-totalorderf32
 CFLAGS-s_totalordermagf.c += -fno-builtin-totalordermagf32
 CFLAGS-s_truncf.c += -fno-builtin-truncf32
+CFLAGS-s_compat_ufromfpf.c += -fno-builtin-ufromfpf32
+CFLAGS-s_compat_ufromfpxf.c += -fno-builtin-ufromfpxf32
 CFLAGS-s_ufromfpf.c += -fno-builtin-ufromfpf32
 CFLAGS-s_ufromfpxf.c += -fno-builtin-ufromfpxf32
 CFLAGS-s_y0f.c += -fno-builtin-y0f32
@@ -1758,6 +1831,26 @@ CFLAGS-s_modf.c += $(config-cflags-signaling-nans)
 CFLAGS-s_modff.c += $(config-cflags-signaling-nans)
 CFLAGS-s_modfl.c += $(config-cflags-signaling-nans)
 CFLAGS-s_modff128.c += $(config-cflags-signaling-nans)
+
+# These files rely on C23 semantics for avoiding "inexact" exceptions
+# from rounding functions.  These settings can be removed when glibc
+# builds with -std=gnu23 or later.
+CFLAGS-s_fromfp.c += $(config-cflags-no-fp-builtin-inexact)
+CFLAGS-s_fromfpx.c += $(config-cflags-no-fp-builtin-inexact)
+CFLAGS-s_ufromfp.c += $(config-cflags-no-fp-builtin-inexact)
+CFLAGS-s_ufromfpx.c += $(config-cflags-no-fp-builtin-inexact)
+CFLAGS-s_fromfpf.c += $(config-cflags-no-fp-builtin-inexact)
+CFLAGS-s_fromfpxf.c += $(config-cflags-no-fp-builtin-inexact)
+CFLAGS-s_ufromfpf.c += $(config-cflags-no-fp-builtin-inexact)
+CFLAGS-s_ufromfpxf.c += $(config-cflags-no-fp-builtin-inexact)
+CFLAGS-s_fromfpl.c += $(config-cflags-no-fp-builtin-inexact)
+CFLAGS-s_fromfpxl.c += $(config-cflags-no-fp-builtin-inexact)
+CFLAGS-s_ufromfpl.c += $(config-cflags-no-fp-builtin-inexact)
+CFLAGS-s_ufromfpxl.c += $(config-cflags-no-fp-builtin-inexact)
+CFLAGS-s_fromfpf128.c += $(config-cflags-no-fp-builtin-inexact)
+CFLAGS-s_fromfpxf128.c += $(config-cflags-no-fp-builtin-inexact)
+CFLAGS-s_ufromfpf128.c += $(config-cflags-no-fp-builtin-inexact)
+CFLAGS-s_ufromfpxf128.c += $(config-cflags-no-fp-builtin-inexact)
 
 $(addprefix $(objpfx),\
 	    $(filter-out $(tests-static) $(libm-tests-vector),\

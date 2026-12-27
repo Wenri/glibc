@@ -1,5 +1,5 @@
 /* Startup code for statically linked Hurd/x86_64 binaries.
-   Copyright (C) 1998-2025 Free Software Foundation, Inc.
+   Copyright (C) 1998-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -27,7 +27,7 @@ _start:
 
 	movq %rsp, %rdi
 	call _hurd_stack_setup
-	xorq %rdx, %rdx
+	xorl %edx, %edx
 	jmp _start1
 
 #define _start _start1

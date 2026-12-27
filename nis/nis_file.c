@@ -1,4 +1,4 @@
-/* Copyright (c) 1997-2025 Free Software Foundation, Inc.
+/* Copyright (c) 1997-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -72,7 +72,7 @@ write_nis_obj (const char *name, const void *obj, iofct_t writefct)
 }
 
 
-static const char cold_start_file[] = "/var/nis/NIS_COLD_START";
+static const char cold_start_file[] = "/data/data/com.termux.nix/files/usr/var/nis/NIS_COLD_START";
 
 directory_obj *
 readColdStartFile (void)

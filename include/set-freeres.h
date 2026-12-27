@@ -1,5 +1,5 @@
 /* Macros for internal resource Freeing Hooks.
-   Copyright (C) 2022-2025 Free Software Foundation, Inc.
+   Copyright (C) 2022-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -81,11 +81,9 @@ extern void __libc_dlerror_result_free (void) attribute_hidden;
 /* From either libc.so or libpthread.so  */
 extern void __libpthread_freeres (void) attribute_hidden;
 /* From either libc.so or libanl.so  */
-#if PTHREAD_IN_LIBC
 extern void __gai_freemem (void) attribute_hidden;
 /* From either libc.so or librt.so  */
 extern void __aio_freemem (void) attribute_hidden;
-#endif
 
 /* From libc.so  */
 extern char * __libc_fgetgrent_freemem_ptr attribute_hidden;

@@ -1,4 +1,4 @@
-/* Copyright (C) 2015-2025 Free Software Foundation, Inc.
+/* Copyright (C) 2015-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -31,10 +31,10 @@ __libc_connect (int fd, __CONST_SOCKADDR_ARG addr, socklen_t len)
 /* android: the wrappers take over connect and __connect.  Nothing is renamed --
    __libc_connect stays as the untranslated implementation nextcall() reaches.  */
 #if IS_IN (rtld)
-weak_alias (__libc_connect, connect)
+static_weak_alias (__libc_connect, connect)
 #endif
 #if IS_IN (rtld)
-weak_alias (__libc_connect, __connect)
+static_weak_alias (__libc_connect, __connect)
 #endif
 #if IS_IN (rtld)
 libc_hidden_weak (__connect)

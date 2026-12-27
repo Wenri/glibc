@@ -1,5 +1,5 @@
 /* Get enabled floating-point exceptions.
-   Copyright (C) 2022-2025 Free Software Foundation, Inc.
+   Copyright (C) 2022-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -25,8 +25,8 @@ fegetexcept (void)
 {
   unsigned int exc;
 
-  /* Get the current control word.  */
-  _FPU_GETCW (exc);
+  /* Get the current enables.  */
+  _FPU_GET_ENABLES (exc);
 
-  return (exc & ENABLE_MASK) << ENABLE_SHIFT;
+  return exc << ENABLE_SHIFT;
 }

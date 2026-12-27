@@ -1,5 +1,5 @@
 /* Set current rounding direction.
-   Copyright (C) 2022-2025 Free Software Foundation, Inc.
+   Copyright (C) 2022-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -22,20 +22,12 @@
 int
 __fesetround (int round)
 {
-  fpu_control_t cw;
-
   if ((round & ~_FPU_RC_MASK) != 0)
     /* ROUND is no valid rounding mode.  */
     return 1;
 
-  /* Get current state.  */
-  _FPU_GETCW (cw);
-
-  /* Set rounding bits.  */
-  cw &= ~_FPU_RC_MASK;
-  cw |= round;
-  /* Set new state.  */
-  _FPU_SETCW (cw);
+  /* Set RM state.  */
+  _FPU_SET_RM (round);
 
   return 0;
 }

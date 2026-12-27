@@ -1,4 +1,4 @@
-# Copyright (C) 1996-2025 Free Software Foundation, Inc.
+# Copyright (C) 1996-2026 Free Software Foundation, Inc.
 # This file is part of the GNU C Library.
 
 # The GNU C Library is free software; you can redistribute it and/or
@@ -79,4 +79,8 @@ sysdep_headers += \
   bits/types/struct_msqid_ds.h \
   bits/types/struct_shmid_ds.h
   # sysdep_headers
+endif
+
+ifeq ($(subdir),socket)
+sysdep_headers += net/if_arp.h
 endif

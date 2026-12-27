@@ -23,8 +23,15 @@ POSIX threads.
 This section describes the @glibcadj{} ISO C threads implementation.
 To have a deeper understanding of this API, it is strongly recommended
 to read ISO/IEC 9899:2011, section 7.26, in which ISO C threads were
-originally specified.  All types and function prototypes are declared
-in the header file @file{threads.h}.
+originally specified.
+
+All types and function prototypes are declared in the header file
+@file{threads.h}.  When compiling for C, some functionality is also
+available in @file{stdlib.h}.
+
+It is recommended that GNU systems use the functionality in
+@file{pthread.h} instead of @file{thread.h}, as they are more portable
+between C and C++.
 
 @menu
 * ISO C Threads Return Values:: Symbolic constants that represent a
@@ -203,11 +210,17 @@ called once in the presence of multiple, potentially calling threads.
 @deftp {Data Type} once_flag
 @standards{C11, threads.h}
 A complete object type capable of holding a flag used by @code{call_once}.
+
+As of C23, @code{once_flag} is also defined in @file{stdlib.h},
+but only for C, not for C++.
 @end deftp
 
 @defvr Macro ONCE_FLAG_INIT
 @standards{C11, threads.h}
 This value is used to initialize an object of type @code{once_flag}.
+
+As of C23, @code{ONCE_FLAG_INIT} is also defined in @file{stdlib.h},
+but only for C, not for C++.
 @end defvr
 
 @deftypefun void call_once (once_flag *@var{flag}, void (*@var{func}) (void))
@@ -218,6 +231,9 @@ invoked from several threads.  The completion of the function
 @var{func} synchronizes-with all previous or subsequent calls to
 @code{call_once} with the same @code{flag} variable.
 @end deftypefun
+
+These definitions are from C11, where they appear in @file{threads.h}.
+In C23, they appear in @file{stdlib.h} as well as in @file{threads.h}.
 
 
 @node ISO C Mutexes
@@ -983,7 +999,7 @@ appropriate for use in non-realtime threads, and is more
 resource-conserving.
 
 @deftypefun int pthread_mutex_init (pthread_mutex_t *@var{mutex}, const pthread_mutexattr_t *@var{mutexattr})
-Initiailizes a mutex.
+Initializes a mutex.
 @manpagefunctionstub{pthread_mutex_init, 3}
 @end deftypefun
 
@@ -1000,7 +1016,7 @@ until @var{mutex} is unlocked, then attempt to lock it.  Since there
 may be many threads waiting at the same time, the calling thread may
 need to repeat this wait-and-try many times before it successfully
 locks @var{mutex}, at which point the call to
-@code{pthread_mutex_locks} returns succesfully.
+@code{pthread_mutex_locks} returns successfully.
 
 This function may fail with the following:
 
@@ -1075,7 +1091,7 @@ Attempting to unlock a mutex not locked by the calling thread results
 in undefined behavior.
 
 @item PTHREAD_MUTEX_ERRORCHECK
-Attemps to relock a mutex, or unlock a mutex not held, will result in an error.
+Attempts to relock a mutex, or unlock a mutex not held, will result in an error.
 
 @item PTHREAD_MUTEX_RECURSIVE
 Attempts to relock a mutex already held succeed, but require a
@@ -1083,7 +1099,7 @@ matching number of unlocks to release it.  Attempts to unlock a mutex
 not held will result in an error.
 
 @item PTHREAD_MUTEX_DEFAULT
-Attemps to relock a mutex, or unlock a mutex not held, will result in
+Attempts to relock a mutex, or unlock a mutex not held, will result in
 undefined behavior.  This is the default.
 
 @end table
@@ -1108,7 +1124,7 @@ Get the clock associated with @var{th}.
 
 @deftypefun int pthread_once (pthread_once_t *@var{once_control}, void (*@var{init_routine}) (void))
 Calls @var{init_routine} once for each @var{once_control}, which must
-be statically initalized to @code{PTHREAD_ONCE_INIT}.  Subsequent
+be statically initialized to @code{PTHREAD_ONCE_INIT}.  Subsequent
 calls to @code{pthread_once} with the same @var{once_control} do not
 call @var{init_routine}, even in multi-threaded environments.
 @manpagefunctionstub{pthread_once, 3}

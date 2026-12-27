@@ -1,5 +1,5 @@
 /* Machine-dependent ELF dynamic relocation inline functions.
-   Copyright (C) 2022-2025 Free Software Foundation, Inc.
+   Copyright (C) 2022-2026 Free Software Foundation, Inc.
 
    This file is part of the GNU C Library.
 
@@ -27,6 +27,7 @@
 #include <sys/asm.h>
 #include <dl-tlsdesc.h>
 #include <dl-static-tls.h>
+#include <dl-irel.h>
 #include <dl-machine-rel.h>
 
 #include <cpu-features.c>
@@ -97,6 +98,8 @@ static inline ElfW (Addr) elf_machine_dynamic (void)
   return (ElfW(Addr)) _DYNAMIC - elf_machine_load_address ();
 }
 
+#define STRINGXP(X) __STRING (X)
+
 /* Initial entry point code for the dynamic linker.
    The C function `_dl_start' is the real entry point;
    its return value is the user program's entry point.  */
@@ -111,19 +114,19 @@ static inline ElfW (Addr) elf_machine_dynamic (void)
 	# Stash user entry point in s0.   \n\
 	or	$s0, $a0, $zero   \n\
 	# Load the original argument count.   \n\
-	ld.d	$a1, $sp, 0   \n\
+	" STRINGXP (REG_L) "	$a1, $sp, 0   \n\
 	# Call _dl_init (struct link_map *main_map, int argc, \
 			 char **argv, char **env)    \n\
 	la	$a0, _rtld_local   \n\
-	ld.d	$a0, $a0, 0   \n\
-	addi.d	$a2, $sp, 8   \n\
-	slli.d	$a3, $a1, 3   \n\
-	add.d	$a3, $a3, $a2   \n\
-	addi.d	$a3, $a3, 8   \n\
+	" STRINGXP (REG_L) "	$a0, $a0, 0   \n\
+	" STRINGXP (ADDI) "	$a2, $sp, " STRINGXP (SZREG) "   \n\
+	" STRINGXP (SLLI) "	$a3, $a1, " STRINGXP (PTRLOG) "   \n\
+	" STRINGXP (ADD) "	$a3, $a3, $a2   \n\
+	" STRINGXP (ADDI) "	$a3, $a3, " STRINGXP (SZREG) "   \n\
 	# Stash the stack pointer in s1.\n\
 	or	$s1, $sp, $zero	\n\
 	# Adjust $sp for 16-aligned   \n\
-	bstrins.d	$sp, $zero, 3, 0  \n\
+	" REG_ALIGN_C ($sp, 4) " \n\
 	# Call the function to run the initializers.   \n\
 	bl	_dl_init   \n\
 	# Restore the stack pointer for _start.\n\
@@ -179,7 +182,7 @@ elf_machine_rela (struct link_map *map, struct r_scope_elem *scope[],
       && __glibc_unlikely (ELFW (ST_TYPE) (sym->st_info) == STT_GNU_IFUNC)
       && __glibc_likely (sym->st_shndx != SHN_UNDEF)
       && __glibc_likely (!skip_ifunc))
-    value = ((ElfW (Addr) (*) (int)) value) (GLRO (dl_hwcap));
+    value = elf_ifunc_invoke (value);
 
   switch (r_type)
     {
@@ -273,7 +276,7 @@ elf_machine_rela (struct link_map *map, struct r_scope_elem *scope[],
     case R_LARCH_IRELATIVE:
       value = map->l_addr + reloc->r_addend;
       if (__glibc_likely (!skip_ifunc))
-	value = ((ElfW (Addr) (*) (void)) value) ();
+	value = elf_ifunc_invoke (value);
       *addr_field = value;
       break;
 

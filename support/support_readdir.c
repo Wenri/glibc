@@ -1,5 +1,5 @@
 /* Type-generic wrapper for readdir functions.
-   Copyright (C) 2024-2025 Free Software Foundation, Inc.
+   Copyright (C) 2024-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -42,8 +42,8 @@ static int (*readdir64_r_compat) (DIR *, struct __old_dirent64 *,
 static void __attribute__ ((constructor))
 init (void)
 {
-  /* These compat symbols exists on alpha, i386, m67k , powerpc, s390,
-     sparc. at the same GLIBC_2.1 version. */
+  /* These compat symbols exists on alpha, i386, m67k , powerpc, sparc
+     at the same GLIBC_2.1 version. */
   readdir64_compat = dlvsym (RTLD_DEFAULT, "readdir64", "GLIBC_2.1");
   readdir64_r_compat = dlvsym (RTLD_DEFAULT, "readdir64_r", "GLIBC_2.1");
 }

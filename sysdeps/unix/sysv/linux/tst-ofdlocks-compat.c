@@ -1,6 +1,6 @@
 /* Check non representable OFD locks regions in non-LFS mode for compat
    mode (BZ #20251)
-   Copyright (C) 2018-2025 Free Software Foundation, Inc.
+   Copyright (C) 2018-2026 Free Software Foundation, Inc.
 
    This program is free software; you can redistribute it and/or
    modify it under the terms of the GNU General Public License
@@ -41,9 +41,9 @@ do_prepare (int argc, char **argv)
 
 /* Linux between 4.13 and 4.15 return EOVERFLOW for LFS OFD locks usage
    in compat mode (non-LFS ABI running on a LFS default kernel, such as
-   i386 on a x86_64 kernel or s390-32 on a s390-64 kernel) [1].  This is
-   a kernel issue because __NR_fcntl64 is the expected way to use OFD locks
-   (used on GLIBC for both fcntl and fcntl64).
+   i386 on a x86_64 kernel) [1].  This is a kernel issue because __NR_fcntl64
+   is the expected way to use OFD locks (used on GLIBC for both fcntl and
+   fcntl64).
 
    [1] https://sourceware.org/ml/libc-alpha/2018-07/msg00243.html  */
 

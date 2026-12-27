@@ -1,6 +1,6 @@
 /* Conversion between UTF-8 and UTF-32 - multiarch s390 version.
 
-   Copyright (C) 2017-2025 Free Software Foundation, Inc.
+   Copyright (C) 2017-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -34,9 +34,7 @@ strong_alias (SINGLE_NAME (TO_LOOP_DEFAULT), SINGLE_NAME (TO_LOOP))
 s390_libc_ifunc_expr (FROM_LOOP_DEFAULT, FROM_LOOP,
 		      (HAVE_FROM_VX && (hwcap & HWCAP_S390_VX))
 		      ? FROM_LOOP_VX
-		      : (HAVE_FROM_CU && (hwcap & HWCAP_S390_ZARCH
-					  && hwcap & HWCAP_S390_HIGH_GPRS
-					  && hwcap & HWCAP_S390_ETF3EH))
+		      : (HAVE_FROM_CU && (hwcap & HWCAP_S390_ETF3EH))
 			? FROM_LOOP_CU
 			: FROM_LOOP_DEFAULT);
 

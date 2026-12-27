@@ -156,8 +156,8 @@ do_test (void)
 
   c = e - (nc - ic);
   TEST_VERIFY_EXIT (ftell (f) == i);
-  TEST_COMPARE (fscanf (f, "%64lc%n", c, &n), 1);
-  TEST_COMPARE (n , 49);
+  TEST_VERIFY_EXIT (fscanf (f, "%64lc%n", c, &n) == EOF);
+  TEST_VERIFY_EXIT (n == 38);
   TEST_VERIFY_EXIT (tst_bz12701_lc_memcmp (c, s + i, sizeof (s) - i) == 0);
 
   TEST_VERIFY_EXIT (ftell (f) == sizeof (s));
@@ -200,8 +200,8 @@ do_test (void)
 
   c = e - (nc - ic);
   TEST_VERIFY_EXIT (ftell (f) == i);
-  TEST_VERIFY_EXIT (fscanf (f, "%2lc%n", c, &n) == 1);
-  TEST_VERIFY_EXIT (n == 2);
+  TEST_VERIFY_EXIT (fscanf (f, "%2lc%n", c, &n) == EOF);
+  TEST_VERIFY_EXIT (n == 1);
   TEST_VERIFY_EXIT (tst_bz12701_lc_memcmp (c, s + i, 3 - i) == 0);
 
   TEST_VERIFY_EXIT (ftell (f) == 3);

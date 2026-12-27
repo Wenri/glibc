@@ -1,5 +1,5 @@
 /* Double-precision math error handling.
-   Copyright (C) 2018-2025 Free Software Foundation, Inc.
+   Copyright (C) 2018-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -77,7 +77,20 @@ __math_may_uflow (uint32_t sign)
 {
   return xflow (sign, 0x1.8p-538);
 }
+
+attribute_hidden double
+__math_uflow_value (double x)
+{
+  math_force_eval (0x1p-767 * 0x1p-767);
+  return with_errno (x, ERANGE);
+}
 #endif
+
+attribute_hidden double
+__math_oflow_value (double x)
+{
+  return with_errno (x, ERANGE);
+}
 
 attribute_hidden double
 __math_oflow (uint32_t sign)
@@ -124,7 +137,25 @@ __math_check_uflow (double y)
 }
 
 attribute_hidden double
+__math_check_uflow_lt (double x, double y)
+{
+  return fabs (x) < y ? with_errno (x, ERANGE) : x;
+}
+
+attribute_hidden double __math_check_uflow_zero_lt (double x, double y,
+						    double z)
+{
+  return x != 0 && fabs (x) < y ? with_errno (z, ERANGE) : z;
+}
+
+attribute_hidden double
 __math_check_oflow (double y)
 {
   return isinf (y) ? with_errno (y, ERANGE) : y;
+}
+
+attribute_hidden double
+__math_erange (double y)
+{
+  return with_errno (y, ERANGE);
 }

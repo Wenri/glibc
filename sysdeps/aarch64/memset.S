@@ -1,5 +1,5 @@
 /* Generic optimized memset using SIMD.
-   Copyright (C) 2012-2025 Free Software Foundation, Inc.
+   Copyright (C) 2012-2026 Free Software Foundation, Inc.
 
    This file is part of the GNU C Library.
 
@@ -45,10 +45,10 @@ ENTRY (MEMSET)
 
 	add	dstend, dstin, count
 	cmp	count, 64
-	b.hs	L(set_128)
+	b.hi	L(set_128)
 
-	/* Set 16..63 bytes.  */
-	mov	off, 16
+	/* Set 16..64 bytes.  */
+	mov	off, 48
 	and	off, off, count, lsr 1
 	sub	dstend2, dstend, off
 	str	q0, [dstin]

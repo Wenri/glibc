@@ -1,5 +1,5 @@
 /* Configuration for double precision math routines.
-   Copyright (C) 2018-2025 Free Software Foundation, Inc.
+   Copyright (C) 2018-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -23,6 +23,7 @@
 #include <math_private.h>
 #include <nan-high-order-bit.h>
 #include <stdint.h>
+#include <stdbit.h>
 
 #ifndef WANT_ROUNDING
 /* Correct special case results in non-nearest rounding modes.  */
@@ -37,43 +38,70 @@
 # define WANT_ERRNO_UFLOW (WANT_ROUNDING && WANT_ERRNO)
 #endif
 
+#ifndef ROUNDEVEN_INTRINSICS
+/* When set, roundeven_finite will route to the internal roundeven function.  */
+# define ROUNDEVEN_INTRINSICS 1
+#endif
+
+/* Round x to nearest integer value in floating-point format, rounding halfway
+  cases to even.  If the input is non finite the result is unspecified.  */
+static inline double
+roundeven_finite (double x)
+{
+  if (!isfinite (x))
+    __builtin_unreachable ();
+#if ROUNDEVEN_INTRINSICS
+  return roundeven (x);
+#else
+  double y = round (x);
+  if (fabs (x - y) == 0.5)
+    {
+      union { double f; uint64_t i; } u = {y};
+      union { double f; uint64_t i; } v = {y - copysign (1.0, x)};
+      if (__builtin_ctzll (v.i) > __builtin_ctzll (u.i))
+        y = v.f;
+    }
+  return y;
+#endif
+}
+
 #ifndef TOINT_INTRINSICS
 /* When set, the roundtoint and converttoint functions are provided with
    the semantics documented below.  */
 # define TOINT_INTRINSICS 0
 #endif
 
-static inline int
-clz_uint64 (uint64_t x)
-{
-  if (sizeof (uint64_t) == sizeof (unsigned long))
-    return __builtin_clzl (x);
-  else
-    return __builtin_clzll (x);
-}
-
-static inline int
-ctz_uint64 (uint64_t x)
-{
-  if (sizeof (uint64_t) == sizeof (unsigned long))
-    return __builtin_ctzl (x);
-  else
-    return __builtin_ctzll (x);
-}
-
 #if TOINT_INTRINSICS
 /* Round x to nearest int in all rounding modes, ties have to be rounded
    consistently with converttoint so the results match.  If the result
    would be outside of [-2^31, 2^31-1] then the semantics is unspecified.  */
-static inline double_t
-roundtoint (double_t x);
+static inline double
+roundtoint (double x);
 
 /* Convert x to nearest int in all rounding modes, ties have to be rounded
    consistently with roundtoint.  If the result is not representible in an
    int32_t then the semantics is unspecified.  */
 static inline int32_t
-converttoint (double_t x);
+converttoint (double x);
 #endif
+
+#ifndef TOINT64_INTRINSICS
+# define TOINT64_INTRINSICS 1
+#endif
+
+static inline double convertfromint64 (int64_t a)
+{
+#if !TOINT64_INTRINSICS
+  union { int64_t x; double d; } low = {.d = 0x1.0p52};
+
+  double high = (int32_t)(a >> 32) * 0x1.0p32;
+  low.x |= a & INT64_C(0x00000000ffffffff);
+
+  return (high - 0x1.0p52) + low.d;
+#else
+  return a;
+#endif
+}
 
 static inline uint64_t
 asuint64 (double f)
@@ -95,15 +123,6 @@ asdouble (uint64_t i)
     double f;
   } u = {i};
   return u.f;
-}
-
-static inline int
-issignaling_inline (double x)
-{
-  uint64_t ix = asuint64 (x);
-  if (HIGH_ORDER_BIT_IS_SET_FOR_SNAN)
-    return (ix & 0x7ff8000000000000) == 0x7ff8000000000000;
-  return 2 * (ix ^ 0x0008000000000000) > 2 * 0x7ff8000000000000ULL;
 }
 
 #define BIT_WIDTH       64
@@ -148,7 +167,7 @@ get_exponent (uint64_t x)
 static inline double
 make_double (uint64_t x, int64_t ep, uint64_t s)
 {
-  int lz = clz_uint64 (x) - EXPONENT_WIDTH;
+  int lz = stdc_leading_zeros (x) - EXPONENT_WIDTH;
   x <<= lz;
   ep -= lz;
 
@@ -166,10 +185,16 @@ make_double (uint64_t x, int64_t ep, uint64_t s)
 
 /* The result overflows.  */
 attribute_hidden double __math_oflow (uint32_t);
+/* The result overflows, raise the exception, set errno, and returns the
+   value.  */
+attribute_hidden double __math_oflow_value (double);
 /* The result underflows to 0 in nearest rounding mode.  */
 attribute_hidden double __math_uflow (uint32_t);
 /* The result underflows to 0 in some directed rounding mode only.  */
 attribute_hidden double __math_may_uflow (uint32_t);
+/* The result underflows, raise the exception, set errno, and returns the
+   value.  */
+attribute_hidden double __math_uflow_value (double);
 /* Division by zero.  */
 attribute_hidden double __math_divzero (uint32_t);
 
@@ -189,6 +214,12 @@ attribute_hidden double __math_edom (double x);
 attribute_hidden double __math_check_oflow (double);
 /* Check if the result underflowed to 0.  */
 attribute_hidden double __math_check_uflow (double);
+/* Check if the |X| if less than Y.  */
+attribute_hidden double __math_check_uflow_lt (double, double);
+/* Check if the |X| if less than Y.  */
+attribute_hidden double __math_check_uflow_zero_lt (double, double, double);
+/* Return pole error.  */
+attribute_hidden double __math_erange (double);
 
 /* Check if the result overflowed to infinity.  */
 static inline double

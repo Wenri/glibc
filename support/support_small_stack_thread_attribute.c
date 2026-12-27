@@ -1,5 +1,5 @@
 /* A thread attribute with a small stack.
-   Copyright (C) 2019-2025 Free Software Foundation, Inc.
+   Copyright (C) 2019-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -24,7 +24,7 @@ allocate (void *closure)
 {
   pthread_attr_t *result = malloc (sizeof (*result));
   xpthread_attr_init (result);
-  support_set_small_thread_stack_size (result);
+  support_set_small_thread_stack_size (result, false);
   return result;
 }
 

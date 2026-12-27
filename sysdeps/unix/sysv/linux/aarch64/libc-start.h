@@ -1,5 +1,5 @@
 /* AArch64 definitions for libc main startup.
-   Copyright (C) 2024-2025 Free Software Foundation, Inc.
+   Copyright (C) 2024-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -25,7 +25,15 @@
 
 # ifndef PR_SET_SHADOW_STACK_STATUS
 #  define PR_SET_SHADOW_STACK_STATUS	75
+#  define PR_LOCK_SHADOW_STACK_STATUS	76
 #  define PR_SHADOW_STACK_ENABLE	(1UL << 0)
+# endif
+
+# ifndef GCS_POLICY_DISABLED
+/* GCS is disabled.  */
+#  define GCS_POLICY_DISABLED 0
+/* Optionally enable GCS if all startup dependencies are marked.  */
+#  define GCS_POLICY_OPTIONAL 2
 # endif
 
 /* Must be on a top-level stack frame that does not return.  */
@@ -41,22 +49,33 @@ aarch64_libc_setup_tls (void)
     if (ph->p_type == PT_GNU_PROPERTY)
       {
 	_dl_process_pt_gnu_property (main_map, -1, ph);
-	_rtld_main_check (main_map, _dl_argv[0]);
 	break;
       }
 
-  if (GL(dl_aarch64_gcs) != 0)
+  _rtld_main_check (main_map, _dl_argv[0]);
+
+  uint64_t gcs = GL (dl_aarch64_gcs);
+  if (gcs != GCS_POLICY_DISABLED)
     {
-      int ret = INLINE_SYSCALL_CALL (prctl, PR_SET_SHADOW_STACK_STATUS,
-				     PR_SHADOW_STACK_ENABLE, 0, 0, 0);
-      if (ret)
-        _dl_fatal_printf ("failed to enable GCS: %d\n", -ret);
+      int ret;
+      ret = INLINE_SYSCALL_CALL (prctl, PR_SET_SHADOW_STACK_STATUS,
+				 PR_SHADOW_STACK_ENABLE, 0, 0, 0);
+      if (ret != 0)
+	_dl_fatal_printf ("failed to enable GCS: %d\n", -ret);
+      /* Do not lock GCS features if policy is OPTIONAL.  */
+      if (gcs != GCS_POLICY_OPTIONAL)
+	{
+	  /* Lock all bits, including future bits.  */
+	  ret = INLINE_SYSCALL_CALL (prctl, PR_LOCK_SHADOW_STACK_STATUS,
+				     ~0, 0, 0, 0);
+	  if (ret != 0)
+	    _dl_fatal_printf ("failed to lock GCS: %d\n", -ret);
+	}
     }
 }
 
 # define ARCH_SETUP_IREL() apply_irel ()
 # define ARCH_SETUP_TLS() aarch64_libc_setup_tls ()
-# define ARCH_APPLY_IREL()
 #endif /* ! SHARED  */
 
 #endif /* _LIBC_START_H  */

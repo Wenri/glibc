@@ -1,5 +1,5 @@
 /* Various paths that might be needed.
-   Copyright (C) 2018-2025 Free Software Foundation, Inc.
+   Copyright (C) 2018-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -99,3 +99,5 @@ const char support_sysconfdir_prefix[] = SYSCONFDIR_PATH;
 #else
 # error please -DSYSCONFDIR_PATH=something in the Makefile
 #endif
+
+const bool support_hardcoded_paths_in_test = HARDCODED_PATHS_IN_TEST;

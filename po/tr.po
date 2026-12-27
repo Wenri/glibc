@@ -8,7 +8,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: libc 2.33.9000\n"
-"POT-Creation-Date: 2025-07-19 22:21+0200\n"
+"POT-Creation-Date: 2026-07-24 21:11+0900\n"
 "PO-Revision-Date: 2021-07-29 13:23+0300\n"
 "Last-Translator: Mehmet Kececi <mkececi@mehmetkececi.com>\n"
 "Language-Team: Turkish <gnome-turk@gnome.org>\n"
@@ -69,7 +69,7 @@ msgstr "Bu yardım iletisi verilir"
 msgid "Give a short usage message"
 msgstr "Kısa kullanım iletisi verilir"
 
-#: argp/argp-parse.c:88 catgets/gencat.c:110 catgets/gencat.c:114
+#: argp/argp-parse.c:88 catgets/gencat.c:111 catgets/gencat.c:115
 #: iconv/iconv_prog.c:61 iconv/iconv_prog.c:62 nscd/nscd.c:106 nscd/nscd.c:110
 #: nss/makedb.c:122
 msgid "NAME"
@@ -104,19 +104,19 @@ msgstr "%s: Çok fazla argüman var\n"
 msgid "(PROGRAM ERROR) Option should have been recognized!?"
 msgstr "(PROGRAM HATASI) Bu tanınan bir seçenek olmalıydı!?"
 
-#: catgets/gencat.c:111
+#: catgets/gencat.c:112
 msgid "Create C header file NAME containing symbol definitions"
 msgstr "Sembol tanımlarını içeren C başlık dosyası İSİM'i oluşturur"
 
-#: catgets/gencat.c:113
+#: catgets/gencat.c:114
 msgid "Do not use existing catalog, force new output file"
 msgstr "Mevcut kataloğu kullanmaz, yeni çıktı dosyasını zorlar"
 
-#: catgets/gencat.c:114 nss/makedb.c:122
+#: catgets/gencat.c:115 nss/makedb.c:122
 msgid "Write output to file NAME"
 msgstr "Çıktıyı İSİM dosyasına yazar"
 
-#: catgets/gencat.c:119
+#: catgets/gencat.c:120
 msgid ""
 "Generate message catalog.\vIf INPUT-FILE is -, input is read from standard input.  If OUTPUT-FILE\n"
 "is -, output is written to standard output.\n"
@@ -124,7 +124,7 @@ msgstr ""
 "İleti kataloğu üretilir. GİRDİ-DOSYASI - verilirse standart girdi okunur.\n"
 "ÇIKTI-DOSYASI - verilirse standart çıktıya yazılır.\n"
 
-#: catgets/gencat.c:124
+#: catgets/gencat.c:125
 msgid ""
 "-o OUTPUT-FILE [INPUT-FILE]...\n"
 "[OUTPUT-FILE [INPUT-FILE]...]"
@@ -132,12 +132,12 @@ msgstr ""
 "-o ÇIKTI-DOSYASI [GİRDİ-DOSYASI]...\n"
 "[ÇIKTI-DOSYASI [GİRDİ-DOSYASI]...]"
 
-#: catgets/gencat.c:230 debug/pcprofiledump.c:219 elf/ldconfig.c:216
-#: elf/pldd.c:246 elf/sln.c:77 elf/sprof.c:371 iconv/iconv_prog.c:374
+#: catgets/gencat.c:231 debug/pcprofiledump.c:219 elf/ldconfig.c:235
+#: elf/pldd.c:246 elf/sln.c:77 elf/sprof.c:372 iconv/iconv_prog.c:374
 #: iconv/iconvconfig.c:380 locale/programs/locale.c:275
 #: locale/programs/localedef.c:437 login/programs/pt_chown.c:88
-#: malloc/memusagestat.c:564 nss/getent.c:961 nss/makedb.c:371
-#: posix/getconf.c:505
+#: malloc/memusagestat.c:564 nss/getent.c:980 nss/makedb.c:371
+#: posix/getconf.c:551
 #, c-format
 msgid ""
 "For bug reporting instructions, please see:\n"
@@ -146,12 +146,12 @@ msgstr ""
 "Yazılım hatalarını raporlama işlemleri için.\n"
 "%s.\n"
 
-#: catgets/gencat.c:246 debug/pcprofiledump.c:235 debug/xtrace.sh:63
-#: elf/ldconfig.c:232 elf/ldd.bash.in:38 elf/pldd.c:262 elf/sotruss.sh:75
-#: elf/sprof.c:388 iconv/iconv_prog.c:391 iconv/iconvconfig.c:397
+#: catgets/gencat.c:247 debug/pcprofiledump.c:235 debug/xtrace.sh:63
+#: elf/ldconfig.c:251 elf/ldd.bash.in:39 elf/pldd.c:262 elf/sotruss.sh:76
+#: elf/sprof.c:389 iconv/iconv_prog.c:391 iconv/iconvconfig.c:397
 #: locale/programs/locale.c:292 locale/programs/localedef.c:459
 #: login/programs/pt_chown.c:62 malloc/memusage.sh:70 malloc/memusagestat.c:582
-#: nscd/nscd.c:521 nss/getent.c:92 nss/makedb.c:387 posix/getconf.c:487
+#: nscd/nscd.c:521 nss/getent.c:96 nss/makedb.c:387 posix/getconf.c:533
 #, c-format
 msgid ""
 "Copyright (C) %s Free Software Foundation, Inc.\n"
@@ -163,96 +163,96 @@ msgstr ""
 "HİÇBİR garanti yoktur; hatta SATILABİLİRLİĞİ veya ŞAHSİ KULLANIMINIZA\n"
 "UYGUNLUĞU için bile garanti verilmez.\n"
 
-#: catgets/gencat.c:251 debug/pcprofiledump.c:240 debug/xtrace.sh:67
-#: elf/ldconfig.c:237 elf/pldd.c:267 elf/sprof.c:394 iconv/iconv_prog.c:396
+#: catgets/gencat.c:252 debug/pcprofiledump.c:240 debug/xtrace.sh:67
+#: elf/ldconfig.c:256 elf/pldd.c:267 elf/sprof.c:395 iconv/iconv_prog.c:396
 #: iconv/iconvconfig.c:402 locale/programs/locale.c:297
 #: locale/programs/localedef.c:464 malloc/memusage.sh:74
-#: malloc/memusagestat.c:587 nscd/nscd.c:526 nss/getent.c:97 nss/makedb.c:392
-#: posix/getconf.c:492
+#: malloc/memusagestat.c:587 nscd/nscd.c:526 nss/getent.c:101 nss/makedb.c:392
+#: posix/getconf.c:538
 #, c-format
 msgid "Written by %s.\n"
 msgstr "%s tarafından yazıldı.\n"
 
-#: catgets/gencat.c:282
+#: catgets/gencat.c:283
 msgid "*standard input*"
 msgstr "*standart girdi*"
 
-#: catgets/gencat.c:288 iconv/iconv_charmap.c:172 iconv/iconv_prog.c:279
+#: catgets/gencat.c:289 iconv/iconv_charmap.c:172 iconv/iconv_prog.c:279
 #: iconv/iconv_prog.c:432 nss/makedb.c:248
 #, c-format
 msgid "cannot open input file `%s'"
 msgstr "`%s' girdi dosyası açılamıyor"
 
-#: catgets/gencat.c:417 catgets/gencat.c:492
+#: catgets/gencat.c:418 catgets/gencat.c:493
 msgid "illegal set number"
 msgstr "küme sayısı kuraldışı"
 
-#: catgets/gencat.c:444
+#: catgets/gencat.c:445
 msgid "duplicate set definition"
 msgstr "küme ataması tekrarlanmış"
 
-#: catgets/gencat.c:446 catgets/gencat.c:618 catgets/gencat.c:670
+#: catgets/gencat.c:447 catgets/gencat.c:619 catgets/gencat.c:671
 msgid "this is the first definition"
 msgstr "bu ilk tanım"
 
-#: catgets/gencat.c:517
+#: catgets/gencat.c:518
 #, c-format
 msgid "unknown set `%s'"
 msgstr "`%s' kümesi bilinmiyor"
 
-#: catgets/gencat.c:558
+#: catgets/gencat.c:559
 msgid "invalid quote character"
 msgstr "tırnak işareti geçersiz"
 
-#: catgets/gencat.c:571
+#: catgets/gencat.c:572
 #, c-format
 msgid "unknown directive `%s': line ignored"
 msgstr "bilinmeyen `%s' yönergesi: satır yoksayıldı"
 
-#: catgets/gencat.c:616
+#: catgets/gencat.c:617
 msgid "duplicated message number"
 msgstr "tekrarlanmış ileti numarası"
 
-#: catgets/gencat.c:667
+#: catgets/gencat.c:668
 msgid "duplicated message identifier"
 msgstr "ileti tanıtıcı tekrarlanmış"
 
-#: catgets/gencat.c:724
+#: catgets/gencat.c:725
 msgid "invalid character: message ignored"
 msgstr "geçersiz karakter: ileti yoksayıldı"
 
-#: catgets/gencat.c:767
+#: catgets/gencat.c:768
 msgid "invalid line"
 msgstr "satır geçersiz"
 
-#: catgets/gencat.c:821
+#: catgets/gencat.c:822
 msgid "malformed line ignored"
 msgstr "hatalı satır yoksayıldı"
 
-#: catgets/gencat.c:1000 catgets/gencat.c:1045
+#: catgets/gencat.c:1001 catgets/gencat.c:1046
 #, c-format
 msgid "cannot open output file `%s'"
 msgstr "`%s' çıktı dosyası açılamıyor"
 
-#: catgets/gencat.c:1210 locale/programs/linereader.c:588
+#: catgets/gencat.c:1211 locale/programs/linereader.c:588
 msgid "invalid escape sequence"
 msgstr "geçersiz escape dizisi"
 
-#: catgets/gencat.c:1234
+#: catgets/gencat.c:1235
 msgid "unterminated message"
 msgstr "sonlandırılmamış ileti"
 
-#: catgets/gencat.c:1258
+#: catgets/gencat.c:1259
 #, c-format
 msgid "while opening old catalog file"
 msgstr "eski katalog dosyası açılırken"
 
-#: catgets/gencat.c:1349
+#: catgets/gencat.c:1350
 #, c-format
 msgid "conversion modules not available"
 msgstr "dönüşüm modülleri yok"
 
-#: catgets/gencat.c:1375
+#: catgets/gencat.c:1376
 #, c-format
 msgid "cannot determine escape character"
 msgstr "öncelem karakteri saptanamıyor"
@@ -288,7 +288,7 @@ msgstr "imleyici uzunluğu geçersiz"
 msgid "Usage: xtrace [OPTION]... PROGRAM [PROGRAMOPTION]...\\n"
 msgstr "Kullanımı: xtrace [SEÇENEK]... PROGRAM [PROGRAMSEÇENEĞİ]...\\n"
 
-#: debug/xtrace.sh:31 elf/sotruss.sh:56 elf/sotruss.sh:67 elf/sotruss.sh:135
+#: debug/xtrace.sh:31 elf/sotruss.sh:56 elf/sotruss.sh:68 elf/sotruss.sh:136
 #: malloc/memusage.sh:25
 msgid "Try \\`%s --help' or \\`%s --usage' for more information.\\n"
 msgstr "Daha fazla bilgi için `%s --help' veya `%s --usage' yazınız.\\n"
@@ -324,7 +324,7 @@ msgstr ""
 "Yazılım hatalarını bildirme işlemleri için,\n"
 "\n"
 
-#: debug/xtrace.sh:56 elf/ldd.bash.in:55 elf/sotruss.sh:49
+#: debug/xtrace.sh:56 elf/ldd.bash.in:56 elf/sotruss.sh:49
 #: malloc/memusage.sh:63
 msgid "For bug reporting instructions, please see:\\\\n%s.\\\\n"
 msgstr "Yazılım hatalarını raporlama işlemleri için:\\\\n%s.\\\\n"
@@ -363,72 +363,72 @@ msgstr "geçersiz kip"
 msgid "invalid mode parameter"
 msgstr "kip parametresi geçersiz"
 
-#: elf/cache.c:273
+#: elf/cache.c:274
 #, c-format
 msgid "Cache file has wrong endianness.\n"
 msgstr "Önbellek dosyası yanlış sonsuzluğa sahip.\n"
 
-#: elf/cache.c:282
+#: elf/cache.c:284
 msgid "Cache generated by: "
 msgstr "Önbellek tarafından oluşturulan: "
 
-#: elf/cache.c:296 elf/ldconfig.c:1238
+#: elf/cache.c:357 elf/ldconfig.c:1272
 #, c-format
 msgid "Can't open cache file %s\n"
 msgstr "Arabellek dosyası %s açılamıyor\n"
 
-#: elf/cache.c:310
+#: elf/cache.c:371
 #, c-format
 msgid "mmap of cache file failed.\n"
 msgstr "arabellek dosyasının mmap'lenmesi başarısız\n"
 
-#: elf/cache.c:314 elf/cache.c:328 elf/cache.c:339
+#: elf/cache.c:375 elf/cache.c:389 elf/cache.c:400
 #, c-format
 msgid "File is not a cache file.\n"
 msgstr "Bir arabellek dosyası değil.\n"
 
-#: elf/cache.c:368 elf/cache.c:383
+#: elf/cache.c:429 elf/cache.c:444
 #, c-format
 msgid "%d libs found in cache `%s'\n"
 msgstr "%d kitaplık, `%s' arabelleğinde bulundu\n"
 
-#: elf/cache.c:381
+#: elf/cache.c:442
 #, c-format
 msgid "Malformed extension data in cache file %s\n"
 msgstr "%s önbellek dosyasında hatalı biçimlendirilmiş uzantı verileri\n"
 
-#: elf/cache.c:510
+#: elf/cache.c:600
 #, c-format
 msgid "Writing of cache extension data failed"
 msgstr "Önbellek uzantısı verilerinin yazılması başarısız oldu"
 
-#: elf/cache.c:521
+#: elf/cache.c:619
 #, c-format
 msgid "%s: ISA level is too high (%d > %d)"
 msgstr "%s: ISA düzeyi çok yüksek (%d > %d)"
 
-#: elf/cache.c:685
+#: elf/cache.c:783
 #, c-format
 msgid "Can't create temporary cache file %s"
 msgstr "Geçici arabellek dosyası %s oluşturulamıyor"
 
-#: elf/cache.c:693 elf/cache.c:703 elf/cache.c:707 elf/cache.c:712
-#: elf/cache.c:731
+#: elf/cache.c:791 elf/cache.c:801 elf/cache.c:805 elf/cache.c:810
+#: elf/cache.c:829
 #, c-format
 msgid "Writing of cache data failed"
 msgstr "Arabellek verisini yazmada hata"
 
-#: elf/cache.c:726
+#: elf/cache.c:824 elf/ldconfig.c:1175
 #, c-format
 msgid "Changing access rights of %s to %#o failed"
 msgstr "%s erişim hakları %#o olarak değiştirilemedi"
 
-#: elf/cache.c:735
+#: elf/cache.c:833
 #, c-format
 msgid "Renaming of %s to %s failed"
 msgstr "%s'in ismi %s olarak değiştirilemedi"
 
-#: elf/cache.c:765
+#: elf/cache.c:863
 #, c-format
 msgid "Could not create library path"
 msgstr "Kitaplık yolu oluşturulamadı"
@@ -441,36 +441,36 @@ msgstr "paylaşımlı kitaplıklar yüklenirken hata oluştu"
 msgid "DYNAMIC LINKER BUG!!!"
 msgstr "DİNAMİK BAĞLAYICI HATASI!!!"
 
-#: elf/dl-close.c:363 elf/dl-open.c:297
+#: elf/dl-close.c:368 elf/dl-open.c:297
 msgid "cannot create scope list"
 msgstr "etki alanı listesi oluşturulamıyor"
 
-#: elf/dl-close.c:790
+#: elf/dl-close.c:795
 msgid "shared object not open"
 msgstr "paylaşımlı nesne açık değil"
 
-#: elf/dl-deps.c:96
+#: elf/dl-deps.c:103
 msgid "DST not allowed in SUID/SGID programs"
 msgstr "SUID/SGID programlarda DST'ye izin verilmez"
 
-#: elf/dl-deps.c:109
-msgid "empty dynamic string token substitution"
-msgstr "boş dinamik dizge simge ikamesi"
+#: elf/dl-deps.c:193
+msgid "cannot allocate dependency buffer"
+msgstr "bağımlılık arabelleği tahsis edemez"
 
-#: elf/dl-deps.c:115
+#: elf/dl-deps.c:224 elf/dl-deps.c:286
 #, c-format
 msgid "cannot load auxiliary `%s' because of empty dynamic string token substitution\n"
 msgstr "boş dinamik dizge simgesi ikamesi yüzünden yardımcı `%s' yüklenemiyor\n"
 
-#: elf/dl-deps.c:204
-msgid "cannot allocate dependency buffer"
-msgstr "bağımlılık arabelleği tahsis edemez"
+#: elf/dl-deps.c:283
+msgid "empty dynamic string token substitution"
+msgstr "boş dinamik dizge simge ikamesi"
 
-#: elf/dl-deps.c:427
+#: elf/dl-deps.c:449
 msgid "cannot allocate dependency list"
 msgstr "bağımlılık listesi ayrılamadı"
 
-#: elf/dl-deps.c:467
+#: elf/dl-deps.c:489
 msgid "cannot allocate symbol search list"
 msgstr "sembol arama listesi ayrılamadı"
 
@@ -482,139 +482,140 @@ msgstr "öncelikler HWCAP oluşturulamıyor"
 msgid "cannot create capability list"
 msgstr "yetenek listesi oluşturulamıyor"
 
-#: elf/dl-load.c:424
+#: elf/dl-load.c:408
 msgid "cannot allocate name record"
 msgstr "isim kaydı ayrılamadı"
 
-#: elf/dl-load.c:510 elf/dl-load.c:623 elf/dl-load.c:717 elf/dl-load.c:814
-msgid "cannot create cache for search path"
-msgstr "dosya arama yolu için arabellek oluşturulamıyor"
-
-#: elf/dl-load.c:606
+#: elf/dl-load.c:595
 msgid "cannot create RUNPATH/RPATH copy"
 msgstr "kopyası RUNPATH/RPATH oluşturulamıyor"
 
-#: elf/dl-load.c:703
+#: elf/dl-load.c:612 elf/dl-load.c:621 elf/dl-load.c:712 elf/dl-load.c:810
+#: elf/dl-load.c:830
+msgid "cannot create cache for search path"
+msgstr "dosya arama yolu için arabellek oluşturulamıyor"
+
+#: elf/dl-load.c:698
 msgid "cannot create search path array"
 msgstr "dosya arama yolu dizisi oluşturulamıyor"
 
-#: elf/dl-load.c:978
-msgid "cannot stat shared object"
-msgstr "paylaşımlı nesne durumlanamıyor"
-
-#: elf/dl-load.c:1071 elf/dl-load.c:2155
-msgid "cannot create shared object descriptor"
-msgstr "paylaşımlı nesne tanımlayıcı oluşturulamıyor"
-
-#: elf/dl-load.c:1090 elf/dl-load.c:1605 elf/dl-load.c:1711
+#: elf/dl-load.c:1000 elf/dl-load.c:1354 elf/dl-load.c:1647
 msgid "cannot read file data"
 msgstr "dosya verisi okunamıyor"
 
-#: elf/dl-load.c:1235
+#: elf/dl-load.c:1151
+msgid "cannot stat shared object"
+msgstr "paylaşımlı nesne durumlanamıyor"
+
+#: elf/dl-load.c:1246 elf/dl-load.c:2203
+msgid "cannot create shared object descriptor"
+msgstr "paylaşımlı nesne tanımlayıcı oluşturulamıyor"
+
+#: elf/dl-load.c:1278
 msgid "object file has no loadable segments"
 msgstr "nesne dosyasının yüklenebilir segmanı yok"
 
-#: elf/dl-load.c:1252
+#: elf/dl-load.c:1291
 msgid "cannot dynamically load executable"
 msgstr "çalıştırılabilir dosya dinamik olarak yüklenemiyor"
 
-#: elf/dl-load.c:1259
+#: elf/dl-load.c:1298
 msgid "object file has no dynamic section"
 msgstr "nesne dosyasının dinamik bölümü yok"
 
-#: elf/dl-load.c:1294
+#: elf/dl-load.c:1333
 msgid "cannot dynamically load position-independent executable"
 msgstr "konum-bağımsız yürütülebilir dinamik olarak yükleyemez"
 
-#: elf/dl-load.c:1296
+#: elf/dl-load.c:1335
 msgid "shared object cannot be dlopen()ed"
 msgstr "paylaşımlı nesne dlopen()'lanamıyor"
 
-#: elf/dl-load.c:1309
+#: elf/dl-load.c:1347
 msgid "cannot allocate memory for program header"
 msgstr "uygulama başlığı için bellek ayrılamadı"
 
-#: elf/dl-load.c:1334
+#: elf/dl-load.c:1377
 msgid "cannot enable executable stack as shared object requires"
 msgstr "paylaşımlı nesnenin gerektirdiği çalıştırılabilir yığıt etkinleştirilemiyor"
 
-#: elf/dl-load.c:1362
+#: elf/dl-load.c:1401
 msgid "cannot close file descriptor"
 msgstr "dosya tanıtıcı kapatılamıyor"
 
-#: elf/dl-load.c:1605
+#: elf/dl-load.c:1647
 msgid "file too short"
 msgstr "dosya çok küçük"
 
-#: elf/dl-load.c:1639
+#: elf/dl-load.c:1681
 msgid "invalid ELF header"
 msgstr "geçersiz ELF başlığı"
 
-#: elf/dl-load.c:1654
+#: elf/dl-load.c:1698
 msgid "ELF file data encoding not big-endian"
 msgstr "ELF dosyası verisinin kodlaması en-kıymetli-bayt-ilk (big-endian) değil"
 
-#: elf/dl-load.c:1656
+#: elf/dl-load.c:1700
 msgid "ELF file data encoding not little-endian"
 msgstr "ELF dosyası verisinin kodlaması en-kıymetli-bayt-son (little-endian) değil"
 
-#: elf/dl-load.c:1660
+#: elf/dl-load.c:1704
 msgid "ELF file version ident does not match current one"
 msgstr "ELF dosyası sürüm kimliği mevcut biriyle eşleşmiyor"
 
-#: elf/dl-load.c:1664
+#: elf/dl-load.c:1708
 msgid "ELF file OS ABI invalid"
 msgstr "ELF dosyası OS ABI geçersiz"
 
-#: elf/dl-load.c:1667
+#: elf/dl-load.c:1711
 msgid "ELF file ABI version invalid"
 msgstr "ELF dosyası ABI sürümü geçersiz"
 
-#: elf/dl-load.c:1670
+#: elf/dl-load.c:1714
 msgid "nonzero padding in e_ident"
 msgstr "e_ident içinde sıfır olmayan dolgu"
 
-#: elf/dl-load.c:1673
+#: elf/dl-load.c:1717
 msgid "internal error"
 msgstr "iç hata"
 
-#: elf/dl-load.c:1680
+#: elf/dl-load.c:1724
 msgid "ELF file version does not match current one"
 msgstr "ELF dosyası sürümü mevcut biriyle eşleşmiyor"
 
-#: elf/dl-load.c:1692
+#: elf/dl-load.c:1738
 msgid "only ET_DYN and ET_EXEC can be loaded"
 msgstr "sadece ET_DYN ve ET_EXEC yüklü olabilir"
 
-#: elf/dl-load.c:1697
+#: elf/dl-load.c:1743
 msgid "ELF file's phentsize not the expected size"
 msgstr "ELF dosyasının phent uzunluğu beklenen uzunlukta değil"
 
-#: elf/dl-load.c:2174
+#: elf/dl-load.c:2222
 msgid "wrong ELF class: ELFCLASS64"
 msgstr "yanlış ELF sınıfı: ELFCLASS64"
 
-#: elf/dl-load.c:2175
+#: elf/dl-load.c:2223
 msgid "wrong ELF class: ELFCLASS32"
 msgstr "yanlış ELF sınıfı: ELFCLASS32"
 
-#: elf/dl-load.c:2178
+#: elf/dl-load.c:2226
 msgid "cannot open shared object file"
 msgstr "paylaşımlı nesne dosyası açılamıyor"
 
-#: elf/dl-load.h:126
+#: elf/dl-load.h:249
 msgid "failed to map segment from shared object"
 msgstr "parça paylaşımlı nesneden eşleştirilemedi"
 
-#: elf/dl-load.h:128
+#: elf/dl-load.h:251
 msgid "cannot change memory protections"
 msgstr "bellek korumaları değiştirilemiyor"
 
-#: elf/dl-load.h:130
+#: elf/dl-load.h:253
 msgid "cannot map zero-fill pages"
 msgstr "sıfırlar içeren sayfalar eşleştirilemez"
 
-#: elf/dl-lookup.c:810
+#: elf/dl-lookup.c:808
 msgid "symbol lookup error"
 msgstr "simge arama hatası"
 
@@ -626,36 +627,36 @@ msgstr "genel kapsam genişletilemiyor"
 msgid "TLS generation counter wrapped!  Please report this."
 msgstr "TLS üretecinin sayacı başa döndü! Bunu lütfen bildirin."
 
-#: elf/dl-open.c:817
+#: elf/dl-open.c:816
 msgid "invalid mode for dlopen()"
 msgstr "dlopen() için kip geçersiz"
 
-#: elf/dl-open.c:834
+#: elf/dl-open.c:833
 msgid "no more namespaces available for dlmopen()"
 msgstr "dlmopen() için artık isim alanı kalmadı"
 
-#: elf/dl-open.c:859
+#: elf/dl-open.c:858
 msgid "invalid target namespace in dlmopen()"
 msgstr "dlmopen() için hedef isim alanı geçersiz"
 
-#: elf/dl-reloc.c:140
+#: elf/dl-reloc.c:139
 msgid "cannot allocate memory in static TLS block"
 msgstr "durağan TLS bloğunda bellek ayrılamıyor"
 
-#: elf/dl-reloc.c:283
+#: elf/dl-reloc.c:261
 msgid "cannot make segment writable for relocation"
 msgstr "yeniden konumlama için parça yazılabilir yapılamıyor"
 
-#: elf/dl-reloc.c:313
+#: elf/dl-reloc.c:311
 #, c-format
 msgid "%s: out of memory to store relocation results for %s\n"
 msgstr "%s: %s için yeniden ayırma işleminin sonuçlarını saklamak için bellek yetersiz\n"
 
-#: elf/dl-reloc.c:328
+#: elf/dl-reloc.c:326
 msgid "cannot restore segment prot after reloc"
 msgstr "reloc işleminden sonra prot segmanı eski haline getirilemedi"
 
-#: elf/dl-reloc.c:366
+#: elf/dl-reloc.c:364
 msgid "cannot apply additional memory protection after relocation"
 msgstr "yeniden ayırma işleminden sonra ek bellek koruması uygulanamaz"
 
@@ -663,7 +664,7 @@ msgstr "yeniden ayırma işleminden sonra ek bellek koruması uygulanamaz"
 msgid "RTLD_NEXT used in code not dynamically loaded"
 msgstr "RTLD_NEXT kullanılan kod dinamik olarak yüklenmedi"
 
-#: elf/dl-tls.c:1209
+#: elf/dl-tls.c:1279
 msgid "cannot create TLS data structures"
 msgstr "veri yapıları TLS oluşturulamıyor"
 
@@ -675,220 +676,216 @@ msgstr "sürüm arama hatası"
 msgid "cannot allocate version reference table"
 msgstr "sürüm başvuru tablosu ayrılamadı"
 
-#: elf/ldconfig.c:124
-msgid "Print cache"
-msgstr "Yazıcı ön belleği"
-
-#: elf/ldconfig.c:125
-msgid "Generate verbose messages"
-msgstr "Çok detaylı iletiler üretilir"
-
-#: elf/ldconfig.c:126
-msgid "Don't build cache"
-msgstr "Arabellek oluşturulamıyor"
-
-#: elf/ldconfig.c:127
-msgid "Don't update symbolic links"
-msgstr "Sembolik bağlantıları güncellemeyin"
-
-#: elf/ldconfig.c:128
-msgid "Change to and use ROOT as root directory"
-msgstr "Dizine geçilir ve kök dizin olarak ROOT kullanır"
-
-#: elf/ldconfig.c:128
-msgid "ROOT"
-msgstr "KÖK"
-
-#: elf/ldconfig.c:129
-msgid "CACHE"
-msgstr "ARABELLEK"
-
-#: elf/ldconfig.c:129
-msgid "Use CACHE as cache file"
-msgstr "Arabellek dosyası olarak ARABELLEK kullanılır"
-
-#: elf/ldconfig.c:130
-msgid "CONF"
-msgstr "YAPL"
-
-#: elf/ldconfig.c:130
-msgid "Use CONF as configuration file"
-msgstr "Yapılandırma dosyası olarak YAPD kullanılır"
-
-#: elf/ldconfig.c:131
-msgid "Only process directories specified on the command line.  Don't build cache."
-msgstr "Komut satırında sadece süreç dizinleri belirtilmiş. Önbellek oluşturulamadı."
-
-#: elf/ldconfig.c:132
-msgid "Manually link individual libraries."
-msgstr "Her bir kitaplığı kendiniz bağlayın."
-
-#: elf/ldconfig.c:133
-msgid "FORMAT"
-msgstr "BİÇİM"
-
-#: elf/ldconfig.c:133
-msgid "Format to use: new (default), old, or compat"
-msgstr "Kullanılacak biçim: yeni (varsayılan), eski, veya compat"
-
-#: elf/ldconfig.c:134
-msgid "Ignore auxiliary cache file"
-msgstr "Yardımcı arabellek dosyası yoksayılır"
-
-#: elf/ldconfig.c:142
-msgid "Configure Dynamic Linker Run Time Bindings."
-msgstr "Dinamik Bağlayıcının İcra Zamanı Bağıntılarını Yapılandırır."
-
-#: elf/ldconfig.c:276
-#, c-format
-msgid "Path `%s' given more than once"
-msgstr "`%s' dosya yolu birden fazla verilmiş"
-
-#: elf/ldconfig.c:277
-#, c-format
-msgid "(from %s:%d and %s:%d)\n"
-msgstr "(%s:%d itibaren ve %s:%d)\n"
-
-#: elf/ldconfig.c:309 elf/ldconfig.c:350
-#, c-format
-msgid "Could not form glibc-hwcaps path"
-msgstr "Glibc-hwcaps yolu oluşturulamadı"
-
-#: elf/ldconfig.c:323
-#, c-format
-msgid "Listing directory %s"
-msgstr "Listeleme dizini %s"
-
-#: elf/ldconfig.c:405
-#, c-format
-msgid "Can't stat %s"
-msgstr "Stat %s yapılamıyor"
-
-#: elf/ldconfig.c:486
-#, c-format
-msgid "Can't stat %s\n"
-msgstr "Stat %s yapılamıyor\n"
-
-#: elf/ldconfig.c:496
-#, c-format
-msgid "%s is not a symbolic link\n"
-msgstr "%s bir sembolik bağ değil\n"
-
-#: elf/ldconfig.c:515
-#, c-format
-msgid "Can't unlink %s"
-msgstr "%s bağı kaldırılamadı"
-
-#: elf/ldconfig.c:521
-#, c-format
-msgid "Can't link %s to %s"
-msgstr "%s den %s'e bağ yapılamıyor"
-
-#: elf/ldconfig.c:527
-msgid " (changed)\n"
-msgstr " (değişti)\n"
-
-#: elf/ldconfig.c:529
-msgid " (SKIPPED)\n"
-msgstr " (ATLANDI)\n"
-
-#: elf/ldconfig.c:584
-#, c-format
-msgid "Can't find %s"
-msgstr "%s bulunamıyor"
-
-#: elf/ldconfig.c:600 elf/ldconfig.c:759 elf/ldconfig.c:826
-#, c-format
-msgid "Cannot lstat %s"
-msgstr "Lstat %s yapılamıyor"
-
-#: elf/ldconfig.c:606
-#, c-format
-msgid "Ignored file %s since it is not a regular file."
-msgstr "Normal bir dosya olmadığından %s dosyası yoksayıldı."
-
-#: elf/ldconfig.c:614
-#, c-format
-msgid "No link created since soname could not be found for %s"
-msgstr "%s için kitaplık ismi bulunamadığından bağ oluşturulmadı"
-
-#: elf/ldconfig.c:700
-#, c-format
-msgid " (from %s:%d)\n"
-msgstr " (%s:%d itibaren)\n"
-
-#: elf/ldconfig.c:715
-#, c-format
-msgid "Can't open directory %s"
-msgstr "%s dizini açılamıyor"
-
-#: elf/ldconfig.c:776 elf/ldconfig.c:814 elf/readlib.c:81
-#, c-format
-msgid "Input file %s not found.\n"
-msgstr "Girdi dosyası %s bulunamadı.\n"
-
-#: elf/ldconfig.c:783
-#, c-format
-msgid "Cannot stat %s"
-msgstr "Stat %s yapılamıyor"
-
-#: elf/ldconfig.c:902
-#, c-format
-msgid "libc6 library %s in wrong directory"
-msgstr "libc6 kitaplığı %s yanlış dizinde"
-
-#: elf/ldconfig.c:921
-#, c-format
-msgid "libraries %s and %s in directory %s have same soname but different type."
-msgstr "%s ve %s kitaplıkları %s dizininde ve aynı isme sahip oldukları halde farklı türde."
-
-#: elf/ldconfig.c:1050
+#: elf/ldconfig-parse.c:90
 #, c-format
 msgid "Warning: ignoring configuration file that cannot be opened: %s"
 msgstr "Uyarı: açılmayan yapılandırma dosyası yok sayılıyor: %s"
 
-#: elf/ldconfig.c:1098
-#, c-format
-msgid "%s:%u: hwcap directive ignored"
-msgstr "%s:%u: hwcap yönergesi göz ardı edildi"
-
-#: elf/ldconfig.c:1117
+#: elf/ldconfig-parse.c:156
 #, c-format
 msgid "need absolute file name for configuration file when using -r"
 msgstr "-r kullanılırken yapılandırma dosyası için soyut dosya ismi gerekir"
 
-#: elf/ldconfig.c:1124 locale/programs/xasprintf.c:31
+#: elf/ldconfig-parse.c:163 locale/programs/xasprintf.c:31
 #: locale/programs/xmalloc.c:63 malloc/obstack.c:416 malloc/obstack.c:418
-#: posix/getconf.c:460 posix/getconf.c:699
+#: posix/getconf.c:503 posix/getconf.c:745
 #, c-format
 msgid "memory exhausted"
 msgstr "bellek tükendi"
 
-#: elf/ldconfig.c:1157
+#: elf/ldconfig-parse.c:196
 #, c-format
 msgid "%s:%u: cannot read directory %s"
 msgstr "%s:%u: %s dizini okunamıyor"
 
-#: elf/ldconfig.c:1195
+#: elf/ldconfig.c:135
+msgid "Print cache"
+msgstr "Yazıcı ön belleği"
+
+#: elf/ldconfig.c:136
+msgid "Generate verbose messages"
+msgstr "Çok detaylı iletiler üretilir"
+
+#: elf/ldconfig.c:137
+msgid "Don't build cache"
+msgstr "Arabellek oluşturulamıyor"
+
+#: elf/ldconfig.c:138
+msgid "Don't update symbolic links"
+msgstr "Sembolik bağlantıları güncellemeyin"
+
+#: elf/ldconfig.c:139
+msgid "Change to and use ROOT as root directory"
+msgstr "Dizine geçilir ve kök dizin olarak ROOT kullanır"
+
+#: elf/ldconfig.c:139
+msgid "ROOT"
+msgstr "KÖK"
+
+#: elf/ldconfig.c:140
+msgid "CACHE"
+msgstr "ARABELLEK"
+
+#: elf/ldconfig.c:140
+msgid "Use CACHE as cache file"
+msgstr "Arabellek dosyası olarak ARABELLEK kullanılır"
+
+#: elf/ldconfig.c:141
+msgid "CONF"
+msgstr "YAPL"
+
+#: elf/ldconfig.c:143
+msgid "Only process directories specified on the command line.  Don't build cache."
+msgstr "Komut satırında sadece süreç dizinleri belirtilmiş. Önbellek oluşturulamadı."
+
+#: elf/ldconfig.c:144
+msgid "Manually link individual libraries."
+msgstr "Her bir kitaplığı kendiniz bağlayın."
+
+#: elf/ldconfig.c:145
+msgid "FORMAT"
+msgstr "BİÇİM"
+
+#: elf/ldconfig.c:145
+msgid "Format to use: new (default), old, or compat"
+msgstr "Kullanılacak biçim: yeni (varsayılan), eski, veya compat"
+
+#: elf/ldconfig.c:146
+msgid "Ignore auxiliary cache file"
+msgstr "Yardımcı arabellek dosyası yoksayılır"
+
+#: elf/ldconfig.c:155
+msgid "Configure Dynamic Linker Run Time Bindings."
+msgstr "Dinamik Bağlayıcının İcra Zamanı Bağıntılarını Yapılandırır."
+
+#: elf/ldconfig.c:295
+#, c-format
+msgid "Path `%s' given more than once"
+msgstr "`%s' dosya yolu birden fazla verilmiş"
+
+#: elf/ldconfig.c:296
+#, c-format
+msgid "(from %s:%d and %s:%d)\n"
+msgstr "(%s:%d itibaren ve %s:%d)\n"
+
+#: elf/ldconfig.c:328 elf/ldconfig.c:369
+#, c-format
+msgid "Could not form glibc-hwcaps path"
+msgstr "Glibc-hwcaps yolu oluşturulamadı"
+
+#: elf/ldconfig.c:342
+#, c-format
+msgid "Listing directory %s"
+msgstr "Listeleme dizini %s"
+
+#: elf/ldconfig.c:424 elf/ldconfig.c:1078
+#, c-format
+msgid "Can't stat %s"
+msgstr "Stat %s yapılamıyor"
+
+#: elf/ldconfig.c:449
+#, c-format
+msgid "%s:%u: hwcap directive ignored"
+msgstr "%s:%u: hwcap yönergesi göz ardı edildi"
+
+#: elf/ldconfig.c:518
+#, c-format
+msgid "Can't stat %s\n"
+msgstr "Stat %s yapılamıyor\n"
+
+#: elf/ldconfig.c:528
+#, c-format
+msgid "%s is not a symbolic link\n"
+msgstr "%s bir sembolik bağ değil\n"
+
+#: elf/ldconfig.c:547
+#, c-format
+msgid "Can't unlink %s"
+msgstr "%s bağı kaldırılamadı"
+
+#: elf/ldconfig.c:553
+#, c-format
+msgid "Can't link %s to %s"
+msgstr "%s den %s'e bağ yapılamıyor"
+
+#: elf/ldconfig.c:559
+msgid " (changed)\n"
+msgstr " (değişti)\n"
+
+#: elf/ldconfig.c:561
+msgid " (SKIPPED)\n"
+msgstr " (ATLANDI)\n"
+
+#: elf/ldconfig.c:616 elf/ldconfig.c:1063
+#, c-format
+msgid "Can't find %s"
+msgstr "%s bulunamıyor"
+
+#: elf/ldconfig.c:632 elf/ldconfig.c:791 elf/ldconfig.c:858
+#, c-format
+msgid "Cannot lstat %s"
+msgstr "Lstat %s yapılamıyor"
+
+#: elf/ldconfig.c:638
+#, c-format
+msgid "Ignored file %s since it is not a regular file."
+msgstr "Normal bir dosya olmadığından %s dosyası yoksayıldı."
+
+#: elf/ldconfig.c:646
+#, c-format
+msgid "No link created since soname could not be found for %s"
+msgstr "%s için kitaplık ismi bulunamadığından bağ oluşturulmadı"
+
+#: elf/ldconfig.c:732
+#, c-format
+msgid " (from %s:%d)\n"
+msgstr " (%s:%d itibaren)\n"
+
+#: elf/ldconfig.c:747
+#, c-format
+msgid "Can't open directory %s"
+msgstr "%s dizini açılamıyor"
+
+#: elf/ldconfig.c:808 elf/ldconfig.c:846 elf/readlib.c:81
+#, c-format
+msgid "Input file %s not found.\n"
+msgstr "Girdi dosyası %s bulunamadı.\n"
+
+#: elf/ldconfig.c:815
+#, c-format
+msgid "Cannot stat %s"
+msgstr "Stat %s yapılamıyor"
+
+#: elf/ldconfig.c:934
+#, c-format
+msgid "libc6 library %s in wrong directory"
+msgstr "libc6 kitaplığı %s yanlış dizinde"
+
+#: elf/ldconfig.c:953
+#, c-format
+msgid "libraries %s and %s in directory %s have same soname but different type."
+msgstr "%s ve %s kitaplıkları %s dizininde ve aynı isme sahip oldukları halde farklı türde."
+
+#: elf/ldconfig.c:1226
 #, c-format
 msgid "relative path `%s' used to build cache"
 msgstr "arabelleğin oluşturulduğu göreli yol `%s'"
 
-#: elf/ldconfig.c:1217
+#: elf/ldconfig.c:1248
 #, c-format
 msgid "Can't chdir to /"
 msgstr "Dizin chdir'e geçilemiyor /"
 
-#: elf/ldconfig.c:1258
+#: elf/ldconfig.c:1292
 #, c-format
 msgid "Can't open cache file directory %s\n"
 msgstr "Arabellek dosyasının dizini %s açılamıyor\n"
 
-#: elf/ldd.bash.in:42
+#: elf/ldd.bash.in:43
 msgid "Written by %s and %s.\n"
 msgstr "%s ve %s tarafından yazıldı.\n"
 
-#: elf/ldd.bash.in:47
+#: elf/ldd.bash.in:48
 msgid ""
 "Usage: ldd [OPTION]... FILE...\n"
 "      --help              print this help and exit\n"
@@ -907,46 +904,46 @@ msgstr ""
 "  -v, --verbose           tüm bilgileri basar\n"
 "Yazılım hatalarını bildirme işlemleri için\n"
 
-#: elf/ldd.bash.in:80
+#: elf/ldd.bash.in:81
 msgid "ldd: option \\`$1' is ambiguous"
 msgstr "ldd: \\`$1' seçeneği burada belirsiz"
 
-#: elf/ldd.bash.in:87
+#: elf/ldd.bash.in:88
 msgid "unrecognized option"
 msgstr "tanınmayan seçenek"
 
-#: elf/ldd.bash.in:88 elf/ldd.bash.in:125
+#: elf/ldd.bash.in:89 elf/ldd.bash.in:126
 msgid "Try \\`ldd --help' for more information."
 msgstr "Daha fazla bilgi için \\`ldd --help' yazınız."
 
-#: elf/ldd.bash.in:124
+#: elf/ldd.bash.in:125
 msgid "missing file arguments"
 msgstr "dosya nitelikleri eksik"
 
 #. TRANS This is a ``file doesn't exist'' error
 #. TRANS for ordinary files that are referenced in contexts where they are
 #. TRANS expected to already exist.
-#: elf/ldd.bash.in:147 sysdeps/gnu/errlist.h:13
+#: elf/ldd.bash.in:148 sysdeps/gnu/errlist.h:13
 msgid "No such file or directory"
 msgstr "Böyle bir dosya ya da dizin yok"
 
-#: elf/ldd.bash.in:150 inet/rcmd.c:483
+#: elf/ldd.bash.in:151 inet/rcmd.c:483
 msgid "not regular file"
 msgstr "düzenli dosya değil"
 
-#: elf/ldd.bash.in:153
+#: elf/ldd.bash.in:154
 msgid "warning: you do not have execution permission for"
 msgstr "uayarı: bunu çalıştırma yetkiniz yok"
 
-#: elf/ldd.bash.in:170
+#: elf/ldd.bash.in:171
 msgid "\tnot a dynamic executable"
 msgstr "\tözdevimli bir çalıştırılabilir değil"
 
-#: elf/ldd.bash.in:178
+#: elf/ldd.bash.in:179
 msgid "exited with unknown exit code"
 msgstr "bilinmeyen bir çıkış koduyla durdu"
 
-#: elf/ldd.bash.in:183
+#: elf/ldd.bash.in:184
 msgid "error: you do not have read permission for"
 msgstr "hata: bunun için okuma yetkiniz yok"
 
@@ -1179,15 +1176,11 @@ msgstr "Uzun seçeneklerdeki argümanlar zorunlu olsun olmasın \\nkısa seçene
 msgid "%s: option requires an argument -- '%s'\\n"
 msgstr "%s: seçenek bir argümanla kullanılır -- '%s'\\n"
 
-#: elf/sotruss.sh:61
-msgid "%s: option is ambiguous; possibilities:"
-msgstr "%s: seçenek belirsizdir; olasılıklar:"
-
-#: elf/sotruss.sh:79
+#: elf/sotruss.sh:80
 msgid "Written by %s.\\n"
 msgstr "%s tarafından yazıldı.\\n"
 
-#: elf/sotruss.sh:86
+#: elf/sotruss.sh:87
 msgid ""
 "Usage: %s [-ef] [-F FROMLIST] [-o FILENAME] [-T TOLIST] [--exit]\n"
 "\t    [--follow] [--from FROMLIST] [--output FILENAME] [--to TOLIST]\n"
@@ -1199,115 +1192,115 @@ msgstr ""
 "\t    [--help] [--usage] [--version] [--]\n"
 "\t    EXECUTABLE [EXECUTABLE-OPTION...]\\n"
 
-#: elf/sotruss.sh:134
+#: elf/sotruss.sh:135
 msgid "%s: unrecognized option '%c%s'\\n"
 msgstr "%s: tanınmayan seçenek: '%c%s'\\n"
 
-#: elf/sprof.c:76
+#: elf/sprof.c:77
 msgid "Output selection:"
 msgstr "Çıktı seçimi:"
 
-#: elf/sprof.c:78
+#: elf/sprof.c:79
 msgid "print list of count paths and their number of use"
 msgstr "sayım yollarının listesini ve kullanımdaki miktarını basar"
 
-#: elf/sprof.c:80
+#: elf/sprof.c:81
 msgid "generate flat profile with counts and ticks"
 msgstr "sayım ve darbelerle düz kesit üretir"
 
-#: elf/sprof.c:81
+#: elf/sprof.c:82
 msgid "generate call graph"
 msgstr "çağrı grafiği üretir"
 
-#: elf/sprof.c:88
+#: elf/sprof.c:89
 msgid "Read and display shared object profiling data."
 msgstr "Paylaşılan nesne profil verilerini okur ve görüntüler."
 
-#: elf/sprof.c:93
+#: elf/sprof.c:94
 msgid "SHOBJ [PROFDATA]"
 msgstr "SHOBJ [PROFDATA]"
 
-#: elf/sprof.c:432
+#: elf/sprof.c:434
 #, c-format
 msgid "failed to load shared object `%s'"
 msgstr "paylaşımlı nesne `%s' yüklenemedi"
 
-#: elf/sprof.c:441 elf/sprof.c:821 elf/sprof.c:919
+#: elf/sprof.c:443 elf/sprof.c:860 elf/sprof.c:958
 #, c-format
 msgid "cannot create internal descriptor"
 msgstr "iç tanıtıcı oluşturulamıyor"
 
-#: elf/sprof.c:550
+#: elf/sprof.c:552
 #, c-format
 msgid "Reopening shared object `%s' failed"
 msgstr "`%s' paylaşımlı nesnesinin yeniden açılması başarısız"
 
-#: elf/sprof.c:557 elf/sprof.c:652
+#: elf/sprof.c:582 elf/sprof.c:689
 #, c-format
 msgid "reading of section headers failed"
 msgstr "bölüm başlıkları okunamadı"
 
-#: elf/sprof.c:565 elf/sprof.c:660
+#: elf/sprof.c:592 elf/sprof.c:699
 #, c-format
 msgid "reading of section header string table failed"
 msgstr "bölüm başlık dizgeleri tablosu okunamadı"
 
-#: elf/sprof.c:591
+#: elf/sprof.c:619
 #, c-format
 msgid "*** Cannot read debuginfo file name: %m\n"
 msgstr "*** debuginfo dosya ismi okunamıyor: %m\n"
 
-#: elf/sprof.c:612
+#: elf/sprof.c:640
 #, c-format
 msgid "cannot determine file name"
 msgstr "dosya ismi saptanamıyor"
 
-#: elf/sprof.c:645
+#: elf/sprof.c:678
 #, c-format
 msgid "reading of ELF header failed"
 msgstr "başlık ELF okunamıyor"
 
-#: elf/sprof.c:681
+#: elf/sprof.c:720
 #, c-format
 msgid "*** The file `%s' is stripped: no detailed analysis possible\n"
 msgstr "*** `%s' dosyası lime lime edildi: detaylı çözümleme mümkün değil\n"
 
-#: elf/sprof.c:711
+#: elf/sprof.c:750
 #, c-format
 msgid "failed to load symbol data"
 msgstr "sembol verisi yüklenemedi"
 
-#: elf/sprof.c:776
+#: elf/sprof.c:815
 #, c-format
 msgid "cannot load profiling data"
 msgstr "şekillendirici verisi yüklenemiyor"
 
-#: elf/sprof.c:785
+#: elf/sprof.c:824
 #, c-format
 msgid "while stat'ing profiling data file"
 msgstr "şekillendirici veri dosyası durumlanırken"
 
-#: elf/sprof.c:793
+#: elf/sprof.c:832
 #, c-format
 msgid "profiling data file `%s' does not match shared object `%s'"
 msgstr "şekillendirme veri dosyası `%s' paylaşımlı nesne `%s' ile uyuşmuyor"
 
-#: elf/sprof.c:804
+#: elf/sprof.c:843
 #, c-format
 msgid "failed to mmap the profiling data file"
 msgstr "şekillendirme verisi dosyası mmap olamadı"
 
-#: elf/sprof.c:812
+#: elf/sprof.c:851
 #, c-format
 msgid "error while closing the profiling data file"
 msgstr "şekillendirici verisi dosyası kapatılırken hata"
 
-#: elf/sprof.c:895
+#: elf/sprof.c:934
 #, c-format
 msgid "`%s' is no correct profile data file for `%s'"
 msgstr "`%s' `%s' için doğru olmayan şekillendirici verisi dosyası"
 
-#: elf/sprof.c:1076 elf/sprof.c:1134
+#: elf/sprof.c:1115 elf/sprof.c:1173
 #, c-format
 msgid "cannot allocate symbol data"
 msgstr "sembol verisi ayrılamadı"
@@ -3662,12 +3655,12 @@ msgstr "yp_update: makina ismi ağ ismine dönüştürülemiyor\n"
 msgid "yp_update: cannot get server address\n"
 msgstr "yp_update: sunucu adresi alınamıyor\n"
 
-#: nscd/aicache.c:68 nscd/hstcache.c:451
+#: nscd/aicache.c:77 nscd/hstcache.c:451
 #, c-format
 msgid "Haven't found \"%s\" in hosts cache!"
 msgstr "\"%s\" makinalar arabelleğinde yok!"
 
-#: nscd/aicache.c:70 nscd/hstcache.c:453
+#: nscd/aicache.c:79 nscd/hstcache.c:453
 #, c-format
 msgid "Reloading \"%s\" in hosts cache!"
 msgstr "\"%s\" hosts arabelleğine yeniden yükleniyor!"
@@ -3966,7 +3959,7 @@ msgstr "getgrouplist başarısız"
 msgid "setgroups failed"
 msgstr "setgroups başarısız"
 
-#: nscd/grpcache.c:384 nscd/hstcache.c:401 nscd/initgrcache.c:377
+#: nscd/grpcache.c:384 nscd/hstcache.c:402 nscd/initgrcache.c:377
 #: nscd/pwdcache.c:362 nscd/servicescache.c:309
 #, c-format
 msgid "short write in %s: %s"
@@ -4065,7 +4058,7 @@ msgstr "Her kullanıcı için ayrı arabellek kullanılır"
 msgid "Name Service Cache Daemon."
 msgstr "Name Service Cache Daemon."
 
-#: nscd/nscd.c:158 nss/getent.c:995 nss/makedb.c:208
+#: nscd/nscd.c:158 nss/getent.c:1014 nss/makedb.c:208
 #, c-format
 msgid "wrong number of arguments"
 msgstr "argüman sayısı hatalı"
@@ -4471,30 +4464,30 @@ msgstr "Kullanılacak yapılandırmayı hizmete alır"
 msgid "disable IDN encoding"
 msgstr "kod çözümü IDN devre dışı"
 
-#: nss/getent.c:67
+#: nss/getent.c:68
 msgid "Get entries from administrative database."
 msgstr "Yönetici veritabanından giriş alın."
 
-#: nss/getent.c:154 nss/getent.c:466 nss/getent.c:513
+#: nss/getent.c:158 nss/getent.c:481 nss/getent.c:528
 #, c-format
 msgid "Enumeration not supported on %s\n"
 msgstr "Numaralama %s ile desteklenmiyor\n"
 
-#: nss/getent.c:521 nss/getent.c:534
+#: nss/getent.c:536 nss/getent.c:549
 #, c-format
 msgid "Could not allocate group list: %m\n"
 msgstr "Grup listesi tahsis edilemedi: %m\n"
 
-#: nss/getent.c:905
+#: nss/getent.c:920
 #, c-format
 msgid "Unknown database name"
 msgstr "Bilinmeyen veritabanı ismi"
 
-#: nss/getent.c:939
+#: nss/getent.c:958
 msgid "Supported databases:\n"
 msgstr "Desteklenen veritabanları:\n"
 
-#: nss/getent.c:1005
+#: nss/getent.c:1024
 #, c-format
 msgid "Unknown database: %s\n"
 msgstr "Bilinmeyen veritabanı: %s\n"
@@ -4602,17 +4595,17 @@ msgstr "bir veritabanı dosyası dosya değildir"
 msgid "cannot set file creation context for `%s'"
 msgstr "`%s' için dosya oluşturma bağlamı ayarlayamıyor"
 
-#: posix/getconf.c:419
+#: posix/getconf.c:462
 #, c-format
 msgid "Usage: %s [-v specification] variable_name [pathname]\n"
 msgstr "Kullanımı: %s [-v özellik] değişken_ismi [dosyayolu_ismi]\n"
 
-#: posix/getconf.c:422
+#: posix/getconf.c:465
 #, c-format
 msgid "       %s -a [pathname]\n"
 msgstr "       %s -a [yolismi]\n"
 
-#: posix/getconf.c:498
+#: posix/getconf.c:544
 #, c-format
 msgid ""
 "Usage: getconf [-v SPEC] VAR\n"
@@ -4631,21 +4624,21 @@ msgstr ""
 "SPEC ortamı.\n"
 "\n"
 
-#: posix/getconf.c:574
+#: posix/getconf.c:620
 #, c-format
 msgid "unknown specification \"%s\""
 msgstr "özellik \"%s\" bilinmiyor"
 
-#: posix/getconf.c:626
+#: posix/getconf.c:672
 #, c-format
 msgid "Couldn't execute %s"
 msgstr "%s çalıştırılamadı"
 
-#: posix/getconf.c:671 posix/getconf.c:687
+#: posix/getconf.c:717 posix/getconf.c:733
 msgid "undefined"
 msgstr "atanmamış"
 
-#: posix/getconf.c:709
+#: posix/getconf.c:761
 #, c-format
 msgid "Unrecognized variable `%s'"
 msgstr "Tanınmayan değişken `%s'"
@@ -4753,7 +4746,7 @@ msgstr ") ya da  \\) eşleşmiyor"
 msgid "No previous regular expression"
 msgstr "Önceki düzenli ifade yok"
 
-#: posix/wordexp.c:1794
+#: posix/wordexp.c:1807
 msgid "parameter null or not set"
 msgstr "parametre ya null ya da verilmemiş"
 
@@ -4795,17 +4788,17 @@ msgstr "%s: satır %d: en çok %d saf alan ismi belirtilebilir"
 msgid "%s: line %d: list delimiter not followed by domain"
 msgstr "%s: satır %d: liste ayracından sonra bir alan ismi gelmemeli"
 
-#: resolv/res_hconf.c:176
+#: resolv/res_hconf.c:177
 #, c-format
 msgid "%s: line %d: expected `on' or `off', found `%s'\n"
 msgstr "%s: satır %d: `%s' değil, `on' ya da `off' olmalıydı\n"
 
-#: resolv/res_hconf.c:219
+#: resolv/res_hconf.c:220
 #, c-format
 msgid "%s: line %d: bad command `%s'\n"
 msgstr "%s: satır %d: `%s' komutu hatalı\n"
 
-#: resolv/res_hconf.c:252
+#: resolv/res_hconf.c:253
 #, c-format
 msgid "%s: line %d: ignoring trailing garbage `%s'\n"
 msgstr "%s: satır %d: bozuk kısım `%s' yoksayılıyor\n"
@@ -4938,7 +4931,7 @@ msgstr "Çıkış arabellekleri kullanılabilir"
 msgid "Input message available"
 msgstr "Giriş iletisi kullanılabilir"
 
-#: stdio-common/psiginfo-data.h:46 timezone/zdump.c:445 timezone/zic.c:652
+#: stdio-common/psiginfo-data.h:46 timezone/zdump.c:424 timezone/zic.c:831
 msgid "I/O error"
 msgstr "G/Ç hatası"
 
@@ -5016,7 +5009,7 @@ msgstr "Bilinmeyen sinyal %d"
 
 #: sunrpc/auth_unix.c:113 sunrpc/clnt_tcp.c:124 sunrpc/clnt_udp.c:140
 #: sunrpc/clnt_unix.c:125 sunrpc/svc_tcp.c:189 sunrpc/svc_tcp.c:233
-#: sunrpc/svc_udp.c:161 sunrpc/svc_unix.c:186 sunrpc/svc_unix.c:226
+#: sunrpc/svc_udp.c:161 sunrpc/svc_unix.c:187 sunrpc/svc_unix.c:227
 #: sunrpc/xdr.c:631 sunrpc/xdr.c:791 sunrpc/xdr_array.c:102
 #: sunrpc/xdr_rec.c:153 sunrpc/xdr_ref.c:79
 msgid "out of memory\n"
@@ -5265,17 +5258,13 @@ msgstr "cache_set: kurban ayrılamadı"
 msgid "cache_set: could not allocate new rpc_buffer"
 msgstr "cache_set: yeni rpc_buffer ayrılamadı"
 
-#: sunrpc/svc_unix.c:166
+#: sunrpc/svc_unix.c:167
 msgid "svc_unix.c - AF_UNIX socket creation problem"
 msgstr "svc_unix.c - AF_UNIX soketi oluşturma sorunu"
 
-#: sunrpc/svc_unix.c:176
+#: sunrpc/svc_unix.c:177
 msgid "svc_unix.c - cannot getsockname or listen"
 msgstr "svc_unix.c - getsockname yapılamıyor veya dinlenemiyor"
-
-#: sysdeps/aarch64/dl-bti.c:72
-msgid "failed to turn on BTI protection"
-msgstr "koruma BTI açılamadı"
 
 #: sysdeps/generic/siglist.h:29
 msgid "Hangup"
@@ -6264,11 +6253,11 @@ msgstr "RPC uygulaması yok"
 msgid "cannot map pages for fdesc table"
 msgstr "fdesc tablosu için sayfalar eşlenemiyor"
 
-#: sysdeps/hppa/dl-fptr.c:214
+#: sysdeps/hppa/dl-fptr.c:212
 msgid "cannot map pages for fptr table"
 msgstr "fptr tablosu için sayfalar eşlenemiyor"
 
-#: sysdeps/hppa/dl-fptr.c:243
+#: sysdeps/hppa/dl-fptr.c:240
 msgid "internal error: symidx out of range of fptr table"
 msgstr "dahili hata: fptr tablosundaki symidx aralık dışında"
 
@@ -6361,24 +6350,24 @@ msgstr "destek IBT etkinken paylaşılan nesneyi yeniden oluşturma"
 msgid "rebuild shared object with SHSTK support enabled"
 msgstr "destek SHSTK etkinken paylaşılan nesneyi yeniden oluştur"
 
-#: timezone/zdump.c:402
+#: timezone/zdump.c:381
 msgid "has characters other than ASCII alphanumerics, '-' or '+'"
 msgstr "alfanümerik ASCII, '-' veya '+' dışındaki karakterlere sahiptir"
 
-#: timezone/zdump.c:404
+#: timezone/zdump.c:383
 msgid "has fewer than 3 characters"
 msgstr "3 karakterden az"
 
-#: timezone/zdump.c:406
+#: timezone/zdump.c:385
 msgid "has more than 6 characters"
 msgstr "6'dan fazla karaktere sahiptir"
 
-#: timezone/zdump.c:411
+#: timezone/zdump.c:390
 #, c-format
 msgid "%s: warning: zone \"%s\" abbreviation \"%s\" %s\n"
 msgstr "%s: uyarı: zaman dilimi \"%s\"  kısaltma \"%s\" %s\n"
 
-#: timezone/zdump.c:457
+#: timezone/zdump.c:436
 #, c-format
 msgid ""
 "%s: usage: %s OPTIONS TIMEZONE ...\n"
@@ -6405,422 +6394,365 @@ msgstr ""
 "\n"
 "Hataları bildirme %s.\n"
 
-#: timezone/zdump.c:543
+#: timezone/zdump.c:523
 #, c-format
 msgid "%s: wild -c argument %s\n"
 msgstr "%s: ilkel -c argümanı %s\n"
 
-#: timezone/zdump.c:576
+#: timezone/zdump.c:556
 #, c-format
 msgid "%s: wild -t argument %s\n"
 msgstr "%s: ilkel -t argümanı %s\n"
 
-#: timezone/zic.c:463
+#: timezone/zic.c:559
 #, c-format
 msgid "%s: Memory exhausted: %s\n"
 msgstr "%s: Bellek tükendi: %s\n"
 
-#: timezone/zic.c:470
+#: timezone/zic.c:566
 msgid "size overflow"
 msgstr "boyut taşması"
 
-#: timezone/zic.c:559
+#: timezone/zic.c:658
 msgid "integer overflow"
 msgstr "tamsayı taşması"
 
-#: timezone/zic.c:585
+#: timezone/zic.c:684
 msgid "command line"
 msgstr "komut satırı"
 
-#: timezone/zic.c:588
+#: timezone/zic.c:687
 msgid "standard input"
 msgstr "standart girdi"
 
-#: timezone/zic.c:616
+#: timezone/zic.c:716
 #, c-format
 msgid "\"%s\", line %<PRIdMAX>: "
 msgstr "\"%s\", satır %<PRIdMAX>: "
 
-#: timezone/zic.c:620
+#: timezone/zic.c:720
 #, c-format
 msgid " (rule from \"%s\", line %<PRIdMAX>)"
 msgstr " (\"%s\", %<PRIdMAX> satırından kural)"
 
-#: timezone/zic.c:639
+#: timezone/zic.c:739
 #, c-format
 msgid "warning: "
 msgstr "uyarı: "
 
-#: timezone/zic.c:695
+#: timezone/zic.c:951
 #, c-format
 msgid "%s: Can't chdir to %s: %s\n"
 msgstr "%s: %s için chdir olamaz: %s\n"
 
-#: timezone/zic.c:992
+#: timezone/zic.c:1249
 msgid "wild compilation-time specification of zic_t"
 msgstr "zic_t'nin derleme zamanı belirtimine güvenilmez"
 
-#: timezone/zic.c:1011 timezone/zic.c:1015
+#: timezone/zic.c:1267 timezone/zic.c:1271
 msgid "incompatible -b options"
 msgstr "uyumsuz -b seçenekleri"
 
-#: timezone/zic.c:1018
+#: timezone/zic.c:1274
 #, c-format
 msgid "invalid option: -b '%s'"
 msgstr "geçersiz seçenek: -b '%s'"
 
-#: timezone/zic.c:1025
-#, c-format
-msgid "%s: More than one -d option specified\n"
-msgstr "%s: Birden fazla -d seçeneği belirtilmiş\n"
-
-#: timezone/zic.c:1036
-#, c-format
-msgid "%s: More than one -l option specified\n"
-msgstr "%s: Birden fazla -l seçeneği belirtilmiş\n"
-
-#: timezone/zic.c:1047
-#, c-format
-msgid "%s: More than one -p option specified\n"
-msgstr "%s: Birden fazla -p seçeneği belirtilmiş\n"
-
-#: timezone/zic.c:1056
-#, c-format
-msgid "%s: More than one -t option specified\n"
-msgstr "%s: Birden fazla -t seçeneği belirtilmiş\n"
-
-#: timezone/zic.c:1071
-#, c-format
-msgid "%s: More than one -L option specified\n"
-msgstr "%s: Birden fazla -L seçeneği belirtilmiş\n"
-
-#: timezone/zic.c:1083
-#, c-format
-msgid "%s: More than one -r option specified\n"
-msgstr "%s: Birden fazla -r seçeneği belirtilmiş\n"
-
-#: timezone/zic.c:1090
+#: timezone/zic.c:1338
 #, c-format
 msgid "%s: invalid time range: %s\n"
 msgstr "%s: geçersiz zaman aralığı: %s\n"
 
-#: timezone/zic.c:1104
+#: timezone/zic.c:1352
 msgid "-s ignored"
 msgstr "-s ihmal edildi"
 
-#: timezone/zic.c:1171
+#: timezone/zic.c:1422
 msgid "empty file name"
 msgstr "boş dosya adı"
 
-#: timezone/zic.c:1174
+#: timezone/zic.c:1425
 #, c-format
 msgid "file name '%s' begins with '/'"
 msgstr "dosya adı '%s' ile başlar '/'"
 
-#: timezone/zic.c:1184
+#: timezone/zic.c:1435
 #, c-format
 msgid "file name '%s' contains '%.*s' component"
 msgstr "dosya adı '%s' '%.*s' bileşenini içerir"
 
-#: timezone/zic.c:1190
+#: timezone/zic.c:1441
 #, c-format
 msgid "file name '%s' component contains leading '-'"
 msgstr "dosya adı '%s' bileşen satır aralığı '-' içerir"
 
-#: timezone/zic.c:1193
+#: timezone/zic.c:1444
 #, c-format
 msgid "file name '%s' contains overlength component '%.*s...'"
 msgstr "dosya adı '%s' fazla uzunluk bileşeni '%.*s...' içerir"
 
-#: timezone/zic.c:1221
+#: timezone/zic.c:1472
 #, c-format
 msgid "file name '%s' contains byte '%c'"
 msgstr "dosya adı '%s' bayt '%c' içerir"
 
-#: timezone/zic.c:1222
+#: timezone/zic.c:1473
 #, c-format
 msgid "file name '%s' contains byte '\\%o'"
 msgstr "dosya adı '%s' bayt '\\%o' içerir"
 
-#: timezone/zic.c:1369
-#, c-format
-msgid "%s: Can't create %s/%s: %s\n"
-msgstr "%s: %s/%s oluşturulamaz: %s\n"
-
-#: timezone/zic.c:1463
-#, c-format
-msgid "%s: Can't remove %s/%s: %s\n"
-msgstr "%s:  %s/%s kaldırılamaz: %s\n"
-
-#: timezone/zic.c:1536
+#: timezone/zic.c:1821
 #, c-format
 msgid "symbolic link used because hard link failed: %s"
 msgstr "sabit bağlantı başarısız olduğu için kullanılan sembolik bağlantı: %s"
 
-#: timezone/zic.c:1544
-#, c-format
-msgid "%s: Can't read %s/%s: %s\n"
-msgstr "%s: %s/%s okunamaz: %s\n"
-
-#: timezone/zic.c:1554
+#: timezone/zic.c:1839
 #, c-format
 msgid "copy used because hard link failed: %s"
 msgstr "sabit bağlantı başarısız olduğu için kullanılan kopya: %s"
 
-#: timezone/zic.c:1557
+#: timezone/zic.c:1844
 #, c-format
 msgid "copy used because symbolic link failed: %s"
 msgstr "sembolik bağlantı başarısız olduğundan kullanılan kopya: %s"
 
-#: timezone/zic.c:1608 timezone/zic.c:1610
+#: timezone/zic.c:1895 timezone/zic.c:1897
 msgid "same rule name in multiple files"
 msgstr "bir çok dosyada aynı kural ismi var"
 
-#: timezone/zic.c:1656
+#: timezone/zic.c:1943
 #, c-format
 msgid "%s in ruleless zone"
 msgstr "%s kuralsız zaman diliminde"
 
-#: timezone/zic.c:1688
+#: timezone/zic.c:1975
 msgid "line too long"
 msgstr "satır çok uzun"
 
-#: timezone/zic.c:1709
+#: timezone/zic.c:1996
 #, c-format
 msgid "%s: Can't open %s: %s\n"
 msgstr "%s: %s açılamıyor: %s\n"
 
-#: timezone/zic.c:1734
+#: timezone/zic.c:2021
 msgid "input line of unknown type"
 msgstr "girdi satırının türü bilinmiyor"
 
-#: timezone/zic.c:1761
+#: timezone/zic.c:2049
 msgid "expected continuation line not found"
 msgstr "gereken süreklilik satırı bulunamadı"
 
-#: timezone/zic.c:1797
+#: timezone/zic.c:2085
 msgid "fractional seconds rejected by pre-2018 versions of zic"
 msgstr "zic'in 2018 öncesi sürümleri tarafından reddedilen kesirli saniyeler"
 
-#: timezone/zic.c:1815 timezone/zic.c:3760
-msgid "time overflow"
-msgstr "zaman taşması"
-
-#: timezone/zic.c:1821
+#: timezone/zic.c:2105
 msgid "values over 24 hours not handled by pre-2007 versions of zic"
 msgstr "zic'in 2007 öncesi sürümlerinde 24 saatin üzerindeki değerlerle işlem yapılmaz"
 
-#: timezone/zic.c:1839
+#: timezone/zic.c:2123
 msgid "invalid saved time"
 msgstr "kazanılmış zaman geçersiz"
 
-#: timezone/zic.c:1850
+#: timezone/zic.c:2134
 msgid "wrong number of fields on Rule line"
 msgstr "`Rule' satırının alanları eksik ya da fazla"
 
-#: timezone/zic.c:1859
+#: timezone/zic.c:2143
 #, c-format
 msgid "Invalid rule name \"%s\""
 msgstr "\"%s\" geçersiz kural adı"
 
-#: timezone/zic.c:1883
+#: timezone/zic.c:2167
 msgid "wrong number of fields on Zone line"
 msgstr "`Zone' satırının alanları eksik ya da fazla"
 
-#: timezone/zic.c:1887
+#: timezone/zic.c:2171
 #, c-format
 msgid "\"Zone %s\" line and -l option are mutually exclusive"
 msgstr "\"Zone %s\" satırı ve -l seçeneği çelişiyor"
 
-#: timezone/zic.c:1892
+#: timezone/zic.c:2176
 #, c-format
 msgid "\"Zone %s\" line and -p option are mutually exclusive"
 msgstr "\"Zone %s\" satırı ve -p seçeneği çelişiyor"
 
-#: timezone/zic.c:1899
+#: timezone/zic.c:2183
 #, c-format
 msgid "duplicate zone name %s (file \"%s\", line %<PRIdMAX>)"
 msgstr "dilim ismi %s tekrarlanmış (dosya \"%s\", satır %<PRIdMAX>)"
 
-#: timezone/zic.c:1913
+#: timezone/zic.c:2197
 msgid "wrong number of fields on Zone continuation line"
 msgstr "`Zone' devam satırının alanları eksik ya da fazla"
 
-#: timezone/zic.c:1952
+#: timezone/zic.c:2236
 msgid "invalid UT offset"
 msgstr "geçersiz UT offset"
 
-#: timezone/zic.c:1956
+#: timezone/zic.c:2241
 msgid "invalid abbreviation format"
 msgstr "kısaltma biçemi geçersiz"
 
-#: timezone/zic.c:1986
+#: timezone/zic.c:2267
 msgid "Zone continuation line end time is not after end time of previous line"
 msgstr "`Zone' devamlılık satırının bitiş zamanı önceki satırın bitiş zamanından sonra değil"
 
-#: timezone/zic.c:1997
+#: timezone/zic.c:2278
 #, c-format
 msgid "format '%s' not handled by pre-2015 versions of zic"
 msgstr "format '%s' 2015 öncesi zic sürümleri tarafından elde edilemez"
 
-#: timezone/zic.c:2027
+#: timezone/zic.c:2308
 msgid "invalid leaping year"
 msgstr "artık yıl geçersiz"
 
-#: timezone/zic.c:2049 timezone/zic.c:2154
+#: timezone/zic.c:2330 timezone/zic.c:2427
 msgid "invalid month name"
 msgstr "ay ismi geçersiz"
 
-#: timezone/zic.c:2062 timezone/zic.c:2252 timezone/zic.c:2266
+#: timezone/zic.c:2343 timezone/zic.c:2529 timezone/zic.c:2543
 msgid "invalid day of month"
 msgstr "ayın günü geçersiz"
 
-#: timezone/zic.c:2067
-msgid "time too small"
-msgstr "süre çok kısa"
-
-#: timezone/zic.c:2071
-msgid "time too large"
-msgstr "süre çok uzun"
-
-#: timezone/zic.c:2075 timezone/zic.c:2183
+#: timezone/zic.c:2348 timezone/zic.c:2456
 msgid "invalid time of day"
 msgstr "günün tarihi geçersiz"
 
-#: timezone/zic.c:2078
+#: timezone/zic.c:2351
 msgid "leap second precedes Epoch"
 msgstr "sıçrama ikinci Dönem öncesinde"
 
-#: timezone/zic.c:2086
+#: timezone/zic.c:2359
 msgid "wrong number of fields on Leap line"
 msgstr "`Leap' satırının alanları eksik ya da fazla"
 
-#: timezone/zic.c:2092
+#: timezone/zic.c:2365
 msgid "invalid Rolling/Stationary field on Leap line"
 msgstr "sıçrama çizgisinde geçersiz Yuvarlanma/Sabit alan"
 
-#: timezone/zic.c:2100
+#: timezone/zic.c:2373
 msgid "invalid CORRECTION field on Leap line"
 msgstr "sıçrama satırında geçersiz DÜZELTME alanı"
 
-#: timezone/zic.c:2112
+#: timezone/zic.c:2385
 msgid "wrong number of fields on Expires line"
 msgstr "sona erme satırındaki yanlış alan sayısı"
 
-#: timezone/zic.c:2114
+#: timezone/zic.c:2387
 msgid "multiple Expires lines"
 msgstr "çoklu Sona Eren satır"
 
-#: timezone/zic.c:2125
+#: timezone/zic.c:2398
 msgid "wrong number of fields on Link line"
 msgstr "`Link' satırının alanları eksik ya da fazla"
 
-#: timezone/zic.c:2199
+#: timezone/zic.c:2472
 msgid "invalid starting year"
 msgstr "başlangıç yılı geçersiz"
 
-#: timezone/zic.c:2214
+#: timezone/zic.c:2487
 msgid "invalid ending year"
 msgstr "bitiş yılı geçersiz"
 
-#: timezone/zic.c:2218
+#: timezone/zic.c:2491
 msgid "starting year greater than ending year"
 msgstr "başlangıç yılı bitiş yılından büyük"
 
-#: timezone/zic.c:2257
+#: timezone/zic.c:2534
 msgid "invalid weekday name"
 msgstr "gün ismi geçersiz"
 
-#: timezone/zic.c:2435
+#: timezone/zic.c:2725
 #, c-format
 msgid "reference clients mishandle more than %d transition times"
 msgstr "referans istemciler %d geçiş sürelerinin daha fazlasını yanlış yapabilir"
 
-#: timezone/zic.c:2439
+#: timezone/zic.c:2729
 msgid "pre-2014 clients may mishandle more than 1200 transition times"
 msgstr "pre-2014 istemciler 1200 geçiş süresinden daha fazla kötü görev yapabilir"
 
-#: timezone/zic.c:2537
+#: timezone/zic.c:2831
 msgid "too many transition times"
 msgstr "çok fazla geçiş zamanı"
 
-#: timezone/zic.c:2801
+#: timezone/zic.c:3097
 #, c-format
 msgid "%%z UT offset magnitude exceeds 99:59:59"
 msgstr "%%z UT ofset büyüklüğünü aşıyor 99:59:59"
 
-#: timezone/zic.c:3186
+#: timezone/zic.c:3485
 #, c-format
 msgid "%s: pre-%d clients may mishandle distant timestamps"
 msgstr "%s: pre-%d istemciler uzaktaki zaman damgalarını yanlış görevlendirebilir"
 
-#: timezone/zic.c:3315
+#: timezone/zic.c:3611
 msgid "two rules for same instant"
 msgstr "aynlı anlık için iki kural"
 
-#: timezone/zic.c:3388
+#: timezone/zic.c:3684
 msgid "can't determine time zone abbreviation to use just after until time"
 msgstr "süreye değinden hemen sonra kullanılacak zaman dilimi kısaltması saptanamadı"
 
-#: timezone/zic.c:3489
+#: timezone/zic.c:3787
 msgid "UT offset out of range"
 msgstr "UT'ye göre saat farkı aralık dışında"
 
-#: timezone/zic.c:3512
+#: timezone/zic.c:3816
 msgid "too many local time types"
 msgstr "yerel zaman türleri çok fazla"
 
-#: timezone/zic.c:3530
-msgid "too many leap seconds"
-msgstr "çok fazla artık saniye"
-
-#: timezone/zic.c:3561
+#: timezone/zic.c:3860
 msgid "Leap seconds too close together"
 msgstr "Sıçrama saniyeleri birbirine çok yakın"
 
-#: timezone/zic.c:3572
+#: timezone/zic.c:3871
 msgid "last Leap time does not precede Expires time"
 msgstr "son Sıçrama süresi Sona Ereme zamanından önce değil"
 
-#: timezone/zic.c:3679
+#: timezone/zic.c:3981
 #, c-format
 msgid "\"%s\" is undocumented; use \"last%s\" instead"
 msgstr "\"%s\" belgesizdir, \"last%s\" yerine kullan"
 
-#: timezone/zic.c:3710
+#: timezone/zic.c:4012
 #, c-format
 msgid "\"%s\" is ambiguous in pre-2017c zic"
 msgstr "\"%s\" 2017c öncesi zic belirsizdir"
 
-#: timezone/zic.c:3741
+#: timezone/zic.c:4043
 msgid "Odd number of quotation marks"
 msgstr "Tırnak işaretleri tek sayıda"
 
-#: timezone/zic.c:3838
+#: timezone/zic.c:4062
+msgid "time overflow"
+msgstr "zaman taşması"
+
+#: timezone/zic.c:4154
 msgid "use of 2/29 in non leap-year"
 msgstr "artık olmayan yıl içinde 2/29 kullanımı"
 
-#: timezone/zic.c:3864
+#: timezone/zic.c:4180
 msgid "rule goes past start/end of month; will not work with pre-2004 versions of zic"
 msgstr "kural ay başından/sonundan geçer; zic 2004 öncesi sürümleri ile çalışmaz"
 
-#: timezone/zic.c:3891
+#: timezone/zic.c:4201
 msgid "time zone abbreviation has fewer than 3 characters"
 msgstr "saat dilimi kısaltması 3 karakterden az"
 
-#: timezone/zic.c:3893
+#: timezone/zic.c:4203
 msgid "time zone abbreviation has too many characters"
 msgstr "saat dilimi kısaltması çok fazla karaktere sahiptir"
 
-#: timezone/zic.c:3895
+#: timezone/zic.c:4205
 msgid "time zone abbreviation differs from POSIX standard"
 msgstr "zaman dilimi kısaltması POSIX standardından farklı"
 
-#: timezone/zic.c:3901
+#: timezone/zic.c:4246
 msgid "too many, or too long, time zone abbreviations"
 msgstr "çok fazla ya da çok uzun zaman dilimi kısaltmaları"
 
-#: timezone/zic.c:3952
+#: timezone/zic.c:4304
 #, c-format
 msgid "%s: Can't create directory %s: %s"
 msgstr "%s: %s dizini oluşturulamıyor: %s"

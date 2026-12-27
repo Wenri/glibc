@@ -1,4 +1,4 @@
-# Copyright (C) 1991-2025 Free Software Foundation, Inc.
+# Copyright (C) 1991-2026 Free Software Foundation, Inc.
 # This file is part of the GNU C Library.
 
 # The GNU C Library is free software; you can redistribute it and/or
@@ -121,6 +121,7 @@ routines := \
   getusershell \
   getxattr \
   gtty \
+  hash \
   hsearch \
   hsearch_r \
   ifunc-impl-list \
@@ -157,6 +158,7 @@ routines := \
   munlock \
   munlockall \
   munmap \
+  next-prime \
   preadv \
   preadv2 \
   preadv64 \
@@ -244,6 +246,8 @@ tests := \
   tst-empty \
   tst-error1 \
   tst-fdset \
+  tst-gethostname \
+  tst-getusershell \
   tst-hsearch \
   tst-insremque \
   tst-ioctl \
@@ -342,8 +346,6 @@ CFLAGS-tst-tsearch.c += $(stack-align-test-flags)
 CFLAGS-msync.c += -fexceptions -fasynchronous-unwind-tables
 CFLAGS-fdatasync.c += -fexceptions -fasynchronous-unwind-tables
 CFLAGS-fsync.c += -fexceptions -fasynchronous-unwind-tables
-CFLAGS-makedev.c += $(config-cflags-wno-ignored-attributes)
-CFLAGS-mmap64.c += $(config-cflags-wno-ignored-attributes)
 
 # Called during static library initialization, so turn stack-protection
 # off for non-shared builds.
@@ -375,8 +377,8 @@ $(objpfx)tst-allocate_once-mem.out: $(objpfx)tst-allocate_once.out
 	$(common-objpfx)malloc/mtrace $(objpfx)tst-allocate_once.mtrace > $@; \
 	$(evaluate-test)
 
-tst-syslog-long-progname-ENV = GLIBC_TUNABLES=glibc.malloc.check=3 \
-			       LD_PRELOAD=libc_malloc_debug.so.0
+tst-syslog-long-progname-ENV = LD_PRELOAD=libc_malloc_debug.so.0
+tst-syslog-long-progname-TUNABLES += glibc.malloc.check=3
 
 $(objpfx)tst-select: $(librt)
 $(objpfx)tst-select-time64: $(librt)

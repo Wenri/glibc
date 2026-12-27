@@ -1,4 +1,4 @@
-# Copyright (C) 1996-2025 Free Software Foundation, Inc.
+# Copyright (C) 1996-2026 Free Software Foundation, Inc.
 # Copyright The GNU Toolchain Authors.
 # This file is part of the GNU C Library.
 
@@ -237,7 +237,6 @@ tests = \
   bug-setlocale1 \
   bug-usesetlocale \
   tst-bz12701-lc \
-  tst-bz12701-lc2 \
   tst-bz13988 \
   tst-c-utf8-consistency \
   tst-digits \
@@ -251,6 +250,8 @@ tests = \
   tst-mbswcs4 \
   tst-mbswcs5 \
   tst-mbswcs6 \
+  tst-scanf-width-digit \
+  tst-scanf-width-point \
   tst-setlocale \
   tst-setlocale2 \
   tst-setlocale3 \
@@ -286,7 +287,7 @@ install-others := $(addprefix $(inst_i18ndir)/, \
 			      $(locales))
 endif
 
-tests: $(objdir)/iconvdata/gconv-modules
+tests: $(gen-gconv-modules)
 
 tests-static += \
   tst-langinfo-newlocale-static \
@@ -411,6 +412,7 @@ LOCALES := \
   # LOCALES
 
 include ../gen-locales.mk
+include ../gen-gconv-modules.mk
 
 $(objpfx)tst-iconv-emojis-trans.out: $(gen-locales)
 
@@ -592,6 +594,3 @@ $(objpfx)mtrace-tst-leaks.out: $(objpfx)tst-leaks.out
 
 bug-setlocale1-ENV-only = LOCPATH=$(objpfx) LC_CTYPE=de_DE.UTF-8
 bug-setlocale1-static-ENV-only = $(bug-setlocale1-ENV-only)
-
-$(objdir)/iconvdata/gconv-modules:
-	$(MAKE) -C ../iconvdata subdir=iconvdata $@

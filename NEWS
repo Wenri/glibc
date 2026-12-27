@@ -1,128 +1,113 @@
 GNU C Library NEWS -- history of user-visible changes.
-Copyright (C) 1992-2025 Free Software Foundation, Inc.
+Copyright (C) 1992-2026 Free Software Foundation, Inc.
 See the end for copying conditions.
 
 Please send GNU C library bug reports via <https://sourceware.org/bugzilla/>
 using `glibc' in the "product" field.
 
-Version 2.42.1
+Version 2.44.1
 
 Deprecated and removed features, and other changes affecting compatibility:
 * The gettext functions now reject LANGUAGE values containing '/' or
   equal to '..' for all programs.  Previously this check only applied
   to SUID/SGID binaries.
 
-The following bugs were resolved with this release:
+The following bugs are resolved with this release:
 
-  [12701] stdio: scanf accepts non-matching input
-  [15792] dynamic-link: [arm] ARM dynamic linker should save/restore
-    coprocessor registers
   [17142] locale: LANGUAGE environment variable processing and directory
     traversal
   [27458] nptl: pthread_mutex_trylock ENOTRECOVERABLE
-  [28940] nss: __nss_database_get doesn't check for allocation failure
   [31026] network: Reachable assertion in resolv_conf.c:570:
     update_from_conf: Assertion `resolv_conf_matches (resp, conf)'
-    failed.
-  [31935] regex: memory leak in regcomp.c
-  [31943] _dl_find_object can fail if ld.so contains gaps between load segments
-  [32046] locale: iconv -c fails to report input encoding errors if
-    output buffer is full
-  [32994] stdlib: resolve a double lock init issue after fork
-  [33091] string: Power 10 rawmemchr clobbers v20
-  [33129] dynamic-link: Need a version tag to indicate that glibc has
-    working GNU2 TLS support
-  [33182] build: Some tests leave random directories under /tmp
-  [33212] dynamic-link: Add GLIBC_ABI_DT_X86_64_PLT version to indicate
-    x86_64 psABI compliance for DT_X86_64_PLT* support
-  [33221] dynamic-link: Add GLIBC_ABI_GNU_TLS version to indicate the
-    working GNU TLS run-time
-  [33227] network: namespace violation in inet-fortified.h
-  [33234] Use TLS initial-exec model for __libc_tsd_CTYPE_* thread variables
-  [33245] nptl: nptl: error in internal cancellation syscall handling
-  [33254] libc: tst-freopen4-mem and tst-freopen64-4-mem FAIL
-  [33299] math: Bug in SVE powf predicate logic
-  [33356] nptl: creating thread stack with guardsize 0 can erroneously
-    conclude MADV_GUARD_INSTALL is available
-  [33361] nss: Group merge does not react to ERANGE during merge
-  [33542] libc: x86: wmemset ifunc: stray '!' causing SSE2
-  [33642] math: Bug in SVE tanpi(f) predication
-  [33704] nptl: RFE: Relax failing pthread_mutex_trylock to load with
-    relaxed MO.
-  [33796] malloc: Integer overflow in _int_memalign leads to heap
-    corruption (CVE-2026-0861)
-  [33814] glob: wordexp with WRDE_REUSE and WRDE_APPEND may return
-    uninitialized memory
-  [33921] build: Building with Linux-7.0-rc1 errors on OPEN_TREE_CLONE
-  [33980] locale: iconv: ibm139x trigger assertion error when converting
-    to internal while lack enough room (CVE-2026-4046)
-  [33998] stdio: libio: ungetwc could be used to leak data on special
-    conditions (CVE-2026-5928)
-  [34008] stdio: stdio-common: scanf %mc pattern will cause heap
-    overflow when width > 1024
-  [34033] network: resolv/ns_print.c: ns_sprintrrf TSIG path bypasses
-    buflen and can overflow caller buffer
-  [34069] network: Buffer overread in ns_sprintrrf with corrupted RDATA
-    field (CVE-2026-6238)
-  [34090] libc: wordexp WRDE_APPEND rollback restores stale we_wordv,
-    leading to invalid free in wordfree
-  [34091] libc: wordepx: unbounded alloca (strndupa) in parse_tilde
-  [34144] libc: ld.so clobbers VFP registers during runtime linking
-  [34210] libc: elf/tst-glibc-hwcaps-prepend-cache fails on
-    armv7a-unknown-linux-gnueabihf
-  [34236] locale: Non-representable transliteration still causes iconv
-    to exit with 1 if //TRANSLIT is specified
-  [34289] network: ns_sprintrrf uses p_class, p_type internally
-  [34306] math: FAIL: math/test-narrowing-trap
+  [31877] libc: elf/tst-shstk-legacy-1g test failure on znver4
+  [33085] libc: nftw: readdir() errors are ignored
+  [34313] libc: Erroneous nonnull attributes for fchmodat, faccessat,
+    and fchownat
+  [34338] libc: Cancellable syscall wrappers are missing from backtraces
+    because they tail-call __syscall_cancel
   [34360] dynamic-link: TOCTOU race condition in processing RPATH with
     $ORIGIN DST for setuid/setgid binaries (CVE-2026-86805)
+  [34428] dynamic-link: ldd -u prints Relink `' with `/lib64/libc.so.6'
+  [34437] libc: posix_spawn_file_actions_addchdir and
+    posix_spawn_file_actions_addfchdir not available as exported
+  [34438] build: non reproducible build failure: sigaltstack-offsets.h:
+    No such file or directory
+  [34439] build: parallel make install fails on multi-ABI targets: no
+    rule to make $(inst_includedir)/gnu/lib-names-$(abi).h in csu
+  [34441] math: math: sinh() returns wrong results for some inputs with
+    |x| > 36.736801
+  [34465] math: math: x86_64 tanh ifunc selection wrong
   [34506] libc: Out-of-bounds stack array access in tdelete
     (CVE-2026-19542)
   [34507] nptl: Pretty-printer tests FAIL instead of UNSUPPORTED when
     cross-testing without python3 on target
+  [34509] libc: [m68k] Regression: Perl locks up after upgrading glibc
+    to 2.43
   [34510] locale: Buffer overflow in strfmon right-justification padding
     (CVE-2026-19499)
+  [34530] libc: Regression in POWER fortified longjmp with pointer guard
+    rotation
   [34541] libc: Stack buffer overflow in _dl_reloc_overflow on POWER
   [34556] locale: SHIFT_JISX0213 converter hang in shift_jisx0213.c
     (CVE-2026-77117)
   [34568] locale: EUC_JISX0213 converter hang in euc-jisx0213.c
     (CVE-2026-80489)
-  [34574] stdio: Buffer overflow in fopen ,ccs= argument processing
-    (CVE-2026-18374)
-  [34618] time: zic mishandles fall 2026 Canada timestamps in glibc
-    2.40-2.43
   [34624] nscd: nscd: unbound alloca use in aicache and hostcache
     (CVE-2026-89092)
+  [34574] stdio: Buffer overflow in fopen ,ccs= argument processing
+    (CVE-2026-18374)
+  [34600] dynamic-link: [2.44 regression] ld.so segfaults at startup
+    with an old-format ld.so.cache
   [34683] string: power8: one byte overread in strncasecmp
     (CVE-2026-97399)
-  [34748] libc: Missing compiler barriers in include/atomic.h for
-    !USE_ATOMIC_COMPILER_BUILTINS
+  [34697] malloc: Corrupted trailing content on realloc of mmap
+    allocation but mremap failed
+  [34699] build: Parallel build failures with make check xcheck
+  [34706] malloc: malloc: mremap_chunk overcounts mmapped_mem by
+    CHUNK_HDR_SZ per remap, making mallinfo2().hblkhd wrong
+  [34734] libc: sparc: tcgetattr returns uninitialized bytes in c_cc[17]
+    and c_cc[18]
   [34752] libc: <sys/pidfd.h> not protected for C++
-  [34766] malloc: Setting tcache_max >= 2^32 makes malloc read out of
-    bounds
   [34774] locale: ISO-2022-CN-EXT iconv decoder: SO byte without a
     designation advances the input pointer out of bounds
     (CVE-2026-121758)
+  [34775] libc: Regression in fts with FTS_FOLLOW
+  [34781] libc: fts: FTS_CWDFD walk breaks after leaving a directory
+    followed with FTS_FOLLOW
+  [34782] libc: fts: wrong fts_path and fts_pathlen for paths longer
+    than USHRT_MAX
+  [34875] string: 2.44 regression: Hygon non-temporal threshold can be
+    zero
+  [34890] malloc: free may change errno under some conditions
   [34914] locale: iconv: IBM1390/IBM1399 encoders read up to 3 bytes
     past the input buffer when the last complete character is a
     combining base (CVE-2026-124024)
   [34920] math: Bug in SVE pow and powf with mixed positive and negative
     base lanes with integer exponent
+  [34921] math: Bug in SVE pow and powf with mixed subnormal and
+    negative base lanes with integer exponent
   [34922] math: AArch64: SVE tanf returns incorrect results when another
     lane requires scalar fallback
   [34923] math: AArch64: SVE acosh loses accuracy near 1 depending on
     other vector lanes
+  [34940] math: Bug in SVE log1pf special case
+  [34946] math: AArch64: libmvec archive member collisions break
+    incremental builds
   [34949] regex: check_matching() returns reg_errcode_t as a match
     position on allocation failure with backreference patterns, causing
     NULL/uninitialized deref in check_halt_state_context (SIGSEGV)
-  [34989] stdio: Wide scanf %s and %[ write an extra null byte past the
-    destination (CVE-2026-115819)
+  [34966] dynamic-link: Static dlopen fail in elf/tst-ptrguard-static-
+    dlopen
+  [34989] stdio: stdio: Wide scanf %s and %[ write an extra null byte
+    past the destination (CVE-2026-115819)
   [34991] regex: regex: double free after partial realloc failure
     (CVE-2026-100290)
   [34993] glob: double free in prefix_array after a memory allocation
     failure (CVE-2026-126765)
   [35016] CVE-2026-121757: Avoid advancing read pointer twice on UHC/CP949
     decode error
+  [35052] math: erfc raises spurious underflow
+  [35053] math: math: lgammaf@GLIBC_2.23 writes to signgam since 2.43
   [35054] nptl: sem_open enables cancelation
   [35092] localedata: wcrtomb() in CP1255 and CP1258 locales writes 2
     bytes, exceeding MB_CUR_MAX==1
@@ -132,9 +117,442 @@ The following bugs were resolved with this release:
     variable (CVE-2026-146837)
   [35140] network: Potential buffer overread with crafted DNS response
     and RES_NOAAAA (CVE-2026-148716)
-  [35141] math: AArch64 AdvSIMD powf uses inconsistent tie rounding
-  [35142] math: AArch64 AdvSIMD pow uses inconsistent tie rounding
+  [35141] math: AArch64 AdvSIMD powf and powrf use inconsistent tie
+    rounding
+  [35142] math: AArch64 AdvSIMD pow and powr use inconsistent tie
+    rounding
   [35149] network: Reachable assert after res_nsend in RES_NOAAAA mode
+  [35172] libc: fts_children(ftsp, 0) returns FTS_NSOK and leaks
+    FTS_STAT_REQUIRED in st_size when compar is NULL
+
+Version 2.44
+
+Major new features:
+
+* System-wide tunables can be applied using /etc/tunables.conf and
+  running ldconfig.  Specific tunable settings and the
+  /etc/tunables.conf file format and path are not part of the stable
+  library interfaces and may change between releases.
+
+* A new tunable, glibc.elf.thp, is added to map read-only segments with
+  Transparent Huge Pages (THP) if THP is not disabled in the kernel.  When
+  glibc.elf.thp is set to 1, malloc uses the actual kernel THP mode
+  instead of defaulting to madvise mode and madvise_thp will stop issuing
+  MADV_HUGEPAGE if kernel THP mode is always.
+
+* The THP page size in malloc is capped to MAX_THP_PAGESIZE.  If the THP
+  page size is above MAX_THP_PAGESIZE, THP in malloc is disabled.
+
+* Additional optimized and correctly rounded mathematical functions have
+  been imported from the CORE-MATH project, in particular cosh, sinh, and
+  tanh.
+
+* Many additional improvements to existing functions have been synchronized
+  from the CORE-MATH project.
+
+* For C++26, the assert macro is now variadic, allowing more complex
+  arguments containing commas (which however still must evaluate to a single
+  value).
+
+* The SVID error handling for cosh and sinh was moved to compatibility
+  symbols, allowing improvements in performance.
+
+* Static PIE is now supported for arm-*-linux-gnueabi.  It requires toolchain
+  support to correctly set the expected linker options.
+
+* On AArch64 targets that support the Guarded Control Stack extension all GCS
+  operations (including status, write on shadow stack, and push to shadow
+  stack) are locked after enabling GCS with ENFORCED or OVERRIDE GCS policy.
+  When a GCS operation is locked, a program cannot change this operation
+  status via the prctl syscall.  This prevents disabling or corrupting the
+  GCS shadow stack during runtime.
+
+* On AArch64 targets, log, exp, sin, cas, sinh, cosh, asinh, acosh, atanh
+  single and double precision special cases have been vectorized for SVE and
+  AdvSIMD, and vector variants of powr have been added.
+
+* On RISC-V targets, vector extension optimized variants of memcmp, memccpy,
+  memchr, memcpy, memmove, stpncpy, strcmp, strchr, strcpy, strncmp, strncpy,
+  strlen, and strrchr have been added.
+
+* On PowerPC, memchr optimized for Power10 has been re-added.
+
+* Support for LoongArch32 has been added.
+
+* Pre-built ld.so.cache files can be installed with ldconfig.
+
+* A new locale has been added: hrx_BR (Hunsrik language spoken in Brazil).
+
+Deprecated and removed features, and other changes affecting compatibility:
+
+* Although malloc and related functions currently return pointers
+  aligned to alignof (max_align_t), the documentation now says future
+  versions of glibc may relax alignment requirements for small allocations.
+  For example, a future malloc(1) might return a pointer with odd
+  alignment, because no object of size 1 can have a fundamental
+  alignment greater than 1.
+
+* The s390-linux-gnu (31bit) configuration is no longer supported.
+
+* The --enable-memory-tagging configure option has been removed.
+  The corresponding AArch64-specific functionality that was previously
+  activated by this flag has been removed as well.
+
+* The --enable-static-nss configure option has been removed.  It had no
+  effect on the build since the NSS reorganization in glibc 2.33; its only
+  remaining behavior was to suppress the link-time warnings on the NSS
+  interface functions in libc.a, which are now emitted unconditionally.
+
+Security related changes:
+
+The following CVEs were fixed in this release, details of which can be
+found in the advisories directory of the release tarball:
+
+  GLIBC-SA-2026-0005:
+    gethostbyaddr and gethostbyaddr_r may incorrectly handle DNS
+    response (CVE-2026-4437)
+
+  GLIBC-SA-2026-0006:
+    gethostbyaddr and gethostbyaddr_r return invalid DNS hostnames
+    (CVE-2026-4438)
+
+  GLIBC-SA-2026-0007:
+    iconv crash due to assertion failure with untrusted input
+    (CVE-2026-4046)
+
+The following bugs were resolved with this release:
+
+  [2363] libc: EOPNOTSUPP and ENOTSUP in errno.h must be different,
+    according to SUSv3
+  [3794] manual: iconv: //TRANSLIT and //IGNORE feature not documented
+  [15792] dynamic-link: [arm] ARM dynamic linker should save/restore
+    coprocessor registers
+  [20331] libc: fts ignores errors from readdir()
+  [20680] dynamic-link: ifunc resolver cannot access the thread pointer
+    with static linking
+  [22944] libc: fts cannot traverse paths which have a length longer
+    than USHRT_MAX
+  [25257] libc: sotruss: fix error message for '--f' argument
+  [25770] locale: newlocale memory leak in LOCPATH parsing and on error
+    paths
+  [27582] libc: x86_64: IFUNC in static user programs may crash when
+    built with -fstack-protector-all
+  [28218] dynamic-link: ld.so: ifunc resolver calls a lazy PLT. When
+    does it work?
+  [28817] libc: static-pie ifunc resolver tls failure
+  [28940] nss: __nss_database_get doesn't check for allocation failure
+  [30136] manual: Please document behaviour of iconv(3) when input is
+    untranslatable
+  [30304] nptl: nptl/tst-pthread-gdb-attach test fails with new libc
+    shared library version
+  [30769] malloc: malloc_trim is not working correctly for arenas other
+    than arena 0
+  [30976] dynamic-link: rtld: resolve ifunc relocations after
+    JUMP_SLOT/GLOB_DAT/etc
+  [30992] libc: alpha: setrlimit() with negative values besides
+    RLIM_INFINITY returns EPERM
+  [31901] libc: elf/tst-glibc-hwcaps-prepend-cache fails on i686
+  [33226] math: math-vector-fortran.h vs not ffast-math
+  [33626] libc: execvpe should skip inaccessible $PATH components
+  [33650] build: abilist.awk doesn't handle unversioned defined symbols
+  [33785] stdio: New streams are linked into global list before they are
+    fully initialized
+  [33848] build: Build fails at openat2.h, redefinition of 'struct
+    open_how'
+  [33882] libc: Recursion in nftw() causes stack overflow(CWE-674)
+  [33904] build: error: '__vasprintf_chk' undeclared here
+  [33921] build: Building with Linux-7.0-rc1 errors on OPEN_TREE_CLONE
+  [33935] stdio: _IO_wfile_doallocate not linked correctly when linking
+    glibc statically
+  [33980] locale: iconv: ibm139x trigger assertion error when converting
+    to internal while lack enough room (CVE-2026-4046)
+  [33985] build: ld: cannot find -lgcc_s: No such file or directory
+  [33999] stdio: libio: potential dangling _IO_save_base or memory leak
+    in wgenops.c
+  [34006] stdio: libio: inconsistent fmemopen_write behavior on last \0
+  [34008] stdio: stdio-common: scanf %mc pattern will cause heap
+    overflow when width > 1024
+  [34014] nss: gethostbyaddr and gethostbyaddr_r may incorrectly handle
+    DNS response
+  [34015] nss: gethostbyaddr and gethostbyaddr_r return invalid DNS
+    hostnames
+  [34019] stdio: libio: undefined behavior when setbuf on open_memstream
+  [34033] network: resolv/ns_print.c: ns_sprintrrf TSIG path bypasses
+    buflen and can overflow caller buffer
+  [34064] dynamic-link: The unnecessary PT_NOTE check in when loading a
+    binary
+  [34069] network: Buffer overread in ns_sprintrrf with corrupted RDATA
+    field (CVE-2026-6238)
+  [34070] hurd: Calling open ("/dev/tty/", O_RDONLY) causes the program
+    to segfault
+  [34073] regex: regexec can mistakenly match with backrefs and the $
+    anchor
+  [34079] dynamic-link: THP segment load aligns all PT_LOAD segments to
+    THP page size
+  [34080] dynamic-link: Support THP segment load with THP enabled with
+    madvise
+  [34083] dynamic-link: __get_thp_mode and __get_thp_size are called
+    twice
+  [34090] libc: wordexp WRDE_APPEND rollback restores stale we_wordv,
+    leading to invalid free in wordfree
+  [34098] libc: Missing SUPPORT_STATIC_PIE in arm32
+  [34129] string: x86: Non-temporal memset unreachable on AMD Zen 3/4/5
+  [34144] libc: ld.so clobbers VFP registers during runtime linking
+  [34154] network: Segfault in sock_eq after res_init() returns -1, due
+    to stale _u._ext.nscount in __res_iclose
+  [34156] dynamic-link: dlsym(RTLD_DEFAULT, ...) from a constructor
+    SIGSEGVs when tail-called
+  [34164] dynamic-link: elf: IFUNC resolvers do not see static TLS
+    initialization
+  [34170] dynamic-link: elf:  IFUNC resolver reading global-
+    dynamic/TLSDESC __thread variable crashes inside __tls_get_addr
+  [34183] math: fma produces wrong results
+  [34192] nptl: pthread_setname_np opens /proc/<tid>/comm with O_RDWR
+    instead of O_WRONLY|O_CLOEXEC
+  [34196] libc: elf: static dlopen: pointer guard of the loaded
+    ld.so/libc.so is left uninitialized
+  [34197] dynamic-link: elf: Stack canary and pointer guard are
+    recoverable from AT_RANDOM (getauxval)
+  [34205] libc: aarch64: SIGSEGV in tunable_strcmp in static-pie
+    binaries run with a string tunable
+  [34208] stdio: scanf not pushback after matching failure
+  [34210] libc: elf/tst-glibc-hwcaps-prepend-cache fails on
+    armv7a-unknown-linux-gnueabihf
+  [34236] locale: Non-representable transliteration still causes iconv
+    to exit with 1 if //TRANSLIT is specified
+  [34289] network: ns_sprintrrf uses p_class, p_type internally
+  [34311] build: THP tests failed to link
+  [34347] libc: Incorrect trailing bitfield word of struct tcp_info
+  [34348] dynamic-link: FAIL: elf/tst-thp-1 if THP is disabled in kernel
+  [34351] build: Random test failures
+  [34355] build: [2.44 Regression] "make check -j7 subdirs=stdio-common"
+    no longer works
+  [34396] libc: sparc64-unknown-linux-gnu , Gentoo: >200 test failures,
+    SIGILL in many binaries
+  [34398] string: Truncated strncpy on s390x z900 ifunc variant
+
+Version 2.43
+
+Major new features:
+
+* The ISO C23 free_sized, free_aligned_sized, memset_explicit, and
+  memalignment functions have been added.
+
+* As specified in ISO C23, the assert macro is defined to take variable
+  arguments to support expressions with a comma inside a compound
+  literal initializer not surrounded by parentheses.
+
+* For ISO C23, the functions bsearch, memchr, strchr, strpbrk, strrchr,
+  strstr, wcschr, wcspbrk, wcsrchr, wcsstr and wmemchr that return
+  pointers into their input arrays now have definitions as macros that
+  return a pointer to a const-qualified type when the input argument is
+  a pointer to a const-qualified type.
+
+* The ISO C23 typedef names long_double_t, _Float32_t, _Float64_t, and
+  (on platforms supporting _Float128) _Float128_t, introduced in TS
+  18661-3:2015, have been added to <math.h>.
+
+* The ISO C23 optional time bases TIME_MONOTONIC, TIME_ACTIVE, and
+  TIME_THREAD_ACTIVE have been added.
+
+* On Linux, the mseal function has been added.  It allows for sealing
+  memory mappings to prevent further changes during process execution,
+  such as changes to protection permissions, unmapping, relocation to
+  another location, or shrinking the size.
+
+* Additional optimized and correctly rounded mathematical functions have
+  been imported from the CORE-MATH project, in particular acosh, asinh,
+  atanh, erf, erfc, lgamma, and tgamma.
+
+* Optimized implementations for fma, fmaf, remainder, remaindef, frexpf,
+  frexp, frexpl (binary128), and frexpl (intel96) have been added.
+
+* The SVID handling for acosf, acoshf, asinhf, atan2f, atanhf, coshf, fmodf,
+  lgammaf/lgammaf_r, log10f, remainderf, sinhf, sqrtf, tgammaf, y0/j0,
+  y1/j1, and yn/jn was moved to compat symbols, allowing improvements in
+  performance.
+
+* Experimental support for building with clang has been added.  It requires
+  at least clang version 18, aarch64-linux-gnu or x86_64-linux-gnu
+  targets, and a libgcc compatible runtime (including libgcc_s.so for
+  pthread cancellation and backtrace runtime support).
+
+* On Linux, the openat2 function has been added.  It is an extension of
+  openat and provides a superset of its functionality.  It is supported only
+  in LFS mode and is a cancellable entrypoint.
+
+* On AArch64, support for 2MB transparent huge pages has been enabled by
+  default in malloc (similar to setting glibc.malloc.hugetlb=1 tunable).
+
+* On AArch64 Linux targets supporting the Scalable Matrix Extension
+  (SME), the clone() system call wrapper will disable the ZA state of the
+  SME.
+
+* On AArch64 targets supporting the Branch Target Identification (BTI)
+  extension, it is possible to enforce that all binaries in the process
+  support BTI using the glibc.cpu.aarch64_bti tunable.
+
+* On AArch64 Linux targets supporting at least one of the branch protection
+  extensions (e.g. Branch Target Identification or Guarded Control Stack), it
+  is possible to use LD_DEBUG=security to make the dynamic linker show
+  warning messages about loaded binaries that do not support the
+  corresponding security feature.
+
+* On AArch64, vector variants of the new C23 exp2m1, exp10m1, log10p1,
+  log2p1, and rsqrt routines have been added.
+
+* On RISC-V, an RVV-optimized implementation of memset has been added.
+
+* On x86, support for the Intel Nova Lake and Wildcat Lake processors
+  has been added.
+
+* The test suite has seen significant improvements in particular around
+  the scanf, strerror, strsignal functions and multithreaded testing.
+
+* Unicode support has been updated to Unicode 17.0.0.
+
+* The manual has been updated and modernized, in particular also regarding
+  many of its code examples.
+
+Deprecated and removed features, and other changes affecting compatibility:
+
+* Support for dumped heaps has been removed.  malloc_set_state() now always
+  returns the error code -1.
+
+* The aforementioned change in ISO C23 of the declaration of bsearch,
+  memchr, strchr, strpbrk, strrchr, strstr, wcschr, wcspbrk, wcsrchr,
+  wcsstr, and wmemchr as const-preserving macros can lead to compilation
+  issues in code not set up for it. In particular, gnulib snapshots may need
+  to be updated.
+
+* The uimaxabs function has been renamed to umaxabs, following a change
+  to the name of that function in ISO C2Y.  The old function continues
+  to exist as a compatibility symbol for old binaries.
+
+* The fromfp, fromfpx, ufromfp and ufromfpx functions, and the
+  corresponding functions for other floating-point types, now return
+  their result in the same type as their floating-point argument, rather
+  than intmax_t or uintmax_t, in accordance with a change to the
+  definition of these functions in ISO C23.  Existing binaries that use
+  the versions returning intmax_t or uintmax_t will continue to work.
+
+* The support for TX lock elision of pthread mutexes has been removed on all
+  architectures (powerpc, s390x, x86_64).
+
+* The next linux 6.19 release will remove support for compat syscalls on s390x.
+  Therefore the s390-linux-gnu (31bit) configuration is deprecated in the
+  glibc 2.43 release and will then be removed with glibc 2.44 release.
+  Note that s390x-linux-gnu (64bit) remains supported.
+
+Changes to build and runtime requirements:
+
+* The LD_PROFILE functionality no longer has a default directory for the
+  profile data it writes.  Instead, developers are required to set a
+  directory explicitly using the LD_PROFILE_OUTPUT environment variable.
+  To restore the previous, insecure behavior, processes can be run with
+  LD_PROFILE_OUTPUT=/var/tmp.
+
+Security related changes:
+
+The following CVEs were fixed in this release, details of which can be
+found in the advisories directory of the release tarball:
+
+  GLIBC-SA-2026-0001:
+    Integer overflow in memalign leads to heap corruption
+    (CVE-2026-0861)
+
+  GLIBC-SA-2026-0002:
+    getnetbyaddr and getnetbyaddr_r leak stack contents to DNS resovler
+    (CVE-2026-0915)
+
+  GLIBC-SA-2026-0003:
+    wordexp with WRDE_REUSE and WRDE_APPEND may return uninitialized
+    memory (CVE-2025-15281)
+
+The following bugs were resolved with this release:
+
+  [15503] math: [arm] Support ARM VFPv4 VFMA instruction in fma
+  [20473] manual: Missing word in stack allocation documentation.
+  [24657] manual: Two mistakes in manual index
+  [25669] dynamic-link: Provide extra information when a found library
+    file is not suitable
+  [28038] stdio: getdelim()/getline() does not add NUL terminator if
+    first character is EOF.
+  [28267] nptl: nptl: pthread_exit should set cancellation type and
+    state
+  [28327] math: Wrong return type for {,u}fromfp{,x} functions
+  [28376] libc: [meta] Build glibc with Clang
+  [29326] math: Usage of double in sqrtf
+  [30635] glob: stack-overflow /build/glibc-
+    SzIz7B/glibc-2.31/posix/../posix/glob.c:546:9 in glob64
+  [31470] libc: inttypes.h provides incorrect macro definitions
+  [31664] libc: rfe: please provide openat2()
+  [31943] dynamic-link: _dl_find_object can fail if ld.so contains gaps
+    between load segments
+  [32339] build: iconv functions do not follow symlinks
+  [32378] libc: Implement memset_explicit
+  [32583] libc: setup_vdso doesn't support two PT_LOAD segments if one
+    of them has zero-vaddr
+  [32994] libc: pthread_rwlock_init reinitialisation during calls to
+    fork()
+  [33093] manual: Typo in section 16.9.8 Out-of-Band Data of the manual
+  [33129] dynamic-link: Need a version tag to indicate that glibc has
+    working GNU2 TLS support
+  [33182] build: Some tests leave random directories under /tmp
+  [33190] localedata: localedata: Add en_SE for ISO8601 date and time
+  [33212] dynamic-link: Add GLIBC_ABI_DT_X86_64_PLT version to indicate
+    x86_64 psABI compliance for DT_X86_64_PLT* support
+  [33221] dynamic-link: Add GLIBC_ABI_GNU_TLS version to indicate the
+    working GNU TLS run-time
+  [33227] network: namespace violation in inet-fortified.h
+  [33234] libc: s390: Test tst-locale1 fails on s390 32-bit
+  [33245] nptl: nptl: error in internal cancellation syscall handling,
+    corrupting copy_file_range syscall return value
+  [33254] libc: tst-freopen4-mem and tst-freopen64-4-mem FAIL
+  [33286] build: Test failure with glibc built with -mno-direct-extern-
+    access
+  [33289] localedata: Update locale data to Unicode 17.0.0
+  [33300] stdio: strip --strip-unneeded "breaks" libc.a (causing
+    segfault in Rust programs linked libc statically)
+  [33311] build: Testing failure with clang
+  [33312] build: Disable -Wimplicit-fallthrough for clang
+  [33318] build: -c shouldn't be passed to LIBC_TRY_TEST_CC_OPTION
+  [33325] libc: ISO C2y renamed s/uimaxabs/umaxabs/
+  [33340] libc: Possible regression in 2.42 termios refactoring re non-
+    standard baud rate
+  [33356] nptl: creating thread stack with guardsize 0 can erroneously
+    conclude MADV_GUARD_INSTALL is available
+  [33361] nss: Group merge does not handle ERANGE during merge
+  [33376] build: GCC 16 fails to build glibc when configured with
+    --disable-default-pie --enable-profile
+  [33404] dynamic-link: ld.so crashes when compiled with -Os and
+    configured with --enable-stack-protector=all
+  [33405] math: Optimize modf/modff for x86_64-v2 aren't compiled with
+    -fsignaling-nans
+  [33411] math: powl() raises spurious overflow
+  [33425] build: setfpucw.c:25:17: error: variable ‘cw’ set but not used
+    [-Werror=unused-but-set-variable=]
+  [33519] nss: getXXX API fails for turkish locale if nsswitch.conf
+    contains "i"
+  [33542] libc: x86: wmemset ifunc: stray '!' causing SSE2
+  [33547] libc: microblaze: wrong __syscall_cancel_arch after
+    89b53077d2a58f00e7debdfe58afabe953dac60d
+  [33563] math: powf() fails for 0x1p+8192 ^ 1.0
+  [33586] math: [2.43 Regression] FAIL: math/test-float64x-pow
+  [33619] math: [2.43 Regression] Many math test failures on x86-64
+  [33627] libc: execvp reads uninitialized memory
+  [33632] nptl: Incorrect USE_64B_ATOMICS usage on struct new_sem
+  [33653] time: __fts64_children_time64 Does Not Support 2038 Problem
+  [33677] math: [2.43 Regression] Many math test failures
+  [33715] nptl: nptl: pthread_create might act as a cancellation
+    entrypoint
+  [33717] nptl: nptl:
+    pthread_join/pthread_timedjoin_np/pthread_clockjoin_np might not act
+    as cancellation entrypoint
+  [33752] manual: Doc incorrectly says double and long double may not be
+    distinct
+  [33814] glob: wordexp with WRDE_REUSE and WRDE_APPEND may return
+    uninitialized memory
 
 Version 2.42
 
@@ -8430,7 +8848,7 @@ Version 1.06
   `make dvi' will produce a DVI file of the printed manual.
   `make info' will produce Info files that you can read on line using C-h i
   in Emacs or the `info' program.
-  Please send comments on the manual to bug-glibc-manual@gnu.org.
+  Please send comments on the manual to libc-alpha@sourceware.org.
 
 * The library now supports SVR4 on i386s (i386-unknown-sysv4).
 

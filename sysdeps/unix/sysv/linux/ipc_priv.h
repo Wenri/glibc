@@ -1,5 +1,5 @@
 /* Old SysV permission definition for Linux.  Default version.
-   Copyright (C) 1995-2025 Free Software Foundation, Inc.
+   Copyright (C) 1995-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -48,8 +48,8 @@ struct __old_ipc_perm
 #define MSGRCV_ARGS(__msgp, __msgtyp) \
   ((long int []){ (long int) __msgp, __msgtyp })
 
-/* This macro is required to handle the s390 variants, which passes the
-   arguments in a different order than default.  */
+/* This macro is required to handle s390x, which passes the arguments in a
+   different order than default.  */
 #define SEMTIMEDOP_IPC_ARGS(__nsops, __sops, __timeout) \
   (__nsops), 0, (__sops), (__timeout)
 

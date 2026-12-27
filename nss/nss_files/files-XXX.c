@@ -1,5 +1,5 @@
 /* Common code for file-based databases in nss_files module.
-   Copyright (C) 1996-2025 Free Software Foundation, Inc.
+   Copyright (C) 1996-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -77,7 +77,7 @@ internal_setent (FILE **stream)
 
       #ifdef NIX_DATAFILE
       // use the Nix environment variable such as `NIX_ETC_PROTOCOLS`
-      char *path = secure_getenv (NIX_DATAFILE);
+      char *path = __libc_secure_getenv (NIX_DATAFILE);
 
       // if the environment variable is set, then read from the /nix/store entry instead
       if (path && path[0]) {

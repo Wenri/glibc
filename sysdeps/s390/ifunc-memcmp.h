@@ -1,5 +1,5 @@
 /* memcmp variant information on S/390 version.
-   Copyright (C) 2018-2025 Free Software Foundation, Inc.
+   Copyright (C) 2018-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -25,25 +25,25 @@
 
 #if defined HAVE_S390_MIN_Z196_ZARCH_ASM_SUPPORT
 # define MEMCMP_DEFAULT		MEMCMP_Z196
-# define HAVE_MEMCMP_Z900_G5	0
+# define HAVE_MEMCMP_Z900	0
 # define HAVE_MEMCMP_Z10	0
 # define HAVE_MEMCMP_Z196	1
 #elif defined HAVE_S390_MIN_Z10_ZARCH_ASM_SUPPORT
 # define MEMCMP_DEFAULT		MEMCMP_Z10
-# define HAVE_MEMCMP_Z900_G5	0
+# define HAVE_MEMCMP_Z900	0
 # define HAVE_MEMCMP_Z10	1
 # define HAVE_MEMCMP_Z196	HAVE_MEMCMP_IFUNC
 #else
-# define MEMCMP_DEFAULT		MEMCMP_Z900_G5
-# define HAVE_MEMCMP_Z900_G5	1
+# define MEMCMP_DEFAULT		MEMCMP_Z900
+# define HAVE_MEMCMP_Z900	1
 # define HAVE_MEMCMP_Z10	HAVE_MEMCMP_IFUNC
 # define HAVE_MEMCMP_Z196	HAVE_MEMCMP_IFUNC
 #endif
 
-#if HAVE_MEMCMP_Z900_G5
-# define MEMCMP_Z900_G5		__memcmp_default
+#if HAVE_MEMCMP_Z900
+# define MEMCMP_Z900		__memcmp_default
 #else
-# define MEMCMP_Z900_G5		NULL
+# define MEMCMP_Z900		NULL
 #endif
 
 #if HAVE_MEMCMP_Z10

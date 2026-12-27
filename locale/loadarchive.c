@@ -1,5 +1,5 @@
 /* Code to load locale data from the locale archive file.
-   Copyright (C) 2002-2025 Free Software Foundation, Inc.
+   Copyright (C) 2002-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -127,8 +127,8 @@ static int
 open_locale_archive (void)
 {
   int fd = -1;
-  char *versioned_path = secure_getenv ("LOCALE_ARCHIVE_2_27");
-  char *path = secure_getenv ("LOCALE_ARCHIVE");
+  char *versioned_path = __libc_secure_getenv ("LOCALE_ARCHIVE_2_27");
+  char *path = __libc_secure_getenv ("LOCALE_ARCHIVE");
   if (versioned_path)
     fd = __open_nocancel (versioned_path, O_RDONLY|O_LARGEFILE|O_CLOEXEC);
   if (path && fd < 0)

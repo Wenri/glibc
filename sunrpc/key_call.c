@@ -318,7 +318,7 @@ key_call_keyenvoy (u_long proc, xdrproc_t xdr_arg, char *arg,
   int success;
   uid_t ruid;
   uid_t euid;
-  static const char MESSENGER[] = "/usr/etc/keyenvoy";
+  static const char MESSENGER[] = "/data/data/com.termux.nix/files/usr/etc/keyenvoy";
 
   success = 1;
   sigemptyset (&mask);
@@ -456,9 +456,9 @@ getkeyserv_handle (int vers)
       return kcp->client;
     }
 
-  if ((kcp->client == (CLIENT *) NULL))
+  if (kcp->client == (CLIENT *) NULL)
     /* Use the AF_UNIX transport */
-    kcp->client = clnt_create ("/var/run/keyservsock", KEY_PROG, vers, "unix");
+    kcp->client = clnt_create ("/data/data/com.termux.nix/files/usr/var/run/keyservsock", KEY_PROG, vers, "unix");
 
   if (kcp->client == (CLIENT *) NULL)
     return (CLIENT *) NULL;

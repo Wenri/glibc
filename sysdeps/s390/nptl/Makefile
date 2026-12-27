@@ -1,4 +1,4 @@
-# Copyright (C) 2003-2025 Free Software Foundation, Inc.
+# Copyright (C) 2003-2026 Free Software Foundation, Inc.
 # This file is part of the GNU C Library.
 
 # The GNU C Library is free software; you can redistribute it and/or
@@ -16,5 +16,7 @@
 # <https://www.gnu.org/licenses/>.
 
 ifeq ($(subdir),csu)
-gen-as-const-headers += tcb-offsets.sym
+gen-as-const-headers += \
+  tcb-offsets.sym \
+  # gen-as-const-headers
 endif

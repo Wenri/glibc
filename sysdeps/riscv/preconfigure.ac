@@ -7,6 +7,7 @@ riscv*)
     flen=`$CC $CFLAGS $CPPFLAGS -E -dM -xc /dev/null | sed -n 's/^#define __riscv_flen \(.*\)/\1/p'`
     float_abi=`$CC $CFLAGS $CPPFLAGS -E -dM -xc /dev/null | sed -n 's/^#define __riscv_float_abi_\([^ ]*\) .*/\1/p'`
     atomic=`$CC $CFLAGS $CPPFLAGS -E -dM -xc /dev/null | grep '#define __riscv_atomic' | cut -d' ' -f2`
+    vector=`$CC $CFLAGS $CPPFLAGS -E -dM -xc /dev/null | sed -n 's/^#define __riscv_v \(.*\)/\1/p'`
 
     case "$xlen" in
     64 | 32)
@@ -54,6 +55,22 @@ riscv*)
 	AC_MSG_ERROR([glibc requires the A extension], [1])
 	;;
     esac
+
+    if test -n "$vector"; then
+    	is_clang=`$CC $CFLAGS $CPPFLAGS -E -dM -xc /dev/null | grep -q '__clang__' && echo yes || echo no`
+	if test "$is_clang" = "yes"; then
+	    # Check clang version
+	    version=`$CC $CFLAGS $CPPFLAGS -E -dM -xc /dev/null | sed -n 's/^#define __clang_major__ \(.*\)/\1/p'`
+	    test $version -lt 21 && AC_MSG_ERROR([glibc requires Clang 21 or later for the V extension], [1])
+	else
+	    # Check GCC version
+	    version=`$CC $CFLAGS $CPPFLAGS -E -dM -xc /dev/null | sed -n 's/^#define __GNUC__ \(.*\)/\1/p'`
+	    test $version -lt 15 && AC_MSG_ERROR([glibc requires GCC 15 or later for the V extension], [1])
+	fi
+
+	test $vector -lt "1000000" && AC_MSG_ERROR([glibc requires at least RVV 1.0 for the V extension], [1])
+	float_machine=rvv
+    fi
 
     base_machine=riscv
     machine=riscv/rv$xlen/$float_machine

@@ -1,5 +1,5 @@
 /* Specific tests for Linux pidfd_getpid.
-   Copyright (C) 2023-2025 Free Software Foundation, Inc.
+   Copyright (C) 2023-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -100,7 +100,9 @@ do_test (void)
 	  }
 
 	TEST_COMPARE (pidfd_getpid (child1_pidfd), -1);
-	TEST_COMPARE (errno, EREMOTE);
+	/* The kernel PIDFD_GET_INFO used to return ESRCH in this case.  */
+	if (errno != EREMOTE)
+		TEST_COMPARE (errno, ESRCH);
 
 	_exit (EXIT_SUCCESS);
       }

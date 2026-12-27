@@ -1,5 +1,5 @@
 /* DNS test framework and libresolv redirection.
-   Copyright (C) 2016-2025 Free Software Foundation, Inc.
+   Copyright (C) 2016-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -95,6 +95,9 @@ struct resolv_redirect_config
   /* Search path entries.  The first entry serves as the default
      domain name as well.  */
   const char *search[7];
+
+  /* If true, do not override the search path loaded from /etc/resolv.conf.  */
+  bool no_override_resolv_conf_search;
 
   /* Number of servers to activate in resolv.  0 means the default,
      resolv_max_test_servers.  */

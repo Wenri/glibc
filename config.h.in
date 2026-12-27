@@ -32,9 +32,6 @@
 /* Define if _Unwind_Find_FDE should be exported from glibc.  */
 #undef  EXPORT_UNWIND_FIND_FDE
 
-/* Define if static NSS modules are wanted.  */
-#undef	DO_STATIC_NSS
-
 /* Assume that the compiler supports __builtin_expect.
    This macro is necessary for proper compilation of code
    shared between GNU libc and GNU gettext projects.  */
@@ -164,6 +161,15 @@
 /* Mach specific: define if the `thread_get_name' RPC is available.  */
 #undef  HAVE_MACH_THREAD_GET_NAME
 
+/* Mach specific: define if the `vm_get_size_limit' RPC is available.  */
+#undef  HAVE_MACH_VM_GET_SIZE_LIMIT
+
+/* Mach specific: define if the `vm_set_size_limit' RPC is available.  */
+#undef  HAVE_MACH_VM_SET_SIZE_LIMIT
+
+/* Mach specific: define if the `task_max_priority' RPC is available.  */
+#undef  HAVE_MACH_TASK_MAX_PRIORITY
+
 /* Mach/i386 specific: define if the `i386_io_perm_*' RPCs are available.  */
 #undef	HAVE_I386_IO_PERM_MODIFY
 
@@ -175,9 +181,6 @@
 
 /* Define if inlined system calls are available.  */
 #undef HAVE_INLINED_SYSCALLS
-
-/* Define if memory tagging support should be enabled.  */
-#undef USE_MTAG
 
 /* Package description.  */
 #undef PKGVERSION
@@ -210,11 +213,23 @@
    multiple symbol versions for one symbol.  */
 #define SYMVER_NEEDS_ALIAS 0
 
-/* Define to 1 if libpthread actually resides in libc.  */
-#define PTHREAD_IN_LIBC 0
+/* Define to 1 if libpthread is provided by nptl.  */
+#define __PTHREAD_NPTL 0
+
+/* Define to 1 if libpthread is provided by htl.  */
+#define __PTHREAD_HTL 0
 
 /* An integer used to scale the timeout of test programs.  */
 #define TIMEOUTFACTOR 1
+
+/* Define if __builtin_fmod/__builtin_remainder is inlined on x86.  */
+#undef HAVE_X86_INLINE_FMOD
+
+/* Set to 1 if 64 bit atomics are supported.  */
+#undef HAVE_64B_ATOMICS
+
+/* Define to 1 if compiler runtime provides __sfp_handle_exceptions */
+#undef HAVE_SFP_HANDLE_EXCEPTIONS
 
 /*
  */
@@ -290,6 +305,9 @@
 /* Define if SFrame v2 is enabled.  */
 #define ENABLE_SFRAME 0
 
+/* Define if unaligned 64-bit atomic operations are supported.  */
+#undef	HAVE_UNALIGNED_64B_ATOMICS
+
 /* The default value of x86 CET control.  */
 #define DEFAULT_DL_X86_CET_CONTROL cet_elf_property
 
@@ -307,5 +325,14 @@
 
 /* Define if -mapxf is enabled by default on x86.  */
 #undef HAVE_X86_APX
+
+/* Define if trunc is inlined on x86.  */
+#undef HAVE_X86_INLINE_TRUNC
+
+/* Define if compiler allows add attribute after function declaration.  */
+#undef ATTR_AFTER_FUNC_DECL
+
+/* Define if compiler support __attribute__ ((mode (__libgcc_cmp_return__))).  */
+#undef HAVE_X86_LIBGCC_CMP_RETURN_ATTR
 
 #endif

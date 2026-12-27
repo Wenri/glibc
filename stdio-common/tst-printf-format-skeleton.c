@@ -1,5 +1,5 @@
 /* Test skeleton for formatted printf output.
-   Copyright (C) 2024-2025 Free Software Foundation, Inc.
+   Copyright (C) 2024-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -305,7 +305,7 @@ do_test (int argc, char *argv[])
 
   mtrace ();
 
-  if (PREC && printf ("prec:%i\n", PREC) < 0)
+  if (PREC != 0 && printf ("prec:%i\n", PREC) < 0)
     {
       perror ("printf");
       return EXIT_FAILURE;

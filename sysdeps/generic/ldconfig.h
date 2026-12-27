@@ -1,4 +1,4 @@
-/* Copyright (C) 2022-2025 Free Software Foundation, Inc.
+/* Copyright (C) 2022-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -79,6 +79,8 @@ extern void add_to_cache (const char *path, const char *filename,
 			  unsigned int isa_level,
 			  struct glibc_hwcaps_subdirectory *);
 
+extern struct stringtable_entry *cache_store_string (const char *string);
+
 extern void init_aux_cache (void);
 
 extern void load_aux_cache (const char *aux_cache_name);
@@ -115,6 +117,13 @@ enum opt_format
   };
 
 extern enum opt_format opt_format;
+
+/* Declared in ldconfig-parse.c */
+typedef void (*ldconfig_parse_config_cb) (char *line,
+					  const char *from_file, int from_line);
+
+void ldconfig_parse_config (const char *filename, char *opt_chroot,
+			    ldconfig_parse_config_cb cb);
 
 /* Prototypes for a few program-wide used functions.  */
 #include <programs/xmalloc.h>

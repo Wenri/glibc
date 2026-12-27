@@ -1,6 +1,6 @@
 /* Initialize CPU feature data.
    This file is part of the GNU C Library.
-   Copyright (C) 2008-2025 Free Software Foundation, Inc.
+   Copyright (C) 2008-2026 Free Software Foundation, Inc.
 
    The GNU C Library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Lesser General Public
@@ -798,7 +798,7 @@ init_cpu_features (struct cpu_features *cpu_features)
 		 processor.  */
 	      if (stepping > 0xc)
 		break;
-	      /* Fall through.  */
+	      [[fallthrough]];
 	    case INTEL_BIGCORE_SKYLAKE:
 	      /* Disable Intel TSX and enable RTM_ALWAYS_ABORT for
 		 processors listed in:
@@ -937,7 +937,7 @@ disable_tsx:
 	     non-temporal on all Skylake servers. */
 	  cpu_features->preferred[index_arch_Avoid_Non_Temporal_Memset]
 	    |= bit_arch_Avoid_Non_Temporal_Memset;
-	  /* fallthrough */
+	  [[fallthrough]];
 	case INTEL_BIGCORE_COMETLAKE:
 	case INTEL_BIGCORE_SKYLAKE:
 	case INTEL_BIGCORE_KABYLAKE:
@@ -1008,6 +1008,12 @@ disable_tsx:
 	hardware.  */
       cpu_features->preferred[index_arch_Avoid_Non_Temporal_Memset]
 	  &= ~bit_arch_Avoid_Non_Temporal_Memset;
+
+      /* Prefer EVEX512 string/memory variants on AMD Zen5 (Family 0x1A)
+         when AVX-512 is usable. */
+      if (family == 0x1A && CPU_FEATURE_USABLE_P (cpu_features, AVX512F))
+          cpu_features->preferred[index_arch_Prefer_EVEX512]
+            |= bit_arch_Prefer_EVEX512;
 
       if (CPU_FEATURE_USABLE_P (cpu_features, AVX))
 	{
@@ -1091,7 +1097,7 @@ disable_tsx:
 	      /* Yongfeng and Shijidadao mircoarch tuning.  */
 	    case 0x5b:
 	      cpu_features->cachesize_non_temporal_divisor = 2;
-	      /* fallthrough */
+	      [[fallthrough]];
 	    case 0x6b:
 	      cpu_features->preferred[index_arch_AVX_Fast_Unaligned_Load]
 		  &= ~bit_arch_AVX_Fast_Unaligned_Load;
@@ -1123,6 +1129,19 @@ disable_tsx:
        hardware.  */
       cpu_features->preferred[index_arch_Avoid_Non_Temporal_Memset]
 	    &= ~bit_arch_Avoid_Non_Temporal_Memset;
+      if (model < 0x4)
+	{
+	  /*  Unaligned AVX loads are slower.  */
+	  cpu_features->preferred[index_arch_AVX_Fast_Unaligned_Load]
+	    &= ~bit_arch_AVX_Fast_Unaligned_Load;
+	}
+      else if (model == 0x7 || model == 0x8)
+	{
+	  /* Benchmarks indicate evex can be more profitable on Hygon
+	     hardware than AVX512.  */
+	  cpu_features->preferred[index_arch_Prefer_No_AVX512]
+	    |= bit_arch_Prefer_No_AVX512;
+	}
     }
   else
     {

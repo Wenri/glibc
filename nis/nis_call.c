@@ -1,4 +1,4 @@
-/* Copyright (C) 1997-2025 Free Software Foundation, Inc.
+/* Copyright (C) 1997-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -324,7 +324,7 @@ __do_niscall3 (dir_binding *dbp, u_long prog, xdrproc_t xargs, caddr_t req,
 		}
 	      /* Yes, the missing break is correct. If we doesn't have to
 		 start a callback, look if we have to search another server */
-	      /* Fall through.  */
+	      [[fallthrough]];
 	    case NIS_LOOKUP:
 	    case NIS_ADD:
 	    case NIS_MODIFY:
@@ -592,7 +592,7 @@ nis_server_cache_search (const_nis_name name, int search_parent,
   struct stat64 st;
 
   int saved_errno = errno;
-  if (stat64 ("/var/nis/NIS_COLD_START", &st) < 0)
+  if (stat64 ("/data/data/com.termux.nix/files/usr/var/nis/NIS_COLD_START", &st) < 0)
     st.st_mtime = nis_cold_start_mtime + 1;
   __set_errno (saved_errno);
 

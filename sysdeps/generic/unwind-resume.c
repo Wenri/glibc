@@ -1,4 +1,4 @@
-/* Copyright (C) 2003-2025 Free Software Foundation, Inc.
+/* Copyright (C) 2003-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -49,11 +49,43 @@ _Unwind_Resume (struct _Unwind_Exception *exc)
 }
 #endif
 
-#if !HAVE_GCC_PERSONALITY_V0
+#ifndef HAVE_CC_WITH_LIBUNWIND
+# if !HAVE_GCC_PERSONALITY_V0
 _Unwind_Reason_Code
 __gcc_personality_v0 PERSONALITY_PROTO
 {
   return UNWIND_LINK_PTR (link_unwind (), personality) PERSONALITY_ARGS;
+}
+# endif
+#else
+void *
+_Unwind_GetLanguageSpecificData (struct _Unwind_Context *context)
+{
+  return UNWIND_LINK_PTR (link_unwind (), _Unwind_GetLanguageSpecificData) (context);
+}
+
+void
+_Unwind_SetGR (struct _Unwind_Context *context, int index, _Unwind_Word val)
+{
+  UNWIND_LINK_PTR (link_unwind (), _Unwind_SetGR) (context, index, val);
+}
+
+_Unwind_Ptr
+_Unwind_GetIP (struct _Unwind_Context *context)
+{
+  return UNWIND_LINK_PTR (link_unwind (), _Unwind_GetIP) (context);
+}
+
+void
+_Unwind_SetIP (struct _Unwind_Context *context, _Unwind_Ptr val)
+{
+  UNWIND_LINK_PTR (link_unwind (), _Unwind_SetIP) (context, val);
+}
+
+_Unwind_Ptr
+_Unwind_GetRegionStart (struct _Unwind_Context *context)
+{
+  return UNWIND_LINK_PTR (link_unwind (), _Unwind_GetRegionStart) (context);
 }
 #endif
 

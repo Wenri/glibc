@@ -102,8 +102,8 @@ do_test (void)
 
   c = e - (sizeof (s) - i);
   TEST_VERIFY_EXIT (ftell (f) == i);
-  TEST_VERIFY_EXIT (fscanf (f, "%32c%n", c, &n) == 1);
-  TEST_VERIFY_EXIT (n == 10);
+  TEST_VERIFY_EXIT (fscanf (f, "%32c%n", c, &n) == EOF);
+  TEST_VERIFY_EXIT (n == 16);
   TEST_VERIFY_EXIT (memcmp (c, s + i, sizeof (s) - i) == 0);
 
   TEST_VERIFY_EXIT (ftell (f) == sizeof (s));
@@ -151,8 +151,8 @@ do_test (void)
 
   c = e - (3 - i);
   TEST_VERIFY_EXIT (ftell (f) == i);
-  TEST_VERIFY_EXIT (fscanf (f, "%2c%n", c, &n) == 1);
-  TEST_VERIFY_EXIT (n == 1);
+  TEST_VERIFY_EXIT (fscanf (f, "%2c%n", c, &n) == EOF);
+  TEST_VERIFY_EXIT (n == 2);
   TEST_VERIFY_EXIT (memcmp (c, s + i, 3 - i) == 0);
 
   TEST_VERIFY_EXIT (ftell (f) == 3);

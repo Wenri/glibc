@@ -1,4 +1,4 @@
-/* Copyright (C) 1993-2025 Free Software Foundation, Inc.
+/* Copyright (C) 1993-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -33,6 +33,8 @@
 
 
 static int save_for_wbackup (FILE *fp, wchar_t *end_p) __THROW;
+
+libio_static_fn_required (_IO_wfile_doallocate);
 
 /* Return minimum _pos markers
    Assumes the current get area is the main get area. */
@@ -179,11 +181,8 @@ _IO_wdefault_finish (FILE *fp, int dummy)
   for (mark = fp->_markers; mark != NULL; mark = mark->_next)
     mark->_sbuf = NULL;
 
-  if (fp->_IO_save_base)
-    {
-      free (fp->_wide_data->_IO_save_base);
-      fp->_IO_save_base = NULL;
-    }
+  if (_IO_have_wbackup (fp))
+    _IO_free_wbackup_area (fp);
 
 #ifdef _IO_MTSAFE_IO
   if (fp->_lock != NULL)
@@ -271,7 +270,7 @@ __wunderflow (FILE *fp)
       if (save_for_wbackup (fp, fp->_wide_data->_IO_read_end))
 	return WEOF;
     }
-  else if (_IO_have_backup (fp))
+  else if (_IO_have_wbackup (fp))
     _IO_free_wbackup_area (fp);
   return _IO_UNDERFLOW (fp);
 }
@@ -604,6 +603,6 @@ _IO_unsave_wmarkers (FILE *fp)
       fp->_markers = NULL;
     }
 
-  if (_IO_have_backup (fp))
+  if (_IO_have_wbackup (fp))
     _IO_free_wbackup_area (fp);
 }

@@ -1,7 +1,7 @@
 #!/usr/bin/awk -f
 # Generate sorted list of directories.  The sorting is stable but with
 # dependencies between directories resolved by moving dependees in front.
-# Copyright (C) 1998-2025 Free Software Foundation, Inc.
+# Copyright (C) 1998-2026 Free Software Foundation, Inc.
 
 BEGIN {
   cnt = split(subdirs, all) + 1
@@ -107,6 +107,12 @@ END {
       printf " %s", all[i];
   }
   printf "%s\n", saw_elf ? " elf" : "";
+
+  # Also emit the raw dependency edges so the parent makefile can
+  # parallelize the subdirectory recursion while preserving the
+  # relative ordering the Depend files request.
+  for (i = 0; i < dnt; ++i)
+    printf "subdir-deps-%s += %s\n", from[i], to[i];
 
   print "sysd-sorted-done := t"
 }

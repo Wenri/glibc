@@ -1,5 +1,5 @@
-/* Vector optimized 32/64 bit S/390 version of memccpy.
-   Copyright (C) 2015-2025 Free Software Foundation, Inc.
+/* Vector optimized 64 bit S/390 version of memccpy.
+   Copyright (C) 2015-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -46,11 +46,6 @@
 */
 ENTRY(MEMCCPY_Z13)
 	.machine "z13"
-	.machinemode "zarch_nohighgprs"
-
-# if !defined __s390x__
-	llgfr	%r5,%r5
-# endif /* !defined __s390x__ */
 
 	vlvgp	%v31,%r6,%r7	/* Save registers.  */
 	clgije	%r5,0,.Lnf_end	/* If len == 0 then exit.  */

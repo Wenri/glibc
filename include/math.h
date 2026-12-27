@@ -62,32 +62,21 @@ libm_hidden_proto (__expm1f128)
 #include <stdint.h>
 #include <nan-high-order-bit.h>
 
-/* A union which permits us to convert between a float and a 32 bit
-   int.  */
-
-typedef union
-{
-  float value;
-  uint32_t word;
-} ieee_float_shape_type;
-
 /* Get a 32 bit int from a float.  */
 #ifndef GET_FLOAT_WORD
-# define GET_FLOAT_WORD(i,d)					\
+# define GET_FLOAT_WORD(__i, __d)				\
 do {								\
-  ieee_float_shape_type gf_u;					\
-  gf_u.value = (d);						\
-  (i) = gf_u.word;						\
+  union { float f; uint32_t i; } u = { .f = (__d) };		\
+  (__i) = u.i;							\
 } while (0)
 #endif
 
 /* Set a float from a 32 bit int.  */
 #ifndef SET_FLOAT_WORD
-# define SET_FLOAT_WORD(d,i)					\
+# define SET_FLOAT_WORD(__d, __i)				\
 do {								\
-  ieee_float_shape_type sf_u;					\
-  sf_u.word = (i);						\
-  (d) = sf_u.value;						\
+  union { float f; uint32_t i; } u = { .i = (__i) };		\
+  (__d) = u.f;							\
 } while (0)
 #endif
 
@@ -96,27 +85,51 @@ __issignalingf (float x)
 {
   uint32_t xi;
   GET_FLOAT_WORD (xi, x);
-#if HIGH_ORDER_BIT_IS_SET_FOR_SNAN
+
   /* We only have to care about the high-order bit of x's significand, because
      having it set (sNaN) already makes the significand different from that
      used to designate infinity.  */
-  return (xi & 0x7fc00000) == 0x7fc00000;
-#else
-  /* To keep the following comparison simple, toggle the quiet/signaling bit,
-     so that it is set for sNaNs.  This is inverse to IEEE 754-2008 (as well as
-     common practice for IEEE 754-1985).  */
-  xi ^= 0x00400000;
-  /* We have to compare for greater (instead of greater or equal), because x's
-     significand being all-zero designates infinity not NaN.  */
-  return (xi & 0x7fffffff) > 0x7fc00000;
-#endif
+  if (HIGH_ORDER_BIT_IS_SET_FOR_SNAN)
+    return (xi & 0x7fc00000) == 0x7fc00000;
+
+  /* IEEE 754-2008 is_quiet flag is zero for signaling NaN.  To simplify the
+     comparison logic, first toggle the flag, so that it is set for a sNaN.
+     We shift out the sign bit and compare for greater than because xi's
+     significand being all-zero means infinity, not sNaN.  */
+  return 2 * (xi ^ 0x00400000) > 2 * 0x7fc00000U;
 }
+
+extern inline int
+__issignaling (double x)
+{
+  union { double f; uint64_t i; } u = { .f = x };
+  uint64_t xi = u.i;
+
+  /* We only have to care about the high-order bit of x's significand, because
+     having it set (sNaN) already makes the significand different from that
+     used to designate infinity.  */
+  if (HIGH_ORDER_BIT_IS_SET_FOR_SNAN)
+    return (xi & UINT64_C (0x7ff8000000000000))
+	    == UINT64_C (0x7ff8000000000000);
+
+  /* IEEE 754-2008 is_quiet flag is zero for signaling NaN.  To simplify the
+     comparison logic, first toggle the flag, so that it is set for a sNaN.
+     We shift out the sign bit and compare for greater than because xi's
+     significand being all-zero means infinity, not sNaN.  */
+  return 2 * (xi ^ UINT64_C (0x0008000000000000))
+	  > UINT64_C (0xfff0000000000000);
+}
+
+/* Get any long double optimization.  */
+#include <math_ldbl.h>
 
 # if __HAVE_DISTINCT_FLOAT128
 
+#  ifdef __USE_EXTERN_INLINES
+
 /* __builtin_isinf_sign is broken in GCC < 7 for float128.  */
-#  if ! __GNUC_PREREQ (7, 0)
-#   include <ieee754_float128.h>
+#   if ! __GNUC_PREREQ (7, 0)
+#    include <ieee754_float128.h>
 extern inline int
 __isinff128 (_Float128 x)
 {
@@ -126,45 +139,58 @@ __isinff128 (_Float128 x)
   lx |= -lx;
   return ~(lx >> 63) & (hx >> 62);
 }
-#  endif
+#   endif
 
 extern inline _Float128
 fabsf128 (_Float128 x)
 {
   return __builtin_fabsf128 (x);
 }
+#  else
+libm_hidden_proto (fabsf128)
+#  endif
 # endif
 
 
 /* NB: Internal tests don't have access to internal symbols.  */
 # if !IS_IN (testsuite_internal) \
      && !(defined __FINITE_MATH_ONLY__ && __FINITE_MATH_ONLY__ > 0)
+/* NO_MATH_REDIRECT must be defined in the source implementing function,
+   FUNC, if FUNC is implemented as an alias of __FUNC or vice versa to
+   avoid redirecting FUNC to __FUNC.  */
+# include <math-use-builtins.h>
+/* NB: Do not redirect math builtin functions when they are inlined.  */
 #  ifndef NO_MATH_REDIRECT
 /* Declare some functions for use within GLIBC.  Compilers typically
    inline those functions as a single instruction.  Use an asm to
    avoid use of PLTs if it doesn't.  */
 #   define MATH_REDIRECT(FUNC, PREFIX, ARGS)			\
-  float (FUNC ## f) (ARGS (float)) asm (PREFIX #FUNC "f");	\
-  double (FUNC) (ARGS (double)) asm (PREFIX #FUNC );		\
+  float (NO_ ## FUNC ## f ## _BUILTIN) (ARGS (float))		\
+    asm (PREFIX #FUNC "f");					\
+  double (NO_ ## FUNC ## _BUILTIN) (ARGS (double))		\
+    asm (PREFIX #FUNC );					\
   MATH_REDIRECT_LDBL (FUNC, PREFIX, ARGS)			\
   MATH_REDIRECT_F128 (FUNC, PREFIX, ARGS)
+
 #   if defined __NO_LONG_DOUBLE_MATH 				\
        || __LDOUBLE_REDIRECTS_TO_FLOAT128_ABI == 1
 #    define MATH_REDIRECT_LDBL(FUNC, PREFIX, ARGS)
 #   else
-#    define MATH_REDIRECT_LDBL(FUNC, PREFIX, ARGS)			\
-  long double (FUNC ## l) (ARGS (long double)) asm (PREFIX #FUNC "l");
+#    define MATH_REDIRECT_LDBL(FUNC, PREFIX, ARGS)		  \
+  long double (NO_ ## FUNC ## l ## _BUILTIN) (ARGS (long double)) \
+    asm (PREFIX #FUNC "l");
 #   endif
 #   if __HAVE_DISTINCT_FLOAT128
-#    define MATH_REDIRECT_F128(FUNC, PREFIX, ARGS)			\
-  _Float128 (FUNC ## f128) (ARGS (_Float128)) asm (PREFIX #FUNC "f128");
+#    define MATH_REDIRECT_F128(FUNC, PREFIX, ARGS)		 \
+  _Float128 (NO_ ## FUNC ## f128 ## _BUILTIN) (ARGS (_Float128)) \
+    asm (PREFIX #FUNC "f128");
 #   else
 #    define MATH_REDIRECT_F128(FUNC, PREFIX, ARGS)
 #   endif
 #   define MATH_REDIRECT_UNARY_ARGS(TYPE) TYPE
 #   define MATH_REDIRECT_BINARY_ARGS(TYPE) TYPE, TYPE
 #   define MATH_REDIRECT_TERNARY_ARGS(TYPE) TYPE, TYPE, TYPE
-MATH_REDIRECT (sqrt, "__ieee754_", MATH_REDIRECT_UNARY_ARGS)
+MATH_REDIRECT (sqrt, "__", MATH_REDIRECT_UNARY_ARGS)
 MATH_REDIRECT (ceil, "__", MATH_REDIRECT_UNARY_ARGS)
 MATH_REDIRECT (floor, "__", MATH_REDIRECT_UNARY_ARGS)
 MATH_REDIRECT (roundeven, "__", MATH_REDIRECT_UNARY_ARGS)

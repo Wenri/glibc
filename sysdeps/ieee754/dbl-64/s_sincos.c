@@ -1,5 +1,5 @@
 /* Compute sine and cosine of argument.
-   Copyright (C) 1997-2025 Free Software Foundation, Inc.
+   Copyright (C) 1997-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -78,7 +78,15 @@ __sincos (double x, double *sinx, double *cosx)
       unsigned int n;
 
       /* If |x| < 105414350 use simple range reduction.  */
-      n = k < 0x419921FB ? reduce_sincos (x, &a, &da) : __branred (x, &a, &da);
+      if (k < 0x419921FB)
+	n = reduce_sincos (x, &a, &da);
+      else
+	{
+	  double y[2];
+	  n = __ieee754_rem_pio2 (x, y);
+	  a = y[0];
+	  da = y[1];
+	}
       n = n & 3;
 
       if (n == 1 || n == 2)

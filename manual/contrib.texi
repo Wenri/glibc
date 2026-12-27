@@ -12,6 +12,12 @@ order.
 @itemize @bullet
 
 @item
+Osama Abdelkader for various contributions.
+
+@item
+Shamil Abdulaev for various fixes.
+
+@item
 Nick Alcock for contributing fixes to allow @theglibc{} to be built with the
 stack smashing protector enabled.
 
@@ -61,7 +67,7 @@ Fr@'ed@'eric B@'erat for numerous fixes and contributions.
 
 @item
 Peter Bergner for contributions to and maintainership of the PowerPC
-port.
+port and maintainership of the RISC-V port.
 
 @item
 Indu Bhagat for various fixes.
@@ -70,12 +76,18 @@ Indu Bhagat for various fixes.
 Anton Blanchard for various fixes.
 
 @item
+Pierre Blanchard for contributions to the AArch64 port.
+
+@item
 Stephen R. van den Berg for contributing a highly-optimized
 @code{strstr} function.
 
 @item
 Ond@v{r}ej B@'ilka for contributing optimized string routines for x64 and various
 fixes.
+
+@item
+Uros Bizjak for many fixes and improvements.
 
 @item
 Eric Blake for adding O(n) implementations of @code{memmem},
@@ -102,6 +114,9 @@ is used to implement @code{stdio} functions.
 Dridi Boukelmoune for various fixes.
 
 @item
+P@'adraig Brady for various contributions.
+
+@item
 Mark Brown for his direction as part of @theglibc{} steering
 committee.
 
@@ -119,6 +134,9 @@ Daniel Cederman for fixes to the Sparc port.
 
 @item
 Kito Cheng for various fixes.
+
+@item
+James Chesterman for contributions to the AArch64 port.
 
 @item
 Paul Clarke for optimized functions on PowerPC.
@@ -142,19 +160,22 @@ Joana Cruz for contributions to the AArch64 port.
 Palmer Dabbelt for contributing the port to Linux/RISC-V.
 
 @item
-DJ Delorie for maintenance of Linux/RISC-V, numerous fixes, and handbook
-contributions.
+DJ Delorie for maintenance of Linux/RISC-V, work on the tunables system,
+numerous fixes, and handbook contributions.
 
 @item
 Jianbo Deng for the work on the Loongson port.
 
 @item
-Wilco Dijkstra for various fixes and many improvements as well as
-maintainership of the AArch64 port.
+Wilco Dijkstra for many fixes and improvements as well as maintainership
+of the AArch64 port.
 
 @item
 Liubov Dmitrieva for optimized string and math functions on x86-64 and
 x86.
+
+@item
+Jovan Dmitrovic for work on the mips port.
 
 @item
 Michael Hudson Doyle for various fixes.
@@ -184,12 +205,15 @@ and wide-character support functions (@file{wctype.h}, @file{wchar.h}, etc.).
 @end itemize
 
 @item
+Cosmina Dunca for contributions to the AArch64 port.
+
+@item
 Richard Earnshaw for continued support and fixes to the various ARM
 machine files.
 
 @item
 Paul Eggert for the @code{mktime} function, for his direction as
-part of @theglibc{} steering committee, and numerous fixes.
+part of @theglibc{} steering committee, and numerous fixes and contributions.
 
 @item
 Roy Eldar for various fixes.
@@ -210,7 +234,10 @@ Olaf Flebbe and Ralf B@"achle for contributing
 @file{sysdeps/mips/fpu_control.h}.
 
 @item
-Dylan Fleming for work on the AArch64 port.
+Dylan Fleming for various contributions to the AArch64 port.
+
+@item
+Michael Ford for various fixes.
 
 @item
 Alistair Francis for Y2038 related fixes.
@@ -220,11 +247,14 @@ Mike Frysinger for his maintaining of the IA64 architecture and for
 testing and bug fixing.
 
 @item
-Collin Funk for various fixes and manual improvements.
+Collin Funk for many fixes and manual improvements.
 
 @item
 Martin Galvan for contributing gdb pretty printer support to glibc and adding
 an initial set of pretty printers for structures in the POSIX Threads library.
+
+@item
+Xiang Gao for fixes to the libio subsystem.
 
 @item
 Romain Geissler for various fixes.
@@ -286,6 +316,9 @@ Stafford Horne for maintainership of the OpenRISC port.
 Ying Huang for work on the MIPS port.
 
 @item
+William Hunt for work on memory management.
+
+@item
 Guy-Fleury Iteriteka for many contributions to Hurd support.
 
 @item
@@ -297,6 +330,9 @@ Andreas Jaeger for the port to Linux on x86-64
 (@code{mips-@var{anything}-linux}), implementing the @file{ldconfig}
 program, providing a test suite for the math library and for his
 direction as part of @theglibc{} steering committee.
+
+@item
+Dev Jain for various fixes and work on memory management.
 
 @item
 Sam James for various fixes.
@@ -329,6 +365,9 @@ Geoffrey Keating for the port to Linux on PowerPC
 Brendan Kehoe for contributing the port to the MIPS DECStation running
 Ultrix 4 (@code{mips-dec-ultrix4}) and the port to the DEC Alpha
 running OSF/1 (@code{alpha-dec-osf1}).
+
+@item
+Mike Kelly for contributions to the hurd port.
 
 @item
 Mark Kettenis for implementing the @code{utmpx} interface and a utmp
@@ -365,6 +404,9 @@ for NSS (@file{nscd}).
 
 @item
 Akhilesh Kumar for various fixes to locales.
+
+@item
+Avinal Kumar for various internationalization fixes.
 
 @item
 Luna Lamb for various contributions to the AArch64 port.
@@ -409,6 +451,9 @@ names, and for various fixes to locales.
 Maxim Kuvyrkov for various fixes.
 
 @item
+Rocket Ma for various fixes.
+
+@item
 Luis Machado for optimized functions on PowerPC.
 
 @item
@@ -437,7 +482,7 @@ fixes and reviewing of contributions.
 Allan McRae for various fixes.
 
 @item
-Meng Qinggang for contributions to the LoongArch port.
+Meng Qinggang for many contributions to the LoongArch port.
 
 @item
 Aaron Merey for contributed tests.
@@ -469,7 +514,8 @@ Alan Modra for his improvements for Linux on PowerPC.
 Lenard Mollenkopf for work on C2Y support.
 
 @item
-Sachin Monga for various fixes and contributions to the PowerPC port.
+Sachin Monga for many fixes and contributions and maintainership of
+the PowerPC port.
 
 @item
 David Mosberger-Tang for contributing the port to Linux/Alpha
@@ -514,6 +560,9 @@ Will Newton for contributing some optimized string functions and pointer
 encryption support for ARM and various fixes.
 
 @item
+Diego Nieto Cid for contributions to the hurd port.
+
+@item
 Carlos O'Donell for his maintainership of the HPPA architecture, for
 maintaining @theglibc{} web pages and wiki, for his direction as FSF
 Project Steward for @theglibc{} and numerous bug fixes.
@@ -546,7 +595,7 @@ Yat Long Poon for contributions to the Aarch64 port.
 @item
 Siddhesh Poyarekar for various fixes, an implementation of a framework for
 performance benchmarking of functions, implementing the tunables
-infrastructure, and handbook improvements.
+infrastructure, handling of security issues, and handbook improvements.
 
 @item
 Tom Quinn for contributing the startup code to support SunOS shared
@@ -560,8 +609,11 @@ low-level platform-specific headers for PowerPC, for their
 maintainership of the PowerPC port and various fixes.
 
 @item
-Joe Ramsay for contributing to the AArch64 port, in particular the
+Joe Ramsay for many contributions to the AArch64 port, in particular the
 vector library.
+
+@item
+Jens Remus for work on the s390 port.
 
 @item
 Torvald Riegel for the implementation of new algorithms for semaphores,
@@ -607,7 +659,8 @@ Andrew Senkevich for contributing vector math function implementations for x86.
 Carlos Eduardo Seo for optimized functions on PowerPC.
 
 @item
-Arjun Shankar for testing, bug fixing, and many handbook contributions.
+Arjun Shankar for testing, bug fixing, test suite additions, and many handbook
+contributions.
 
 @item
 Marcus Shawcroft for contributing the AArch64 port.
@@ -659,16 +712,22 @@ Hurd port.
 Pino Toscano for various fixes.
 
 @item
-Matt Turner for various fixes to the Alpha port.
+Matt Turner for various fixes, in particular to the Alpha port.
 
 @item
 Valery Ushakov for locale fixes.
+
+@item
+Jonathan Wakely for work on C++26 support.
 
 @item
 Feifei Wang for Hygon-related contributions.
 
 @item
 Hsiangkai Wang for various fixes.
+
+@item
+Rui Wang for contributions to the THP support.
 
 @item
 Tim Waugh for the implementation of the POSIX.2 @code{wordexp}
@@ -679,8 +738,11 @@ Ulrich Weigand for various fixes to the PowerPC64 and Arm ports.
 
 @item
 Florian Weimer for his maintainership of the network and dynamic-link
-components, for handling of security issues, and for numerous fixes and
-contributions.
+components, for handling of security issues, many contributions to the
+test framework, and for numerous further fixes and contributions.
+
+@item
+Richard Wild for contributions to the AArch64 port.
 
 @item
 Zack Weinberg for the @code{explicit_bzero} implementation and for various
@@ -690,10 +752,16 @@ fixes.
 Mark Wielaard for various fixes.
 
 @item
-Xi Ruoyao for various fixes and work on the loongarch port.
+xiejiamei for Hygon-related contributions.
+
+@item
+Xi Ruoyao for many fixes and for work on the loongarch port.
 
 @item
 Qixing ksyx Xue for various fixes.
+
+@item
+Yao Zihong for contributions to the RISC-V port.
 
 @item
 Adam Yi for various fixes.
@@ -717,8 +785,8 @@ Xuelei Zhang for optimized functions on AArch64.
 Junxian Zhu for work on the MIPS and RISC-V port.
 
 @item
-Paul Zimmermann for the work on mathematical functions and their
-testsuite.
+Paul Zimmermann for the extensive work on CORE-MATH, the mathematical functions,
+and their testsuite.
 
 @item
 Claudiu Zissulescu for work on the SFrame support.

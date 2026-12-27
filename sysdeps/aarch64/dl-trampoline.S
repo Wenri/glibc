@@ -1,4 +1,4 @@
-/* Copyright (C) 2005-2025 Free Software Foundation, Inc.
+/* Copyright (C) 2005-2026 Free Software Foundation, Inc.
 
    This file is part of the GNU C Library.
 
@@ -25,7 +25,7 @@
 #define ip1 x17
 #define lr  x30
 
-/* RELA relocatons are 3 pointers */
+/* RELA relocations are 3 pointers */
 #define RELA_SIZE 24
 
 	.text
@@ -321,7 +321,9 @@ _dl_runtime_profile:
 	add	sp, sp, SF_SIZE + 16
 	cfi_adjust_cfa_offset (- SF_SIZE - 16)
 
-	br	lr
+	/* Use ret instead of br: the caller's return site is not a BTI
+	   landing pad.  */
+	ret
 
 	cfi_endproc
 	.size _dl_runtime_profile, .-_dl_runtime_profile

@@ -1,4 +1,4 @@
-# Copyright (C) 1996-2025 Free Software Foundation, Inc.
+# Copyright (C) 1996-2026 Free Software Foundation, Inc.
 # This file is part of the GNU C Library.
 
 # The GNU C Library is free software; you can redistribute it and/or
@@ -318,6 +318,7 @@ tests := \
   test-netdb \
   test-rpcent \
   testgrp \
+  tst-default-domain \
   tst-fgetsgent_r \
   tst-getaddrinfo \
   tst-getaddrinfo2 \
@@ -350,6 +351,7 @@ xtests := \
 tests-container := \
   tst-initgroups1 \
   tst-initgroups2 \
+  tst-nss-action-parse \
   tst-nss-compat1 \
   tst-nss-db-endgrent \
   tst-nss-db-endpwent \
@@ -426,12 +428,9 @@ libnss_compat-routines	:= $(addprefix compat-,grp pwd spwd initgroups) \
 
 install-others		+= $(inst_vardbdir)/Makefile
 
-# Build static module into libc if requested
 libnss_db-inhibit-o	= $(filter-out .os,$(object-suffixes))
 libnss_compat-inhibit-o	= $(filter-out .os,$(object-suffixes))
-ifeq ($(build-static-nss),yes)
 tests-static		+= tst-nss-static
-endif
 extra-test-objs		+= nss_test1.os nss_test2.os nss_test_errno.os \
 			   nss_test_gai_hv2_canonname.os
 
@@ -445,6 +444,9 @@ generated += mtrace-tst-nss-gai-hv2-canonname.out \
 		tst-nss-gai-hv2-canonname.mtrace
 
 include ../Rules
+
+LOCALES := tr_TR.UTF-8
+include ../gen-locales.mk
 
 ifeq (yes,$(have-selinux))
 LDLIBS-makedb		:= -lselinux
@@ -512,6 +514,8 @@ endif
 $(objpfx)tst-nss-files-alias-leak.out: $(objpfx)libnss_files.so
 $(objpfx)tst-nss-files-alias-truncated.out: $(objpfx)libnss_files.so
 
+$(objpfx)tst-default-domain: $(objpfx)nisdomain.os
+
 tst-nss-gai-hv2-canonname-ENV = \
 		MALLOC_TRACE=$(objpfx)tst-nss-gai-hv2-canonname.mtrace \
 		LD_PRELOAD=$(common-objpfx)/malloc/libc_malloc_debug.so
@@ -522,6 +526,8 @@ $(objpfx)mtrace-tst-nss-gai-hv2-canonname.out: \
 	&& $(common-objpfx)malloc/mtrace \
 	$(objpfx)tst-nss-gai-hv2-canonname.mtrace; } > $@; \
 	$(evaluate-test)
+
+$(objpfx)tst-nss-action-parse.out: $(gen-locales)
 
 # Disable DT_RUNPATH on NSS tests so that the glibc internal NSS
 # functions can load testing NSS modules via DT_RPATH.

@@ -1,5 +1,5 @@
 /* Internal functions for the *scanf* implementation.
-   Copyright (C) 1991-2025 Free Software Foundation, Inc.
+   Copyright (C) 1991-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -32,13 +32,6 @@
 #include <libc-lock.h>
 #include <locale/localeinfo.h>
 #include <scratch_buffer.h>
-
-#ifdef	__GNUC__
-# define HAVE_LONGLONG
-# define LONGLONG	long long
-#else
-# define LONGLONG	long
-#endif
 
 /* Determine whether we have to handle `long long' at all.  */
 #if LONG_MAX == LONG_LONG_MAX
@@ -119,6 +112,15 @@
 			    (void) (c != EOF				      \
 				    ? ++read_in				      \
 				    : (size_t) (inchar_errno = errno)), c))
+/* Same as INCHAR, but stop upon field exhaustion according to AVAIL.  */
+# define inchar_in_field(avail)						      \
+({									      \
+  if (avail == 0)							      \
+    c = EOF;								      \
+  else									      \
+    inchar ();								      \
+  c;									      \
+})
 # define ISSPACE(Ch)	  __isspace_l (Ch, loc)
 # define ISDIGIT(Ch)	  __isdigit_l (Ch, loc)
 # define ISXDIGIT(Ch)	  __isxdigit_l (Ch, loc)
@@ -261,6 +263,19 @@ char_buffer_add (struct char_buffer *buffer, CHAR_T ch)
     char_buffer_add_slow (buffer, ch);
   else
     *buffer->current++ = ch;
+}
+
+/* Calculate the result size of expanded char array in %ms, %mS, %m[
+  or %lm[.  OLDSIZE is current allocation size and NEED is the
+   remaining field-width budget (chars still to read) or negative if
+   unbounded.  */
+static __always_inline size_t
+grow_to_fit (size_t oldsize, int need)
+{
+  if (need < 0 || oldsize < need)
+    return oldsize * 2;
+  /* oldsize >= need: grow requested capacity and 1 byte for `\0' */
+  return oldsize + need + 1;
 }
 
 /* Read formatted input from S according to the format string
@@ -780,9 +795,9 @@ __vfscanf_internal (FILE *s, const char *format, va_list argptr,
 		    conv_error ();					      \
 		} while (0)
 #ifdef COMPILE_WSCANF
-	      STRING_ARG (str, char, (width > 0 ? width : 1));
+	      STRING_ARG (str, char, 100);
 #else
-	      STRING_ARG (str, char, (width > 0 ? width : 1));
+	      STRING_ARG (str, char, (width > 1024 ? 1024 : width));
 #endif
 
 	      c = inchar ();
@@ -802,7 +817,8 @@ __vfscanf_internal (FILE *s, const char *format, va_list argptr,
 		      && *strptr + strsize - str <= MB_LEN_MAX)
 		    {
 		      /* We have to enlarge the buffer if the `m' flag
-			 was given.  */
+			 was given.  And we may not expand str by width
+			 as the wcrtomb may return various bytes.  */
 		      size_t strleng = str - *strptr;
 		      char *newstr;
 
@@ -888,14 +904,11 @@ __vfscanf_internal (FILE *s, const char *format, va_list argptr,
 	      else
 		while (--width > 0 && inchar () != EOF);
 #endif
+	      if (width > 0)
+		input_error ();
 
 	      if (!(flags & SUPPRESS))
 		{
-		  /* If the buffer isn't completely filled, pad it with NULs.  */
-		  if (flags & MALLOC)
-		    while (width-- > 0)
-		      *str++ = '\0';
-
 		  if ((flags & MALLOC) && str - *strptr != strsize)
 		    {
 		      char *cp = (char *) realloc (*strptr, str - *strptr);
@@ -908,12 +921,12 @@ __vfscanf_internal (FILE *s, const char *format, va_list argptr,
 
 	      break;
 	    }
-	  /* FALLTHROUGH */
+	  [[fallthrough]];
 	case L_('C'):
 	  if (width == -1)
 	    width = 1;
 
-	  STRING_ARG (wstr, wchar_t, (width > 0 ? width : 1));
+	  STRING_ARG (wstr, wchar_t, (width > 1024 ? 1024 : width));
 
 	  c = inchar ();
 	  if (__glibc_unlikely (c == EOF))
@@ -1046,14 +1059,11 @@ __vfscanf_internal (FILE *s, const char *format, va_list argptr,
 	    while (--width > 0 && inchar () != EOF);
 	  }
 #endif
+	  if (width > 0)
+	    input_error ();
 
 	  if (!(flags & SUPPRESS))
 	    {
-	      /* If the buffer isn't completely filled, pad it with NULs.  */
-	      if (flags & MALLOC)
-		while (width-- > 0)
-		  *wstr++ = L'\0';
-
 	      if ((flags & MALLOC) && wstr - (wchar_t *) *strptr != strsize)
 		{
 		  wchar_t *cp = (wchar_t *) realloc (*strptr,
@@ -1102,7 +1112,8 @@ __vfscanf_internal (FILE *s, const char *format, va_list argptr,
 			&& *strptr + strsize - str <= MB_LEN_MAX)
 		      {
 			/* We have to enlarge the buffer if the `a' or `m'
-			   flag was given.  */
+			   flag was given.  And we may not expand str by
+			   width as the wcrtomb may return various bytes.  */
 			size_t strleng = str - *strptr;
 			char *newstr;
 
@@ -1160,7 +1171,9 @@ __vfscanf_internal (FILE *s, const char *format, va_list argptr,
 			  && (char *) str == *strptr + strsize)
 			{
 			  /* Enlarge the buffer.  */
-			  str = (char *) realloc (*strptr, 2 * strsize);
+			  size_t newsize = grow_to_fit (strsize, width);
+
+			  str = (char *) realloc (*strptr, newsize);
 			  if (str == NULL)
 			    {
 			      /* Can't allocate that much.  Last-ditch
@@ -1192,7 +1205,7 @@ __vfscanf_internal (FILE *s, const char *format, va_list argptr,
 			    {
 			      *strptr = (char *) str;
 			      str += strsize;
-			      strsize *= 2;
+			      strsize = newsize;
 			    }
 			}
 		    }
@@ -1257,7 +1270,7 @@ __vfscanf_internal (FILE *s, const char *format, va_list argptr,
 		}
 	      break;
 	    }
-	  /* FALLTHROUGH */
+	  [[fallthrough]];
 
 	case L_('S'):
 	  {
@@ -1293,9 +1306,10 @@ __vfscanf_internal (FILE *s, const char *format, va_list argptr,
 			&& wstr == (wchar_t *) *strptr + strsize)
 		      {
 			/* Enlarge the buffer.  */
-			wstr = (wchar_t *) realloc (*strptr,
-						    (2 * strsize)
-						    * sizeof (wchar_t));
+			size_t newsize = grow_to_fit (strsize, width);
+
+			wstr = (wchar_t *) realloc (
+			    *strptr, newsize * sizeof (wchar_t));
 			if (wstr == NULL)
 			  {
 			    /* Can't allocate that much.  Last-ditch
@@ -1329,7 +1343,7 @@ __vfscanf_internal (FILE *s, const char *format, va_list argptr,
 			  {
 			    *strptr = (char *) wstr;
 			    wstr += strsize;
-			    strsize *= 2;
+			    strsize = newsize;
 			  }
 		      }
 		  }
@@ -1369,9 +1383,10 @@ __vfscanf_internal (FILE *s, const char *format, va_list argptr,
 		      && wstr == (wchar_t *) *strptr + strsize)
 		    {
 		      /* Enlarge the buffer.  */
+		      size_t newsize = grow_to_fit (strsize, width);
+
 		      wstr = (wchar_t *) realloc (*strptr,
-						  (2 * strsize
-						   * sizeof (wchar_t)));
+						  newsize * sizeof (wchar_t));
 		      if (wstr == NULL)
 			{
 			  /* Can't allocate that much.  Last-ditch effort.  */
@@ -1404,7 +1419,7 @@ __vfscanf_internal (FILE *s, const char *format, va_list argptr,
 			{
 			  *strptr = (char *) wstr;
 			  wstr += strsize;
-			  strsize *= 2;
+			  strsize = newsize;
 			}
 		    }
 		}
@@ -1630,7 +1645,7 @@ __vfscanf_internal (FILE *s, const char *format, va_list argptr,
 			 above, but the test for "map != NULL" is done
 			 inside the loop here and outside the loop there.  */
 		      DIAG_PUSH_NEEDS_COMMENT;
-		      DIAG_IGNORE_NEEDS_COMMENT (4.7, "-Wmaybe-uninitialized");
+		      DIAG_IGNORE_NEEDS_COMMENT_GCC (4.7, "-Wmaybe-uninitialized");
 
 		      if (__glibc_unlikely (map != NULL))
 			wcdigits[n] = digits_extended[n];
@@ -1651,7 +1666,7 @@ __vfscanf_internal (FILE *s, const char *format, va_list argptr,
 		      ++wcdigits[n];
 #else
 		      const char *cmpp;
-		      int avail = width > 0 ? width : INT_MAX;
+		      int avail = width >= 0 ? width : INT_MAX;
 
 		      if (__glibc_unlikely (map != NULL))
 			mbdigits[n] = digits_extended[n];
@@ -1669,7 +1684,7 @@ __vfscanf_internal (FILE *s, const char *format, va_list argptr,
 			    break;
 			  else
 			    {
-			      if (avail == 0 || inchar () == EOF)
+			      if (inchar_in_field (avail) == EOF)
 				break;
 			      --avail;
 			    }
@@ -1713,7 +1728,7 @@ __vfscanf_internal (FILE *s, const char *format, va_list argptr,
 			      ++wcdigits[n];
 #else
 			      const char *cmpp;
-			      int avail = width > 0 ? width : INT_MAX;
+			      int avail = width >= 0 ? width : INT_MAX;
 
 			      cmpp = mbdigits[n];
 			      while ((unsigned char) *cmpp == c && avail >= 0)
@@ -1722,7 +1737,7 @@ __vfscanf_internal (FILE *s, const char *format, va_list argptr,
 				    break;
 				  else
 				    {
-				      if (avail == 0 || inchar () == EOF)
+				      if (inchar_in_field (avail) == EOF)
 					break;
 				      --avail;
 				    }
@@ -1769,7 +1784,7 @@ __vfscanf_internal (FILE *s, const char *format, va_list argptr,
 			  break;
 #else
 		      const char *cmpp = thousands;
-		      int avail = width > 0 ? width : INT_MAX;
+		      int avail = width >= 0 ? width : INT_MAX;
 
 		      while ((unsigned char) *cmpp == c && avail >= 0)
 			{
@@ -1778,7 +1793,7 @@ __vfscanf_internal (FILE *s, const char *format, va_list argptr,
 			    break;
 			  else
 			    {
-			      if (avail == 0 || inchar () == EOF)
+			      if (inchar_in_field (avail) == EOF)
 				break;
 			      --avail;
 			    }
@@ -1849,7 +1864,7 @@ digits_extended_fail:
 			  break;
 #else
 			const char *cmpp = thousands;
-			int avail = width > 0 ? width : INT_MAX;
+			int avail = width >= 0 ? width : INT_MAX;
 
 			while ((unsigned char) *cmpp == c && avail >= 0)
 			  {
@@ -1858,7 +1873,7 @@ digits_extended_fail:
 			      break;
 			    else
 			      {
-				if (avail == 0 || inchar () == EOF)
+				if (inchar_in_field (avail) == EOF)
 				  break;
 				--avail;
 			      }
@@ -1975,7 +1990,7 @@ digits_extended_fail:
 	      if (flags & NUMBER_SIGNED)
 		{
 		  if (need_longlong && (flags & LONGDBL))
-		    *ARG (LONGLONG int *) = num.q;
+		    *ARG (long long int *) = num.q;
 		  else if (need_long && (flags & LONG))
 		    *ARG (long int *) = num.l;
 		  else if (flags & SHORT)
@@ -1988,7 +2003,7 @@ digits_extended_fail:
 	      else
 		{
 		  if (need_longlong && (flags & LONGDBL))
-		    *ARG (unsigned LONGLONG int *) = num.uq;
+		    *ARG (unsigned long long int *) = num.uq;
 		  else if (need_long && (flags & LONG))
 		    *ARG (unsigned long int *) = num.ul;
 		  else if (flags & SHORT)
@@ -2036,17 +2051,23 @@ digits_extended_fail:
 	    {
 	      /* Maybe "nan".  */
 	      char_buffer_add (&charbuf, c);
-	      if (__builtin_expect (width == 0
-				    || inchar () == EOF
-				    || TOLOWER (c) != L_('a'), 0))
+	      if (__glibc_unlikely (width == 0 || inchar () == EOF))
 		conv_error ();
+	      if (__glibc_unlikely (TOLOWER (c) != L_('a')))
+		{
+		  ungetc (c, s);
+		  conv_error ();
+		}
 	      if (width > 0)
 		--width;
 	      char_buffer_add (&charbuf, c);
-	      if (__builtin_expect (width == 0
-				    || inchar () == EOF
-				    || TOLOWER (c) != L_('n'), 0))
+	      if (__glibc_unlikely (width == 0 || inchar () == EOF))
 		conv_error ();
+	      if (__glibc_unlikely (TOLOWER (c) != L_('n')))
+		{
+		  ungetc (c, s);
+		  conv_error ();
+		}
 	      if (width > 0)
 		--width;
 	      char_buffer_add (&charbuf, c);
@@ -2080,6 +2101,7 @@ digits_extended_fail:
 			    {
 			      /* Invalid character was observed.  Only valid
 				 characters are [a-zA-Z0-9_] and ')'.  */
+			      ungetc (c, s);
 			      conv_error ();
 			      break;
 			    }
@@ -2101,17 +2123,23 @@ digits_extended_fail:
 	    {
 	      /* Maybe "inf" or "infinity".  */
 	      char_buffer_add (&charbuf, c);
-	      if (__builtin_expect (width == 0
-				    || inchar () == EOF
-				    || TOLOWER (c) != L_('n'), 0))
+	      if (__glibc_unlikely (width == 0 || inchar () == EOF))
 		conv_error ();
+	      if (__glibc_unlikely (TOLOWER (c) != L_('n')))
+		{
+		  ungetc (c, s);
+		  conv_error ();
+		}
 	      if (width > 0)
 		--width;
 	      char_buffer_add (&charbuf, c);
-	      if (__builtin_expect (width == 0
-				    || inchar () == EOF
-				    || TOLOWER (c) != L_('f'), 0))
+	      if (__glibc_unlikely (width == 0 || inchar () == EOF))
 		conv_error ();
+	      if (__glibc_unlikely (TOLOWER (c) != L_('f')))
+		{
+		  ungetc (c, s);
+		  conv_error ();
+		}
 	      if (width > 0)
 		--width;
 	      char_buffer_add (&charbuf, c);
@@ -2124,31 +2152,43 @@ digits_extended_fail:
 			--width;
 		      /* Now we have to read the rest as well.  */
 		      char_buffer_add (&charbuf, c);
-		      if (__builtin_expect (width == 0
-					    || inchar () == EOF
-					    || TOLOWER (c) != L_('n'), 0))
+		      if (__glibc_unlikely (width == 0 || inchar () == EOF))
 			conv_error ();
+		      if (__glibc_unlikely (TOLOWER (c) != L_('n')))
+			{
+			  ungetc (c, s);
+			  conv_error ();
+			}
 		      if (width > 0)
 			--width;
 		      char_buffer_add (&charbuf, c);
-		      if (__builtin_expect (width == 0
-					    || inchar () == EOF
-					    || TOLOWER (c) != L_('i'), 0))
+		      if (__glibc_unlikely (width == 0 || inchar () == EOF))
 			conv_error ();
+		      if (__glibc_unlikely (TOLOWER (c) != L_('i')))
+			{
+			  ungetc (c, s);
+			  conv_error ();
+			}
 		      if (width > 0)
 			--width;
 		      char_buffer_add (&charbuf, c);
-		      if (__builtin_expect (width == 0
-					    || inchar () == EOF
-					    || TOLOWER (c) != L_('t'), 0))
+		      if (__glibc_unlikely (width == 0 || inchar () == EOF))
 			conv_error ();
+		      if (__glibc_unlikely (TOLOWER (c) != L_('t')))
+			{
+			  ungetc (c, s);
+			  conv_error ();
+			}
 		      if (width > 0)
 			--width;
 		      char_buffer_add (&charbuf, c);
-		      if (__builtin_expect (width == 0
-					    || inchar () == EOF
-					    || TOLOWER (c) != L_('y'), 0))
+		      if (__glibc_unlikely (width == 0 || inchar () == EOF))
 			conv_error ();
+		      if (__glibc_unlikely (TOLOWER (c) != L_('y')))
+			{
+			  ungetc (c, s);
+			  conv_error ();
+			}
 		      if (width > 0)
 			--width;
 		      char_buffer_add (&charbuf, c);
@@ -2237,7 +2277,7 @@ digits_extended_fail:
 		    }
 #else
 		  const char *cmpp = decimal;
-		  int avail = width > 0 ? width : INT_MAX;
+		  int avail = width >= 0 ? width : INT_MAX;
 
 		  if (! got_dot)
 		    {
@@ -2475,14 +2515,14 @@ digits_extended_fail:
 				}
 #else
 			      const char *cmpp = mbdigits[n];
-			      int avail = width > 0 ? width : INT_MAX;
+			      int avail = width >= 0 ? width : INT_MAX;
 
 			      while ((unsigned char) *cmpp == c && avail >= 0)
 				if (*++cmpp == '\0')
 				  break;
 				else
 				  {
-				    if (avail == 0 || inchar () == EOF)
+				    if (inchar_in_field (avail) == EOF)
 				      break;
 				    --avail;
 				  }
@@ -2564,15 +2604,15 @@ digits_extended_fail:
 	      goto errout;
 	    }
 
-	  /* Have we read any character?  If we try to read a number
-	     in hexadecimal notation and we have read only the `0x'
-	     prefix this is an error.  Also it is an error where we
-	     have read no digits after the exponent character.  */
+	  /* Have we read any character?  If we try to read a number in
+	     hexadecimal notation and we have read only the `0x' prefix,
+	     this is an error.  Also it is an error where we have read
+	     no digits (before or after the exponent character).  */
 	  if (__glibc_unlikely (char_buffer_size (&charbuf) == got_sign
 				|| ((flags & HEXA_FLOAT)
 				    && (char_buffer_size (&charbuf)
 					== 2 + got_sign)))
-				|| (got_e && !got_digit))
+				|| !got_digit)
 	    conv_error ();
 
 	scan_float:
@@ -2761,9 +2801,10 @@ digits_extended_fail:
 			  && wstr == (wchar_t *) *strptr + strsize)
 			{
 			  /* Enlarge the buffer.  */
-			  wstr = (wchar_t *) realloc (*strptr,
-						      (2 * strsize)
-						      * sizeof (wchar_t));
+			  size_t newsize = grow_to_fit (strsize, width);
+
+			  wstr = (wchar_t *) realloc (
+			      *strptr, newsize * sizeof (wchar_t));
 			  if (wstr == NULL)
 			    {
 			      /* Can't allocate that much.  Last-ditch
@@ -2797,7 +2838,7 @@ digits_extended_fail:
 			    {
 			      *strptr = (char *) wstr;
 			      wstr += strsize;
-			      strsize *= 2;
+			      strsize = newsize;
 			    }
 			}
 		    }
@@ -2846,9 +2887,10 @@ digits_extended_fail:
 			  && wstr == (wchar_t *) *strptr + strsize)
 			{
 			  /* Enlarge the buffer.  */
-			  wstr = (wchar_t *) realloc (*strptr,
-						      (2 * strsize
-						       * sizeof (wchar_t)));
+			  size_t newsize = grow_to_fit (strsize, width);
+
+			  wstr = (wchar_t *) realloc (
+			      *strptr, newsize * sizeof (wchar_t));
 			  if (wstr == NULL)
 			    {
 			      /* Can't allocate that much.  Last-ditch
@@ -2882,7 +2924,7 @@ digits_extended_fail:
 			    {
 			      *strptr = (char *) wstr;
 			      wstr += strsize;
-			      strsize *= 2;
+			      strsize = newsize;
 			    }
 			}
 		    }
@@ -2990,7 +3032,9 @@ digits_extended_fail:
 		      if ((flags & MALLOC)
 			  && *strptr + strsize - str <= MB_LEN_MAX)
 			{
-			  /* Enlarge the buffer.  */
+			  /* Enlarge the buffer.  And we may not
+			   expand str by width as the wcrtomb may
+			   return various bytes.  */
 			  size_t strleng = str - *strptr;
 			  char *newstr;
 
@@ -3058,7 +3102,7 @@ digits_extended_fail:
 			  && (char *) str == *strptr + strsize)
 			{
 			  /* Enlarge the buffer.  */
-			  size_t newsize = 2 * strsize;
+			  size_t newsize = grow_to_fit (strsize, width);
 
 			allocagain:
 			  str = (char *) realloc (*strptr, newsize);

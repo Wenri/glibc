@@ -1,5 +1,5 @@
 /* Check that _dl_find_object behavior matches up with gaps.
-   Copyright (C) 2025 Free Software Foundation, Inc.
+   Copyright (C) 2025-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -28,6 +28,7 @@
 #include <support/xunistd.h>
 #include <support/xstdio.h>
 #include <sys/mman.h>
+#include <string.h>
 #include <unistd.h>
 
 /* Slow path in case we cannot find a gap with mmap (when the runtime has

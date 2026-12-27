@@ -1,4 +1,4 @@
-/* Copyright (C) 2002-2025 Free Software Foundation, Inc.
+/* Copyright (C) 2002-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -24,12 +24,14 @@
 void
 __pthread_exit (void *value)
 {
+#ifdef SHARED
   {
     struct unwind_link *unwind_link = __libc_unwind_link_get ();
     if (unwind_link == NULL)
-      __libc_fatal (LIBGCC_S_SO
+      __libc_fatal (UNWIND_SONAME
                     " must be installed for pthread_exit to work\n");
   }
+#endif
 
   __do_cancel (value);
 }

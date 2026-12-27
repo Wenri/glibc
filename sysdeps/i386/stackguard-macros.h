@@ -1,12 +1,11 @@
 #include <stdint.h>
 
-#define STACK_CHK_GUARD \
-  ({ uintptr_t x; asm ("movl %%gs:0x14, %0" : "=r" (x)); x; })
+#define STACK_CHK_GUARD (((tcbhead_t __seg_gs *)0)->stack_guard)
 
-#define POINTER_CHK_GUARD \
-  ({							\
-     uintptr_t x;					\
-     asm ("movl %%gs:%c1, %0" : "=r" (x)		\
-	  : "i" (offsetof (tcbhead_t, pointer_guard)));	\
-     x;							\
-   })
+#ifdef PTRGUARD_LOCAL
+extern uintptr_t __pointer_chk_guard_local;
+# define POINTER_CHK_GUARD __pointer_chk_guard_local
+#else
+extern uintptr_t __pointer_chk_guard;
+# define POINTER_CHK_GUARD __pointer_chk_guard
+#endif

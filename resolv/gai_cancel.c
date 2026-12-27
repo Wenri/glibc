@@ -1,4 +1,4 @@
-/* Copyright (C) 2001-2025 Free Software Foundation, Inc.
+/* Copyright (C) 2001-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -19,6 +19,7 @@
 #include <pthread.h>
 #include <shlib-compat.h>
 #include <gai_misc.h>
+#include <resolv-libc.h>
 
 
 int
@@ -44,12 +45,8 @@ __gai_cancel (struct gaicb *gaicbp)
 
   return result;
 }
-#if PTHREAD_IN_LIBC
-versioned_symbol (libc, __gai_cancel, gai_cancel, GLIBC_2_34);
+versioned_symbol (libc, __gai_cancel, gai_cancel, ANL_IN_LIBC);
 
-# if OTHER_SHLIB_COMPAT (libanl, GLIBC_2_2_3, GLIBC_2_34)
+#if OTHER_SHLIB_COMPAT (libanl, GLIBC_2_2_3, ANL_IN_LIBC)
 compat_symbol (libanl, __gai_cancel, gai_cancel, GLIBC_2_2_3);
-# endif
-#else /* !PTHREAD_IN_LIBC */
-strong_alias (__gai_cancel, gai_cancel)
-#endif /* !PTHREAD_IN_LIBC */
+#endif

@@ -1,5 +1,5 @@
 # libm test inputs for gen-auto-libm-tests.c.
-# Copyright (C) 1997-2025 Free Software Foundation, Inc.
+# Copyright (C) 1997-2026 Free Software Foundation, Inc.
 # This file is part of the GNU C Library.
 #
 # The GNU C Library is free software; you can redistribute it and/or
@@ -219,10 +219,36 @@ acosh 0x1.1b836p+0
 acosh 0x1.07c956p+0
 acosh 0x1.1808eep+0
 acosh 0x1.1052c4p+0
+acosh 0x1.0800751d9facbp+0
+acosh 0x1.08000c1e79fp+0
+acosh 0x1.080016353964ep+0
 # the next value generates larger error bounds on x86_64 (ldbl-96)
 acosh 0x1.1ecbdf374bce01cap+0
 # the next value generates larger error bounds on x86_64 (binary128)
 acosh 0x1.0f97586eba090200118df0902f99p+0
+acosh 0x1.00b31045e07dp+0
+acosh 0x1.00b310c7237f5p+0
+acosh 0x1.00b3119dd9422p+0
+acosh 0x1.00b3130595404p+0
+acosh 0x1.00b3138ed8a79p+0
+acosh 0x1.00b313c20c809p+0
+acosh 0x1.00b3140f6b582p+0
+acosh 0x1.00b31560e5422p+0
+acosh 0x1.00b3156dfbb59p+0
+acosh 0x1.00b319a514ad9p+0
+acosh 0x1.004292b93a05ep+0
+acosh 0x1.0042d6fc11ef6p+0
+acosh 0x1.00a7deb3381abp+0
+acosh 0x1.00a7ff291046ap+0
+acosh 0x1.00a800422847ap+0
+acosh 0x1.00a8178044ea8p+0
+acosh 0x1.00a83624f0d22p+0
+acosh 0x1.00a851f655836p+0
+acosh 0x1.00a86ce6bcfb9p+0
+acosh 0x1.00a888136de79p+0
+acosh 0x1.00a8abbf7ef1ap+0
+acosh 0x1.1p+1
+acosh 0x1.3bf8009648dcp+16
 acosh max
 
 add 0 0
@@ -462,6 +488,16 @@ asinh 0xf.96c69p-8
 asinh 0x1.023cfeab10a13p-2
 # the next value generates larger error bounds on x86_64 (binary128)
 asinh -0x5.a95683e302a71be88a35649b24ep-4
+asinh 0x1.07888cc76eb3cp-4
+asinh 0x1.07888e17d0fep-4
+asinh 0x1.07888e344d64ep-4
+asinh 0x1.07888e45219adp-4
+asinh 0x1.078891348e5b1p-4
+asinh 0x1.0788946685afp-4
+asinh 0x1.0788974a74f16p-4
+asinh 0x1.07889a0cffe1fp-4
+asinh 0x1.07889cddeccf9p-4
+asinh 0x1.07889efd3a82bp-4
 asinh min
 asinh -min
 asinh min_subnorm
@@ -524,6 +560,8 @@ asinpi 0x1.f1c012p-1
 asinpi -0x1.8805060cb885cp-3
 asinpi 0x8.14d7e32b5c44642p-4
 asinpi -0xa.7ca6c96caefe80b9d757de58a578p-4
+asinpi 0x1.6371e8p-4
+asinpi -0x1.6371e8p-4
 
 atan inf
 atan -inf
@@ -891,11 +929,26 @@ atanh -0x3.98eaf4p-4
 atanh 0x2.c1085p-4
 atanh 0x1p-500
 atanh 0x1p-5000
+atanh 0x1.658802e5e2da7p-2
+atanh 0x1.07ef2207678c8p-1
+atanh 0x1.07efb2b5575eep-1
+atanh 0x1.d12ed0af1a27fp-27
+atanh 0x1.07f00a701ace5p-1
 # the next value generates larger error bounds in libmvec/avx512 on x86_64
 # (binary32)
 atanh 0x1.f80094p-8
 # the next value generates larger error bounds on x86_64 (binary128)
 atanh 0x2.c02a24f3472c7840afbd8cfb68bap-4
+atanh 0x1.ebf0a791a74bep-1
+atanh 0x1.ebf0a974933dp-1
+atanh 0x1.ebf0a992eabf2p-1
+atanh 0x1.ebf0adca5e78ep-1
+atanh 0x1.ebf0afcde5f31p-1
+atanh 0x1.ebf0b78af8d51p-1
+atanh 0x1.ebf0bdc2afd4p-1
+atanh 0x1.ebf0bfefa727dp-1
+atanh 0x1.f5deed6e671a1p-1
+atanh 0x1.f5def5fcaa8efp-1
 atanh min
 atanh -min
 atanh min_subnorm
@@ -5008,6 +5061,12 @@ cos -1.57079697
 cos 0x2.3c6ef4p-12
 # the next value generates larger error bounds on x86_64 (binary128)
 cos 0xe.6672d458b05edf50af4fab1a42p+40
+# Large arguments close to a multiple of pi/2, stressing the range reducer
+# (bug 34376).
+cos 0x1.69eab0985179bp+246
+cos 0x1.8577cec54ab8p+47
+cos 0x1.dbd58768f97p+45
+cos 0x1.0e826ceb0c5cp+46
 
 cospi 0
 cospi -0
@@ -5173,6 +5232,20 @@ cosh 0x1.633c457f1e66bp+9
 cosh 0x2.c5d376167f4052f4p+12
 # the next value generates larger error bounds on x86_64 (binary128)
 cosh -0x2.c5d376eefcd4bbeb000452d84662p+12
+# CORE-MATH extra tests
+cosh 0x1.41fe58c623761p+2
+cosh 0x1.424ed1d05dfa7p+2
+cosh 0x1.41a83b901d5bdp+2
+cosh 0x1.40d5c37ff8185p+2
+cosh -0x1.419a5f3fa359p+2
+cosh 0x1.426a50e51bd1ep+2
+cosh -0x1.64c53499192bfp+2
+cosh 0x1.41fe58c623761p+2
+cosh 0x1.424ed1d05dfa7p+2
+cosh 0x1.41a83b901d5bdp+2
+cosh 0x1.40d5c37ff8185p+2
+cosh 0x1.426a50e51bd1ep+2
+cosh -0x1.41311766f07f6p+2
 
 cpow 1 0 0 0 ignore-zero-inf-sign
 cpow 2 0 10 0 ignore-zero-inf-sign
@@ -5618,6 +5691,9 @@ erf -0x1.c975cap+0
 erf -0x1.e6a006p+0
 erf -0x1.4d32f4p-12
 
+erf 0x1.c5bf891b4ef6ap-1023
+erf -0x1.c5bf891b4ef6ap-1023
+
 erfc 0.0
 erfc -0
 erfc 0x1p-55
@@ -5724,8 +5800,17 @@ erfc 0x2.56af04p+0
 erfc 0x2.b7f8cb76737d2af98dead7c4c5eep+0
 erfc 0x2.dfb9b4p+0
 erfc 0x1.e33c9ep+0
+
+erfc 0x1.a8f7bfbd15495p+4
+
 # the next value generates larger error bounds on x86_64 (binary64)
 erfc 0x1.3ffcbf39febb4p+0
+
+erfc 0x1.9d9af563b360dp+4
+erfc 0x1.9d9af563b360ep+4
+erfc 0x1.9da0115479bf1p+4
+erfc 0x1.9da8686f7a64cp+4
+erfc 0x1.9db1bb14cd932p+4
 
 exp 0
 exp -0
@@ -6437,6 +6522,8 @@ fma 0x1.000002p-126 -0x1.000002p-26 0x1p103
 fma 0x1.000002p-126 0x1.000002p-26 -0x1p103
 fma 0x1.000002p-126 -0x1.000002p-26 -0x1p103
 
+fma 0x1.000008p+0 0x1.000008p+0 0x1p+11
+
 fma 0x1.7fp+13 0x1.0000000000001p+0 0x1.ffep-48
 fma 0x1.fffp+0 0x1.0000000000001p+0 -0x1.fffp+0
 fma 0x1.0000002p+0 0x1.ffffffcp-1 0x1p-300
@@ -6931,6 +7018,10 @@ lgamma 0x1p-16494
 lgamma -0x1p-16494
 # the next value generates larger error bounds on x86_64 (binary32)
 lgamma -0x3.ec4298p+0
+lgamma 0x1.ecf3fep-73
+lgamma 0x1.58ace8p+112
+lgamma -0x1.efc2a2p+14
+lgamma 0x1.895f1cp+121
 
 # Values +/- 10ulp from overflow threshold.  (Values very close to
 # overflow threshold produce results very close of that threshold,
@@ -7601,6 +7692,7 @@ log1p -0x4.f37d3c9ce0b14bdd86eb157df5d4p-4
 log1p 0x7.2eca50c4d93196362b4f37f6e8dcp-4
 log1p -0x6.3fef3067427e43dfcde9e48f74bcp-4
 log1p 0x6.af53d00fd2845d4772260ef5adc4p-4
+log1p -0x1.fffffcp-127
 
 log2 1
 log2 e
@@ -7671,6 +7763,7 @@ log2p1 0x1p100
 log2p1 0x1p1000
 log2p1 0x6.a0cf42befce9ed4085ef59254b48p-4
 log2p1 max
+log2p1 0x1.62e42cp-127
 # the following inputs yield large errors on x86_64 for binary32
 log2p1 0x1.a69b4ap-2
 log2p1 -0x1.2516d6p-2
@@ -7712,6 +7805,7 @@ log2p1 -0x4.f37d3c9ce0b14bdd86eb157df5d4p-4
 log2p1 0x7.2eca50c4d93196362b4f37f6e8dcp-4
 log2p1 -0x6.3fef3067427e43dfcde9e48f74bcp-4
 log2p1 0x6.af53d00fd2845d4772260ef5adc4p-4
+log2p1 -0x1.da285cp-5
 
 mul 0 0
 mul 0 -0
@@ -8365,6 +8459,9 @@ pow 0xd.73035p-4 -0x1.47bb8p+8
 pow 0x1.059c76p+0 0x1.ff80bep+11
 pow 0x1.7ac7cp+5 23
 pow -0x1.7ac7cp+5 23
+
+# BZ #33411 and BZ #33563.
+pow 0x1p+16384 1.0
 
 # BZ #35141
 pow 2 0x1p-6
@@ -9418,6 +9515,12 @@ sin 0x1.d12ed2p-12
 sin -0x6.e2368c006c018228p+16
 # the next value generates larger error bounds on x86_64 (binary128)
 sin 0x5.6a5005df4363833413fa44f74ae8p+64
+# Large arguments close to a multiple of pi/2, stressing the range reducer
+# (bug 34376).
+sin 0x1.4c96c11134d36p+578
+sin 0x1.69eab0985179bp+246
+sin 0x1.2419db13f80ap+50
+sin 0x1.0e826ceb0c5cp+47
 sin max
 sin -max
 sin min
@@ -9515,8 +9618,48 @@ sinh -0x5.ee9218p-4
 sinh -0x1.bcfc98p+0
 sinh -0x6.9bbb6df7c5d08p-4
 sinh 0x1.250bfep-11
+sinh 0x0.fffffffffffffp-1022
 # the next value generates larger error bounds on x86_64 (ldbl-96)
 sinh 0x2.c5d376167f4052f4p+12
+sinh -0x1.4a3f2b7dff682p+2
+sinh -0x1.41267a2ed2593p+2
+sinh 0x1.41c456749a084p+2
+sinh 0x1.41feabdae88c6p+2
+sinh -0x1.41634f0c2ae4dp+2
+sinh -0x1.4104fac728038p+2
+sinh -0x1.419af27adcfe8p+2
+sinh -0x1.41265ff261702p+2
+sinh 0x1.424c64d09a2d4p+2
+sinh 0x1.409364da45b54p+2
+sinh -0x1.409359e03b8fap+2
+sinh 0x1.4000685a224bcp+2
+sinh -0x1.49d5d039e0535p+2
+sinh -0x1.41e005cc32758p+2
+sinh -0x1.497208f2ae258p+2
+sinh -0x1.4037cd9cb7a82p+2
+sinh -0x1.41b923f7769e3p+2
+sinh -0x1.425754461bdfdp+2
+sinh -0x1.425761708c475p+2
+sinh 0x1.40e3ea0aeab5ap+2
+sinh 0x1.4144bd89e0eb8p+2
+sinh 0x1.403d4a3c61f18p+2
+sinh 0x1.41d7bcbdf9fccp+2
+sinh 0x1.42575956957ap+2
+sinh -0x1.09e94dfa477cp-2
+sinh -0x1.40a6d6ee4ba13p+2
+sinh -0x1.42575380f620bp+2
+sinh -0x1.41342809b65ffp+2
+sinh 0x1.420149be82e16p+2
+sinh -0x1.417c56d39aac4p+2
+sinh 0x1.41bc1dc9e7ebp+2
+sinh 0x1.410a9f2b0fd78p+2
+sinh 0x1.41d7ae912e7e2p+2
+sinh 0x1.403d745ee03bp+2
+sinh 0x1.42360842659f6p+2
+sinh 0x1.424c2ba022b28p+2
+sinh 0x1.78b7f7218cbbap-8
+sinh 0x1.71a7baa9570bdp-26
+sinh 0x1.0042fffffffffp-3
 sinh max
 sinh -max
 sinh min
@@ -9536,6 +9679,14 @@ sinh 0x2.c5d37700c6bb03a6c24b6c9b494cp+12
 sinh 0x2.c5d37700c6bb03a6c24b6c9b494ep+12
 # the next value generates larger error bounds on x86_64 (binary64)
 sinh -0x1.633c62890fa14p+9
+sinh 0x1.2b4f4e0bb49c9p+5
+sinh -0x1.2b4f4e0bb49c9p+5
+sinh 0x1.2ac43fb6d3abap+5
+sinh -0x1.2ac43fb6d3abap+5
+sinh 0x1.b7efa91915c95p-2
+sinh -0x1.b7efa91915c95p-2
+sinh 0x1.92a5c27afbe82p+4
+sinh -0x1.92a5c27afbe82p+4
 
 sinpi 0
 sinpi -0
@@ -9894,6 +10045,11 @@ tan 0x1p-60
 tan 0x1p-100
 tan 0x1p-600
 tan 0x1p-10000
+# Large arguments close to a multiple of pi/2, stressing the range reducer
+# (bug 34376).
+tan 0x1.69eab0985179bp+246
+tan 0x1.8577cec54ab8p+47
+tan 0x1.dbd58768f97p+45
 tan max
 tan -max
 tan min
@@ -9976,8 +10132,11 @@ tanh 0x1p-60
 tanh 0x1p-100
 tanh 0x1p-600
 tanh 0x1p-10000
+tanh 0x0.fffffffffffffp-1022
 # the next value generates larger error bounds on x86_64 (ldbl-96)
 tanh 0x3.b9979a543d0fbfa8p-4
+tanh 0x1.a0112a16e9318p+1
+tanh -0x1.a0112a16e9318p+1
 tanh max
 tanh -max
 tanh min

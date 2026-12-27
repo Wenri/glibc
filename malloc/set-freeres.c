@@ -1,4 +1,4 @@
-/* Copyright (C) 1997-2025 Free Software Foundation, Inc.
+/* Copyright (C) 1997-2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -170,11 +170,9 @@ __libc_freeres (void)
       call_function_static_weak (__libc_tzset_freemem);
       call_function_static_weak (__libc_localealias_freemem);
 
-#if PTHREAD_IN_LIBC
       call_function_static_weak (__gai_freemem);
 
       call_function_static_weak (__aio_freemem);
-#endif
 
       call_function_static_weak (__libpthread_freeres);
 

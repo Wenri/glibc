@@ -1,4 +1,4 @@
-/* Copyright (C) 1993-2025 Free Software Foundation, Inc.
+/* Copyright (C) 1993-2026 Free Software Foundation, Inc.
    Copyright The GNU Toolchain Authors.
    This file is part of the GNU C Library.
 
@@ -636,11 +636,8 @@ _IO_default_finish (FILE *fp, int dummy)
   for (mark = fp->_markers; mark != NULL; mark = mark->_next)
     mark->_sbuf = NULL;
 
-  if (fp->_IO_save_base)
-    {
-      _IO_free_backup_buf (fp, fp->_IO_save_base);
-      fp->_IO_save_base = NULL;
-    }
+  if (_IO_have_backup (fp))
+    _IO_free_backup_area (fp);
 
   _IO_un_link ((struct _IO_FILE_plus *) fp);
 
@@ -724,20 +721,25 @@ _IO_flush_all (void)
       run_fp = fp;
       _IO_flockfile (fp);
 
-      if (((fp->_mode <= 0 && fp->_IO_write_ptr > fp->_IO_write_base)
-	   || (_IO_vtable_offset (fp) == 0
-	       && fp->_mode > 0 && (fp->_wide_data->_IO_write_ptr
-				    > fp->_wide_data->_IO_write_base))
-	   )
-	  && _IO_OVERFLOW (fp, EOF) == EOF)
-	result = EOF;
-      if (_IO_fileno (fp) >= 0
-	  && ((fp->_mode <= 0 && fp->_IO_read_ptr < fp->_IO_read_end)
-	      || (_IO_vtable_offset (fp) == 0
-		  && fp->_mode > 0 && (fp->_wide_data->_IO_read_ptr
-				       < fp->_wide_data->_IO_read_end)))
-	  && _IO_SYNC (fp) != 0)
-	result = EOF;
+      /* If fp is in an freopen operation or about to be closed, do
+	 not flush it again.  Flushing is handled by these operations.  */
+      if ((fp->_flags2 & _IO_FLAGS2_NOCLOSE) == 0)
+	{
+	  if (((fp->_mode <= 0 && fp->_IO_write_ptr > fp->_IO_write_base)
+	       || (_IO_vtable_offset (fp) == 0
+		   && fp->_mode > 0 && (fp->_wide_data->_IO_write_ptr
+					> fp->_wide_data->_IO_write_base))
+	       )
+	      && _IO_OVERFLOW (fp, EOF) == EOF)
+	    result = EOF;
+	  if (_IO_fileno (fp) >= 0
+	      && ((fp->_mode <= 0 && fp->_IO_read_ptr < fp->_IO_read_end)
+		  || (_IO_vtable_offset (fp) == 0
+		      && fp->_mode > 0 && (fp->_wide_data->_IO_read_ptr
+					   < fp->_wide_data->_IO_read_end)))
+	      && _IO_SYNC (fp) != 0)
+	    result = EOF;
+	}
 
       _IO_funlockfile (fp);
       run_fp = NULL;
@@ -767,7 +769,11 @@ _IO_flush_all_linebuffered (void)
       run_fp = fp;
       _IO_flockfile (fp);
 
-      if ((fp->_flags & _IO_NO_WRITES) == 0 && fp->_flags & _IO_LINE_BUF)
+      /* Regarding _IO_FLAGS2_NOCLOSE: If fp is in an freopen
+	 operation or about to be closed, do not flush it again.
+	 Flushing is handled by these operations.  */
+      if ((fp->_flags & _IO_NO_WRITES) == 0 && fp->_flags & _IO_LINE_BUF
+	  && (fp->_flags2 & _IO_FLAGS2_NOCLOSE) == 0)
 	_IO_OVERFLOW (fp, EOF);
 
       _IO_funlockfile (fp);
