@@ -515,6 +515,14 @@ static void exec_build_script_argv(exec_ctx_t *ctx, char **newargv, char * const
             }
         }
         close(fd);
+    } else if (errno == EPERM || errno == EACCES) {
+        /* ADAPTED FOR GLIBC -- not upstream fakechroot.  Wrapping cannot work
+           here: ld.so would have to open the interpreter as well.  The kernel
+           needs only execute permission, so leave it to the kernel, as
+           exec_prepare does for a file it cannot open.  Android 17 on SM-F9460
+           lets apps run /system/bin/sh but not read it (EPERM).  */
+        direct_exec = 1;
+        debug("exec: script interpreter is not readable, direct execution: %s", ctx->interpPath);
     }
 
     /*

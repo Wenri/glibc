@@ -374,6 +374,40 @@ main (int argc, char **argv)
 	  }
 	unlink (script);
       }
+
+    /* An interpreter we may run but not read, like /system/bin/sh on Android 17.
+       ld.so cannot load it, so this passes only if the kernel gets it directly.
+       A copy of this binary serves, called back as `<copy> plain <script>'.  */
+    char interp[4096], line[4200], buf[65536];
+    ssize_t n;
+    snprintf (interp, sizeof interp, "/tmp/fc-exec-%d.bin", (int) getpid ());
+    snprintf (line, sizeof line, "#!%s plain\n", interp);
+    int in = open (self, O_RDONLY);
+    int out = open (interp, O_WRONLY | O_CREAT | O_TRUNC, 0700);
+    while ((n = read (in, buf, sizeof buf)) > 0 && write (out, buf, n) == n);
+    close (in);
+    close (out);
+    fd = open (script, O_WRONLY | O_CREAT | O_TRUNC, 0755);
+    int written = write (fd, line, strlen (line)) == (ssize_t) strlen (line);
+    close (fd);
+    if (n != 0 || !written || chmod (interp, 0111) != 0
+	|| (fd = open (interp, O_RDONLY)) >= 0)
+      printf ("  %-44s SKIP (no unreadable copy)\n", "shebang, unreadable interpreter");
+    else
+      {
+	char *sa[] = { script, NULL };
+	PROBE ("shebang, unreadable interpreter", execve (script, sa, environ));
+	pid_t pid;
+	PROBE ("the same through posix_spawn", {
+	  int st;
+	  if (posix_spawn (&pid, script, NULL, NULL, sa, environ) != 0
+	      || waitpid (pid, &st, 0) != pid)
+	    die (2);
+	  die (WIFEXITED (st) ? WEXITSTATUS (st) : 3);
+	});
+      }
+    unlink (interp);
+    unlink (script);
   }
 
   printf ("\n%d/%d probes ok\n", probes - failures, probes);
