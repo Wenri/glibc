@@ -19,10 +19,18 @@
 #include <fcntl.h>
 #include <sysdep-cancel.h>
 
+/* android: fc-openat2.c takes over the public and the internal name; this is
+   the untranslated call it goes through to.  */
+#if !IS_IN (rtld)
+# define __openat2 __android_next_openat2
+#endif
+
 int
 __openat2 (int dfd, const char *filename,
 	   const struct open_how *how, size_t usize)
 {
   return SYSCALL_CANCEL (openat2, dfd, filename, how, usize);
 }
+#if IS_IN (rtld)
 weak_alias (__openat2, openat2)
+#endif

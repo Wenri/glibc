@@ -262,6 +262,15 @@ wrapper(realpath, char *, (const char * name, char * resolved))
         dest++;
     *dest = '\0';
 
+    /* ADAPTED FOR GLIBC -- not upstream fakechroot.  The home directory goes by
+       its real name (see chroot_name), so that is the canonical one also when
+       NAME was a /home/...  RPATH has room for path_max bytes at least.  */
+    if (PATH_IS_BELOW(rpath, "/home")
+        && dest - rpath + (long int) ANDROID_BASE_LEN < path_max) {
+        memmove(rpath + ANDROID_BASE_LEN, rpath, dest - rpath + 1);
+        memcpy(rpath, ANDROID_BASE, ANDROID_BASE_LEN);
+    }
+
     return rpath;
 
 error: {

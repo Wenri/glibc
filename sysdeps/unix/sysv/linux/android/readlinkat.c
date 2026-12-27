@@ -36,12 +36,17 @@ wrapper(readlinkat, ssize_t, (int dirfd, const char * path, char * buf, size_t b
     const char *name;
 
     debug("readlinkat(%d, \"%s\", &buf, %zd)", dirfd, path, bufsiz);
-    path = expand_chroot_path_at(dirfd, path, fakechroot_buf);
-
-    if ((linksize = nextcall(readlinkat)(dirfd, path, tmp, FAKECHROOT_PATH_MAX-1)) == -1) {
-        return -1;
+    if (android_self_exe(path, tmp)) {
+        linksize = strlen(tmp);
     }
-    tmp[linksize] = '\0';
+    else {
+        path = expand_chroot_path_at(dirfd, path, fakechroot_buf);
+
+        if ((linksize = nextcall(readlinkat)(dirfd, path, tmp, FAKECHROOT_PATH_MAX-1)) == -1) {
+            return -1;
+        }
+        tmp[linksize] = '\0';
+    }
 
     if ((name = chroot_name(tmp)) != NULL) {
         linksize = strlen(name);

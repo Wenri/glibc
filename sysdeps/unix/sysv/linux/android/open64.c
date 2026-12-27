@@ -39,7 +39,7 @@ wrapper_alias(open64, int, (const char * pathname, int flags, ...))
     va_start(arg, flags);
 
     debug("open64(\"%s\", %d, ...)", pathname, flags);
-    pathname = expand_chroot_path(pathname, fakechroot_buf);
+    pathname = expand_chroot_file(pathname, fakechroot_buf);
 
     if (flags & O_CREAT) {
         mode = va_arg(arg, int);

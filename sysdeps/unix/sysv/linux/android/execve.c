@@ -288,7 +288,7 @@ LOCAL exec_ctx_t exec_prepare(const char *filename)
     int file, i;
 
     /* Expand filename path directly into ctx.expandedFilename */
-    const char *const ptr = expand_chroot_path(filename, ctx.expandedFilename);
+    const char *const ptr = expand_chroot_file(filename, ctx.expandedFilename);
     /* ADAPTED FOR GLIBC: expand_chroot_path can now fail, and the failure is
        NOT inert here.  rel2abs has already absolutised into ctx.expandedFilename
        by the time the length check rejects it, so the buffer holds a valid

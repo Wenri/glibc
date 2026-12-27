@@ -36,6 +36,7 @@
 
 #include "rel2abs.h"
 #include "rel2absat.h"
+#include "selfexe.h"
 
 
 #define debug fakechroot_debug
@@ -209,6 +210,13 @@ static inline const char *expand_chroot_path(const char *path, char *buf)
     return expand_chroot_rel_path(buf, buf);
 }
 
+/* expand_chroot_path() for what opens or runs PATH: /proc/self/exe is the
+   program there, not the loader that runs it (selfexe.c).  */
+static inline const char *expand_chroot_file(const char *path, char *buf)
+{
+    return android_self_exe(path, buf) ? buf : expand_chroot_path(path, buf);
+}
+
 static inline const char *expand_chroot_path_at(int dirfd, const char *path, char *buf)
 {
     if (path == NULL || fakechroot_localdir(path)) {
@@ -218,6 +226,11 @@ static inline const char *expand_chroot_path_at(int dirfd, const char *path, cha
         return NULL;
     }
     return expand_chroot_rel_path(buf, buf);
+}
+
+static inline const char *expand_chroot_file_at(int dirfd, const char *path, char *buf)
+{
+    return android_self_exe(path, buf) ? buf : expand_chroot_path_at(dirfd, path, buf);
 }
 
 

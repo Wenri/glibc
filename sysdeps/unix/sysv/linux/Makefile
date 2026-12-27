@@ -647,6 +647,7 @@ sysdep_routines += \
   # sysdep_routines
 
 routines_no_fortify += \
+  fc-openat2 \
   openat2 \
   # routines_no_fortify
 
@@ -988,7 +989,7 @@ endif # $(subdir) == string
 # Sources are a byte-for-byte vendor import under android/ (see
 # nix-on-droid/docs/ANDROID-GLIBC.md); the fc-*.c files here are the build-visible
 # wrappers.  Every build-visible source is fc-PREFIXED and lives here, NOT in
-# the module directory, and there is deliberately NO vpath: the module holds 163
+# the module directory, and there is deliberately NO vpath: the module holds 164
 # files named after libc functions (getcwd.c, opendir.c, ...), so a vpath makes
 # them silently SHADOW glibc's own sources of the same name.  That is invisible
 # until a shadowed routine happens to be wired -- it first showed up as
@@ -1031,7 +1032,7 @@ android-wrappers-io     := mkdir access chmod chown lchown link readlink \
                               utimensat mknod utime \
                               lchmod mkfifo mkfifoat getwd get_current_dir_name statx \
                               fchmodat \
-                              open open64 openat openat64 \
+                              open open64 openat openat64 openat2 \
                               chdir getcwd \
                               fchownat linkat mkdirat readlinkat \
                               symlinkat unlinkat \
@@ -1081,7 +1082,7 @@ sysdep_routines += $(android-syscall-$(subdir))
 # Support objects: compiled the same way, but they take over no glibc name, so
 # no glibc source is renamed for them -- they only need the include path.
 android-support-io      := libfakechroot rel2abs getcwd_real dedotdot \
-                              rel2absat
+                              rel2absat selfexe
 
 android-wrappers := $(android-wrappers-$(subdir))
 android-objs     := $(android-wrappers) $(android-support-$(subdir))
@@ -1134,8 +1135,8 @@ ifneq ($(boost-pp-inc),)
 android-inc += -isystem $(boost-pp-inc)
 endif
 
-# --- shims: 112 generated, 5 checked in ------------------------------------
-# 112 wrappers + 5 support objects = 117, minus the 5 in android-shim-hand.
+# --- shims: 113 generated, 6 checked in ------------------------------------
+# 113 wrappers + 6 support objects = 119, minus the 6 in android-shim-hand.
 # (Was 106/111 until verify-fc.sh's table regex was corrected: [a-z]* never
 # matched android-wrappers-stdio-common, so six wrappers were uncounted AND
 # unverified by check 3.)
@@ -1162,7 +1163,7 @@ endif
 #                                never wrapped either, so there is nothing for
 #                                the generator to #include
 android-shim-hand := execve syscall glob_lstat_compat execveat \
-                     scandirat64
+                     scandirat64 openat2
 
 # The precondition-8 remedy.  These functions have a libc_hidden_proto in scope
 # in the shim's TU, so every C-level alias lands on __GI_<sym> and the public

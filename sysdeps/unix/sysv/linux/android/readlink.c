@@ -37,12 +37,17 @@ wrapper(readlink, READLINK_TYPE_RETURN, (const char * path, char * buf, READLINK
         __set_errno(ENOENT);
         return -1;
     }
-    path = expand_chroot_path(path, fakechroot_buf);
-
-    if ((linksize = nextcall(readlink)(path, tmp, FAKECHROOT_PATH_MAX-1)) == -1) {
-        return -1;
+    if (android_self_exe(path, tmp)) {
+        linksize = strlen(tmp);
     }
-    tmp[linksize] = '\0';
+    else {
+        path = expand_chroot_path(path, fakechroot_buf);
+
+        if ((linksize = nextcall(readlink)(path, tmp, FAKECHROOT_PATH_MAX-1)) == -1) {
+            return -1;
+        }
+        tmp[linksize] = '\0';
+    }
 
     if ((name = chroot_name(tmp)) != NULL) {
         linksize = strlen(name);

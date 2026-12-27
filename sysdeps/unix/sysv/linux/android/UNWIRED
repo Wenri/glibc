@@ -1,6 +1,6 @@
 # Vendor sources present in this directory that NOTHING COMPILES.
 #
-# 163 .c files are imported; 117 are named by the android-{wrappers,support,
+# 164 .c files are in here; 119 are named by the android-{wrappers,support,
 # syscall}-* tables in ../Makefile.  The other 49 are listed here, with the
 # reason each is not wired.  verify-fc.sh check 6 asserts this file equals the
 # set-difference exactly, so a file cannot quietly join or leave it.
