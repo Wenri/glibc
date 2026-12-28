@@ -1053,8 +1053,7 @@ android-wrappers-misc   := futimesat lutimes utimes revoke mktemp mkdtemp \
                               mkstemps mkstemps64 mkostemps mkostemps64 \
                               syscall
 android-wrappers-dirent := opendir scandir scandir64 scandirat64
-android-wrappers-posix  := pathconf glob_pattern_p execv \
-                              execl execle execlp execvp execve execveat \
+android-wrappers-posix  := pathconf glob_pattern_p execve execveat \
                               glob glob_lstat_compat
 android-wrappers-stdlib := canonicalize_file_name system clearenv realpath
 android-wrappers-nss    := lckpwdf ulckpwdf
@@ -1137,8 +1136,10 @@ ifneq ($(boost-pp-inc),)
 android-inc += -isystem $(boost-pp-inc)
 endif
 
-# --- shims: 110 generated, 6 checked in ------------------------------------
-# 113 wrappers + 3 support objects = 116, minus the 6 in android-shim-hand.
+# --- shims: 105 generated, 6 checked in ------------------------------------
+# 108 wrappers + 3 support objects = 111, minus the 6 in android-shim-hand.
+# (110 and 116 while execv, execl, execle, execlp and execvp were wrapped: see
+# android/UNWIRED for why glibc's own are the ones to have.)
 # (Was 106/111 until verify-fc.sh's table regex was corrected: [a-z]* never
 # matched android-wrappers-stdio-common, so six wrappers were uncounted AND
 # unverified by check 3.)
@@ -1155,7 +1156,7 @@ endif
 #
 # The 6 below are that set, and NONE of them is the .globl/.set case: that used
 # to require a checked-in file, but gen-shim.sh grew a fourth argument and the
-# fourteen android-asm-* entries below are now generated like everything else.
+# ten android-asm-* entries below are now generated like everything else.
 # What is left cannot be generated for a different reason each time:
 #
 #   execve, syscall              real adaptations -- 62 and 197 lines of glue
@@ -1180,10 +1181,6 @@ android-shim-hand := execve syscall glob_lstat_compat execveat \
 # is a table.  Get a binding wrong and the public symbol changes from weak to
 # global against the reference; verify-fc.sh check 3 is what catches that.
 android-asm-connect  := weak  __connect
-android-asm-execl    := globl execl
-android-asm-execle   := globl execle
-android-asm-execlp   := globl execlp
-android-asm-execvp   := globl execvp
 android-asm-fchmodat := globl fchmodat
 android-asm-mktemp   := globl __mktemp
 android-asm-open     := weak  __open
@@ -1214,7 +1211,7 @@ android-strong-generated := $(android-syscall-io) $(android-syscall-misc) \
                             acct chroot
 # glibc defines these bare -- no weak_alias -- and the reference exports them
 # GLOBAL (precondition 8 scope).
-android-strong-bare      := execv freopen freopen64 get_current_dir_name \
+android-strong-bare      := freopen freopen64 get_current_dir_name \
                             getwd lchmod mkdtemp mkfifo mkfifoat rename \
                             statx tempnam tmpnam
 # Bare as well, but the collapse is inverted: the 64 partner is the weak alias

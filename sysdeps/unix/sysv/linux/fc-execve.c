@@ -7,14 +7,15 @@
    reference exports execve WEAK, which is what the glue emits by default, so no
    FC_PUBLIC_STRONG either.
 
-   Wiring this is what turns exec-family path translation ON.  execv, execl,
-   execle, execlp and execvp are already wired but expand nothing themselves
-   (android/execv.c:35 and friends just marshal arguments and call
-   the public execve), and /nix does not exist at the real root -- measured
-   under our loader, a raw newfstatat of "/nix" returns -ENOENT.  So all five
-   have been handing untranslated store paths to the kernel and failing.
-   smoke-test did not catch it because it only checks for signals, not
-   success.  */
+   Wiring this is what turns exec-family path translation ON, for the whole
+   family.  execv, execl, execle, execlp, execvp and execvpe are glibc's own:
+   they marshal arguments, the last three search PATH and give a file that the
+   kernel refuses with ENOEXEC to the shell (posix/execvpe.c), and every one
+   of them ends in __execve, which is this wrapper.  /nix does not exist at the
+   real root -- measured under our loader, a raw newfstatat of "/nix" returns
+   -ENOENT -- so without it they hand the kernel store paths it cannot find.
+   smoke-test does not catch that, because it only checks for signals;
+   android/exec-test.c asks whether the child ran.  */
 
 /* config.h FIRST -- it pulls <disabled-syscall.h> and sys-syscall-compat.h,
    and it is where ANDROID_ELFLOADER and ANDROID_ARGV0_OPT are derived.  Then

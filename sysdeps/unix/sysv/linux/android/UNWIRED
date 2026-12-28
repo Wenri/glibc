@@ -1,11 +1,11 @@
 # Vendor sources present in this directory that NOTHING COMPILES.
 #
-# 161 .c files are in here; 116 are named by the android-{wrappers,support,
-# syscall}-* tables in ../Makefile.  The other 49 are listed here, with the
+# 161 .c files are in here; 111 are named by the android-{wrappers,support,
+# syscall}-* tables in ../Makefile.  The other 54 are listed here, with the
 # reason each is not wired.  verify-fc.sh check 6 asserts this file equals the
 # set-difference exactly, so a file cannot quietly join or leave it.
 #
-# The point is not tidiness.  A .c file sitting next to 114 that ARE compiled
+# The point is not tidiness.  A .c file sitting next to 107 that ARE compiled
 # reads as compiled, and the tree offered no way to tell.  Two of these
 # (__readlink_chk, __readlinkat_chk) are in verify-fc.sh's adapted_set, so they
 # are diffed against vendor on every run, and are documented as
@@ -51,6 +51,23 @@ audit_log_acct_message
 close_range
 popen
 sigaction
+
+# -- The exec family above execve.  glibc's own execv, execl and execle end in
+#    __execve, and execlp and execvp come to it through __execvpe.  The wrapper
+#    owns that name (fc-execve.c), so all five are translated without a body of
+#    their own, as execvpe always was.  These are fakechroot's copies of glibc's
+#    of 2009, which an LD_PRELOAD library needs, because it cannot reach
+#    __execve, and a libc does not.  They were wired until 2026-12, and what
+#    the copy of execvp lacks was missing from the libc with it: a file that
+#    the kernel refuses with ENOEXEC goes to the shell (`env ./script' said
+#    "Exec format error" for a script without a first line, and Java's
+#    jspawnhelper with it), and without PATH the search is confstr (_CS_PATH),
+#    not the current directory first.  exec-test.c has the probes.
+execl
+execle
+execlp
+execv
+execvp
 
 # -- fts/ftw: not a gap.  Both descend by dirfd + basename through wrapped
 #    __openat64_nocancel / __opendir, so the translation already applies.

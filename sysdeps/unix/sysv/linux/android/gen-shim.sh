@@ -3,7 +3,7 @@
 #
 #   gen-shim.sh <name> <strong|plain> <assert|noassert> [none|<globl|weak>:<sym>]
 #
-# 110 of the port's 116 shims carry no information beyond their own name plus
+# 105 of the port's 111 shims carry no information beyond their own name plus
 # three table lookups -- binding, assert, asm -- so they are generated into
 # $(objpfx) rather than tracked.  The other 5 have content no table can express:
 # a compat_symbol, a real adaptation, or no vendor body to include at all.
@@ -11,7 +11,7 @@
 # HAPPENING.  See nix-on-droid/docs/ANDROID-GLIBC.md.
 #
 # Note the .globl/.set remedy is NOT in that set: it used to need a checked-in
-# file, but this script grew its fourth argument and the fourteen android-asm-*
+# file, but this script grew its fourth argument and the ten android-asm-*
 # entries are generated like everything else.
 #
 # A script rather than a $(if $(filter ...)) chain inside a make recipe on

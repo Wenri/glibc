@@ -1,19 +1,23 @@
 /* Runtime test for the exec family.
  *
  * Why it exists.  smoke-test calls execv/execl/execle/execlp/execvp but only
- * asks whether they RETURN without a signal, so it passed while all five were
- * functional no-ops: those wrappers expand nothing themselves
- * (android/execv.c:35 and friends just marshal arguments and call
- * the public execve), and until execve was wired that public name was glibc's
- * untranslated syscall stub.  /nix does not exist at the real root -- a raw
- * newfstatat of "/nix" returns -ENOENT -- so every store path they were handed
- * failed with ENOENT.  This test asks whether the child actually RAN.
+ * asks whether they RETURN without a signal, so it passed while none of the
+ * five worked: they marshal arguments and end in execve, and until execve was
+ * wired that was glibc's untranslated syscall stub.  /nix does not exist at
+ * the real root -- a raw newfstatat of "/nix" returns -ENOENT -- so every
+ * store path they were handed failed with ENOENT.  This test asks whether the
+ * child actually RAN.
+ *
+ * It also asks for what the five do besides: the search along PATH, and the
+ * shell for a script without a first line.  Both are glibc's own
+ * (posix/execvpe.c); the probes are here because fakechroot's copies of an
+ * older glibc stood in their place once and did neither as it is done today.
  *
  * BUILD AND RUN.  Both halves matter, and getting either wrong makes every
  * probe pass against the wrong libc:
  *
  *   A=/data/data/com.termux.nix/files
- *   gcc -O0 -g -o exec-test exec-test.c \
+ *   gcc -O0 -g -o exec-test exec-test.c -DANDROID_BASE=\"$A\" \
  *       -Wl,--dynamic-linker=$A<fc>/lib/ld-linux-aarch64.so.1 \
  *       -Wl,-rpath,$A<fc>/lib
  *   <fc>/lib/ld-linux-aarch64.so.1 --library-path <fc>/lib ./exec-test
@@ -408,6 +412,100 @@ main (int argc, char **argv)
       }
     unlink (interp);
     unlink (script);
+  }
+
+  puts ("\n== a script without a first line ==");
+  {
+    /* The kernel refuses such a file with ENOEXEC.  execlp, execvp and execvpe
+       then run it with the shell, as POSIX has it and as `env', `nice', `xargs'
+       and Java's jspawnhelper count on; the others report the error.  All of
+       that is __execvpe's, in posix/execvpe.c.  fakechroot's execvp is a copy of
+       glibc's of 2009 without it, and with it in place of glibc's own, as it was
+       here, `env ./script' ended in "Exec format error".  */
+    char dir[4096], noline[4200], line[4200], noexec[4200], path[8400];
+    snprintf (dir, sizeof dir, "/tmp/fc-exec-%d.d", (int) getpid ());
+    snprintf (noline, sizeof noline, "%s/fc-noline", dir);
+    snprintf (line, sizeof line, "%s/fc-line", dir);
+    snprintf (noexec, sizeof noexec, "%s/fc-noexec", dir);
+    snprintf (path, sizeof path, "%s/none:%s", dir, dir);
+    /* fc-noline and fc-line exit with CHILD_OK; fc-noexec may not be run.  */
+    static const struct { const char *name, *body; int mode; } files[] = {
+      { "fc-noline", "exit 42\n", 0755 },
+      { "fc-line", "#!/bin/sh\nexit 42\n", 0755 },
+      { "fc-noexec", "#!/bin/sh\nexit 42\n", 0644 },
+    };
+    int made = mkdir (dir, 0700) == 0;
+    for (size_t k = 0; made && k < sizeof files / sizeof files[0]; k++)
+      {
+	char name[4200];
+	snprintf (name, sizeof name, "%s/%s", dir, files[k].name);
+	int fd = open (name, O_WRONLY | O_CREAT | O_TRUNC, files[k].mode);
+	made = fd >= 0 && write (fd, files[k].body, strlen (files[k].body))
+			  == (ssize_t) strlen (files[k].body);
+	if (fd >= 0)
+	  close (fd);
+      }
+    if (!made)
+      printf ("  %-44s SKIP (%s)\n", "script without a first line",
+	      strerror (errno));
+    else
+      {
+	char *sa[] = { noline, NULL };
+	char *na[] = { (char *) "fc-noline", NULL };
+	char *la[] = { (char *) "fc-line", NULL };
+
+	PROBE ("execvp runs it with the shell", execvp (noline, sa));
+	PROBE ("execlp runs it with the shell",
+	       execlp (noline, noline, (char *) NULL));
+	PROBE ("execvpe runs it with the shell", execvpe (noline, sa, environ));
+#define REFUSES(call, want) { call; die (errno == (want) ? CHILD_OK : 10); }
+	PROBE ("execve reports ENOEXEC",
+	       REFUSES (execve (noline, sa, environ), ENOEXEC));
+	PROBE ("execv reports ENOEXEC", REFUSES (execv (noline, sa), ENOEXEC));
+	PROBE ("execl reports ENOEXEC",
+	       REFUSES (execl (noline, noline, (char *) NULL), ENOEXEC));
+	PROBE ("execle reports ENOEXEC",
+	       REFUSES (execle (noline, noline, (char *) NULL, environ),
+			ENOEXEC));
+	/* posix_spawnp searches PATH without the shell: the symbol versions
+	   that had it are older than this architecture.  */
+	PROBE ("posix_spawnp reports ENOEXEC", {
+	  pid_t pid;
+	  die (posix_spawnp (&pid, noline, NULL, NULL, sa, environ) == ENOEXEC
+	       ? CHILD_OK : 10);
+	});
+
+	puts ("\n== a name without a slash, along PATH ==");
+	PROBE ("execvp finds it in a later directory",
+	       { setenv ("PATH", path, 1); execvp ("fc-line", la); });
+	PROBE ("execlp finds it in a later directory",
+	       { setenv ("PATH", path, 1);
+		 execlp ("fc-line", "fc-line", (char *) NULL); });
+	PROBE ("and runs one without a first line with the shell",
+	       { setenv ("PATH", path, 1); execvp ("fc-noline", na); });
+	PROBE ("nowhere along PATH is ENOENT",
+	       { setenv ("PATH", path, 1);
+		 char *xa[] = { (char *) "fc-no-such", NULL };
+		 REFUSES (execvp ("fc-no-such", xa), ENOENT); });
+	PROBE ("found but not to be run is EACCES",
+	       { setenv ("PATH", path, 1);
+		 char *xa[] = { (char *) "fc-noexec", NULL };
+		 REFUSES (execvp ("fc-noexec", xa), EACCES); });
+	/* Without PATH the search is confstr (_CS_PATH) and nothing else.  The
+	   copy of 2009 began with the current directory.  */
+	PROBE ("without PATH, the current directory is not searched",
+	       { unsetenv ("PATH");
+		 if (chdir (dir) != 0) die (11);
+		 REFUSES (execvp ("fc-noline", na), ENOENT); });
+	PROBE ("without PATH, the standard one finds sh",
+	       { unsetenv ("PATH");
+		 execlp ("sh", "sh", "-c", "exit 42", (char *) NULL); });
+#undef REFUSES
+      }
+    unlink (noline);
+    unlink (line);
+    unlink (noexec);
+    rmdir (dir);
   }
 
   printf ("\n%d/%d probes ok\n", probes - failures, probes);
