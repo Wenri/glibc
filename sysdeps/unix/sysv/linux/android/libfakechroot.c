@@ -31,58 +31,14 @@
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
-/* pwd.h, dlfcn.h and setenv.h were vendor-inherited and unused here: no
-   getpw*, no dlsym, no setenv in this file.  */
+#include <array_length.h>
 #include <fd_to_filename.h>
 
 #include "wrapper.h"
 #include "getcwd.h"
 #include "readlink.h"
 
-/* Compile-time exclude list from configure --with-android-exclude-path */
-#if defined(ANDROID_PATH_TABLES)
-/* Compiled into glibc: the tables are pre-expanded into path-tables.h, which is
-   CHECKED IN beside this file rather than generated at build time.  Its source
-   of truth is common/pkgs/android-fakechroot.nix (excludePath / includePath),
-   and verify-fc.sh check 6 compares the two -- drift there silently changes
-   which paths get translated, moves no symbol and fails no build, so it is the
-   most consequential thing in the port and the least visible.
-
-   The Boost.PP path below is left intact and stays: it is header-only and
-   clean, and it is what lets this file still build in fakechroot's own tree.  */
 #include "path-tables.h"
-#elif defined(EXCLUDE_PATH_SEQ)
-#include <boost/preprocessor/seq/for_each.hpp>
-#include <boost/preprocessor/seq/size.hpp>
-
-#define EXCLUDE_PATH_ELEM(r, data, elem) elem,
-#define EXCLUDE_LENGTH_ELEM(r, data, elem) sizeof(elem) - 1,
-
-static const char * const exclude_list[] = {
-    BOOST_PP_SEQ_FOR_EACH(EXCLUDE_PATH_ELEM, _, EXCLUDE_PATH_SEQ)
-};
-static const size_t exclude_length[] = {
-    BOOST_PP_SEQ_FOR_EACH(EXCLUDE_LENGTH_ELEM, _, EXCLUDE_PATH_SEQ)
-};
-static const size_t exclude_max = BOOST_PP_SEQ_SIZE(EXCLUDE_PATH_SEQ);
-#else
-#error "ANDROID_EXCLUDE_PATH must be set at configure time"
-#endif
-
-/* Compile-time include list (overrides excludes) from configure */
-#if defined(ANDROID_PATH_TABLES)
-/* provided by path-tables.h above */
-#elif defined(INCLUDE_PATH_SEQ)
-static const char * const include_list[] = {
-    BOOST_PP_SEQ_FOR_EACH(EXCLUDE_PATH_ELEM, _, INCLUDE_PATH_SEQ)
-};
-static const size_t include_length[] = {
-    BOOST_PP_SEQ_FOR_EACH(EXCLUDE_LENGTH_ELEM, _, INCLUDE_PATH_SEQ)
-};
-static const size_t include_max = BOOST_PP_SEQ_SIZE(INCLUDE_PATH_SEQ);
-#else
-#error "ANDROID_INCLUDE_PATH must be set at configure time"
-#endif
 
 
 /* List of environment variables to preserve on clearenv().
@@ -93,8 +49,8 @@ static const size_t include_max = BOOST_PP_SEQ_SIZE(INCLUDE_PATH_SEQ);
    LD_PRELOAD is residue rather than a feature).  All three had zero readers in
    either tree; dropped.
 
-   ANDROID_DEBUG is COUPLED to the getenv in fakechroot_debug below -- renaming
-   one without the other silently changes which name survives clearenv().  */
+   ANDROID_DEBUG is COUPLED to fakechroot_init below -- renaming one without the
+   other silently changes which name survives clearenv().  */
 const char * const preserve_env_list[] = {
     "ANDROID_DEBUG",
     "LD_LIBRARY_PATH"
@@ -102,18 +58,24 @@ const char * const preserve_env_list[] = {
 const size_t preserve_env_list_count = sizeof preserve_env_list / sizeof preserve_env_list[0];
 
 
+LOCAL bool fakechroot_debugging;
+
+/* Every wrapper asks for ANDROID_DEBUG, so look for it once.  This may come
+   before the libc has set environ.  */
+static void CONSTRUCTOR fakechroot_init (int argc, char **argv, char **envp)
+{
+    for (; *envp != NULL; envp++) {
+        if (strncmp(*envp, "ANDROID_DEBUG=", 14) == 0)
+            fakechroot_debugging = true;
+    }
+}
+
+
 LOCAL int fakechroot_debug (const char *fmt, ...)
 {
     int ret;
     char newfmt[2048];
     va_list ap;
-
-    /* Check ANDROID_DEBUG BEFORE va_start to avoid undefined behavior.
-     * Calling va_start without va_end is undefined behavior that can
-     * corrupt the stack/heap on some architectures.
-     * Coupled to the preserve_env_list entry above. */
-    if (!getenv("ANDROID_DEBUG"))
-        return 0;
 
     va_start(ap, fmt);
 
@@ -126,131 +88,117 @@ LOCAL int fakechroot_debug (const char *fmt, ...)
 }
 
 
-
-/* Check if path matches any prefix in the given list */
-static inline bool match_prefix_list(const char *v_path, size_t len,
-                                     const char * const *list, const size_t *lengths, size_t count)
+/* PATH from its first name on: without the slashes and the "." in front.  */
+static const char *first_name(const char *path)
 {
-    for (size_t i = 0; i < count; i++) {
-        const size_t prefix_len = lengths[i];
-
-        /* Path must be at least as long as the prefix */
-        if (len < prefix_len)
-            continue;
-
-        /* Check prefix match */
-        if (strncmp(list[i], v_path, prefix_len) != 0)
-            continue;
-
-        /* Match if exact or followed by '/' */
-        if (len == prefix_len || v_path[prefix_len] == '/')
-            return true;
-    }
-    return false;
+    while (*path == '/' || (*path == '.' && (path[1] == '/' || path[1] == '\0')))
+        path++;
+    return path;
 }
 
 
-/* Decide for an absolute path.  */
-static inline bool localdir_decide(const char *v_path)
+/* Whether NAME, a path without the slash in front, is DIR or something below
+   it.  */
+static bool is_below(const char *name, const char *dir)
 {
-    const size_t len = strlen(v_path);
-
-    /* Include list overrides exclude list */
-    if (match_prefix_list(v_path, len, include_list, include_length, include_max))
-        return false;  /* NOT local, should translate */
-
-    /* Check exclude list (tail call) */
-    return match_prefix_list(v_path, len, exclude_list, exclude_length, exclude_max);
+    for (; *dir != '\0'; name++, dir++) {
+        if (*name != *dir)
+            return false;
+        if (*name == '/')
+            name += strspn(name, "/") - 1;
+    }
+    return *name == '\0' || *name == '/';
 }
 
 
-/* Whether PATH, an absolute one, is real as it is: on the exclude list and not
-   on the include list.  A relative one is not known to be, see below.  */
-LOCAL bool fakechroot_localdir(const char *p_path)
+/* Whether NAME, likewise, is Android's and so real as it is.  */
+static bool is_android(const char *name)
 {
-    if (!p_path || p_path[0] != '/')
-        return false;
+    size_t i = 0;
 
-    return localdir_decide(p_path);
+    while (!is_below(name, exclude_list[i])) {
+        if (++i == array_length(exclude_list))
+            return false;
+    }
+    for (i = 0; i < array_length(include_list); i++) {
+        if (is_below(name, include_list[i]))
+            return false;
+    }
+    return true;
 }
 
 
-/* Whether the kernel could resolve PATH, a relative one, to something else
-   than its name in here means.  That takes passing through the root: by a ".."
-   that climbs to it, or by beginning there with the name of one of Android's
-   directories.  Whether it begins there costs a system call to know, so this
-   only says whether it could.  */
-static bool relative_meets_root(const char *path)
+LOCAL bool fakechroot_localdir(const char *path)
 {
-    const char *p = path;
-    size_t len, i;
-
-    while (p[0] == '.' && p[1] == '/') {
-        for (p += 2; *p == '/'; p++);
-    }
-
-    len = strcspn(p, "/");
-    for (i = 0; len > 0 && i < exclude_max; i++) {
-        const char *name = exclude_list[i] + 1;
-
-        if (strncmp(name, p, len) == 0 && (name[len] == '\0' || name[len] == '/'))
-            return true;
-    }
-
-    for (; (p = strstr(p, "..")) != NULL; p += 2) {
-        if ((p == path || p[-1] == '/') && (p[2] == '/' || p[2] == '\0'))
-            return true;
-    }
-    return false;
+    return path != NULL && *path == '/' && is_android(first_name(path));
 }
 
 
-/* Whether PATH, followed by name from the directory NAME in here, comes to the
-   root: it starts there, or its ".." climb as far.  */
-static bool relative_reaches_root(const char *name, const char *path)
+/* DIR, a slash and NAME in BUF, or NULL and ENAMETOOLONG.  Rejecting beats
+   truncating: a truncated path can name a DIFFERENT EXISTING FILE.  */
+static const char *join(const char *dir, const char *name, char *buf)
 {
-    const char *p;
-    long depth = 0;
+    const size_t dirlen = strlen(dir), size = strlen(name) + 1;
 
-    for (p = name; *p != '\0'; p++) {
-        if (p[0] == '/' && p[1] != '/' && p[1] != '\0')
+    if (dirlen + 1 + size > FAKECHROOT_PATH_MAX) {
+        __set_errno(ENAMETOOLONG);
+        return NULL;
+    }
+    char *const slash = __mempcpy(buf, dir, dirlen);
+    *slash = '/';
+    memcpy(slash + 1, name, size);
+    return buf;
+}
+
+
+LOCAL const char *expand_chroot_rel_path(const char *path, char *buf)
+{
+    if (path == NULL || *path != '/' || fakechroot_localdir(path))
+        return path;
+    return join(ANDROID_BASE, path + 1, buf);
+}
+
+
+/* What follows in PATH where it is in the root for the last time, or NULL if it
+   never is.  It starts DEPTH directories below the root.  */
+static const char *behind_root(const char *path, size_t depth)
+{
+    const char *rest = depth == 0 ? path : NULL;
+
+    if (strstr(path, "..") == NULL)
+        return rest;
+    while (*(path += strspn(path, "/")) != '\0') {
+        const size_t len = strcspn(path, "/");
+
+        if (len == 2 && path[0] == '.' && path[1] == '.')
+            depth -= depth > 0;
+        else if (len != 1 || path[0] != '.')
             depth++;
+        path += len;
+        if (depth == 0)
+            rest = path;
     }
-    if (depth == 0)
-        return true;
-
-    for (p = path; *p != '\0'; p += strspn(p, "/")) {
-        const size_t len = strcspn(p, "/");
-
-        if (len == 2 && p[0] == '.' && p[1] == '.') {
-            if (--depth == 0)
-                return true;
-        }
-        else if (len > 1 || p[0] != '.')
-            depth++;
-        p += len;
-    }
-    return false;
+    return rest;
 }
 
 
 extern __typeof (getcwd) __android_next_getcwd;
 extern __typeof (readlink) __android_next_readlink;
 
-/* The real path for PATH, a relative one, that starts at DIRFD: PATH itself
-   where that is right, which wrapper.h explains.  */
-LOCAL const char *fakechroot_expand_relative(int dirfd, const char *path, char *buf)
+/* How many directories below the root PATH, a relative one, starts at DIRFD, or
+   -1 if it cannot come to the root from there.  */
+static ssize_t depth_of_start(int dirfd, const char *path)
 {
     char dir[FAKECHROOT_PATH_MAX];
     const char *name;
-    size_t len;
+    ssize_t depth = 0;
     int saved_errno = errno;
 
-    if (!relative_meets_root(path))
-        return path;
+    /* That takes a "..", or the name of one of Android's directories if this is
+       the root.  Where it is costs a system call to know.  */
+    if (!is_android(first_name(path)) && strstr(path, "..") == NULL)
+        return -1;
 
-    /* Where it starts.  If the kernel does not say, the path is its to judge
-       as well.  */
     if (dirfd == AT_FDCWD) {
         if (nextcall(getcwd)(dir, sizeof dir) == NULL)
             dir[0] = '\0';
@@ -265,23 +213,32 @@ LOCAL const char *fakechroot_expand_relative(int dirfd, const char *path, char *
     __set_errno(saved_errno);
 
     /* Outside of the root the kernel's names are the ones that count, and so
-       they are where chroot_name() leaves them alone.  Inside, the kernel
-       walks the path as we would until it comes to the root, which it does
-       not know: there ".." has to stop and Android's directories begin.  */
-    if (dir[0] != '/' || (name = chroot_name(dir)) == NULL
-        || !relative_reaches_root(name, path))
+       they are where chroot_name() leaves them alone.  */
+    name = chroot_name(dir);
+    if (name == NULL)
+        return -1;
+    for (; *(name += strspn(name, "/")) != '\0'; name += strcspn(name, "/"))
+        depth++;
+    return depth;
+}
+
+
+LOCAL const char *expand_chroot_path_at(int dirfd, const char *path, char *buf)
+{
+    const char *rest, *name;
+    ssize_t depth = 0;
+
+    if (path == NULL)
+        return NULL;
+    if (*path != '/' && (depth = depth_of_start(dirfd, path)) < 0)
+        return path;
+    if ((rest = behind_root(path, depth)) == NULL)
         return path;
 
-    len = strlen(name);
-    if (len + 1 + strlen(path) >= FAKECHROOT_PATH_MAX) {
-        __set_errno(ENAMETOOLONG);
-        return NULL;
-    }
-    memcpy(buf, name, len);
-    buf[len] = '/';
-    strcpy(buf + len + 1, path);
-    dedotdot(buf);
-    return expand_chroot_rel_path(buf, buf);
+    name = first_name(rest);
+    if (!is_android(name))
+        return join(ANDROID_BASE, name, buf);
+    return name > rest ? name - 1 : join("", name, buf);
 }
 
 

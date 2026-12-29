@@ -30,7 +30,6 @@
 #include "wrapper.h"
 
 #include "strlcpy.h"
-#include "dedotdot.h"
 
 #ifdef HAVE___XSTAT64
 # include "__xstat64.h"
@@ -100,7 +99,6 @@ wrapper(chroot, int, (const char * path))
         }
         snprintf(tmp, FAKECHROOT_PATH_MAX, "%s/%s", cwd, path);
     }
-    dedotdot(tmpptr);
     path = tmpptr;
 
     /* Suppress a trailing slash */

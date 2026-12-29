@@ -35,11 +35,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "dedotdot.h"
 #include "selfexe.h"
-
-
-#define debug fakechroot_debug
 
 
 #ifdef HAVE___ATTRIBUTE__VISIBILITY
@@ -55,6 +51,13 @@
 #else
 # define CONSTRUCTOR
 #endif
+
+/* A trace of the wrappers' calls, if ANDROID_DEBUG is set at the start.  */
+extern LOCAL bool fakechroot_debugging;
+LOCAL int fakechroot_debug (const char *, ...);
+
+#define debug(...) \
+    do { if (__glibc_unlikely(fakechroot_debugging)) fakechroot_debug(__VA_ARGS__); } while (0)
 
 #if defined(PATH_MAX)
 # define FAKECHROOT_PATH_MAX PATH_MAX
@@ -86,10 +89,7 @@
 #endif
 
 /* Whether a path, an absolute one, is real as it is: one of Android's.  */
-bool fakechroot_localdir (const char *);
-
-/* expand_chroot_path_at() for a relative path.  */
-const char *fakechroot_expand_relative (int, const char *, char *);
+LOCAL bool fakechroot_localdir (const char *);
 
 /* ANDROID_BASE is guaranteed non-empty by configure */
 /* Compile-time constant for ANDROID_BASE length */
@@ -163,67 +163,28 @@ static inline void narrow_chroot_path(char *path)
 
 /* From the name of a path in here to the real one.
 
-   An absolute path gets ANDROID_BASE in front, unless fakechroot_localdir()
-   says that it is one of Android's.
+   The kernel walks the path, as on any Unix.  All that it does not know is where
+   the root is: an absolute path starts there, a ".." that climbs to it has to
+   stop, and from it the names of Android's directories lead out.  So a path is
+   taken from where it is in the root for the last time, and gets ANDROID_BASE in
+   front, or nothing if it goes on to one of Android's.  A relative one that never
+   comes to the root stays as it is.
 
-   A relative path starts at the current directory or at a DIRFD, which are
-   real, so the kernel resolves it, as it does on any Unix, and to what its
-   name in here means.  That ends at the root, which is not the kernel's: a
-   ".." that climbs to it has to stop there, and from it the names of Android's
-   directories lead out (cd /; cat proc/version).  Only a path with a ".." in
-   it, or one that begins with such a name, can come to the root.  Of those the
-   directory is asked for, and the ones that do come there are resolved by
-   name, as every relative path is upstream.  The others cost nothing.
-
-   Upstream makes every relative path absolute first, with a getcwd() each, and
-   for a DIRFD by an fchdir() of the whole process to it and back, under the
-   feet of the other threads.  Here /proc/self/fd names the directory.
-
-   ADAPTED FOR GLIBC -- not upstream fakechroot.  These return NULL, with errno
-   set, if the real path is longer than BUF, which has FAKECHROOT_PATH_MAX
-   bytes.  Upstream memmove()s without a bound.  Rejecting beats truncating: a
-   truncated path can name a DIFFERENT EXISTING FILE.  Nothing is lost, since
-   the kernel has the same limit.  The wrappers that pass the result straight to
-   nextcall() need no change: nextcall(f)(NULL, ...) fails.  Callers that COPY or
-   DEREFERENCE it have to check -- see chroot.c, glob.c, realpath.c, execve.c.  */
-
-static inline const char *expand_chroot_rel_path(const char *path, char *buf)
-{
-    if (path == NULL || *path != '/' || fakechroot_localdir(path)) {
-        return path;
-    }
-    const size_t path_len = strlen(path);
-    if (path_len + ANDROID_BASE_LEN >= FAKECHROOT_PATH_MAX) {
-        __set_errno(ENAMETOOLONG);
-        return NULL;
-    }
-    /* memmove handles both path==buf (overlap) and path!=buf cases */
-    memmove(buf + ANDROID_BASE_LEN, path, path_len + 1);
-    memcpy(buf, ANDROID_BASE, ANDROID_BASE_LEN);
-    return buf;
-}
-
-static inline const char *expand_chroot_path_at(int dirfd, const char *path, char *buf)
-{
-    if (path == NULL || fakechroot_localdir(path)) {
-        return path;
-    }
-    if (*path != '/') {
-        return fakechroot_expand_relative(dirfd, path, buf);
-    }
-    if (strlen(path) >= FAKECHROOT_PATH_MAX) {
-        __set_errno(ENAMETOOLONG);
-        return NULL;
-    }
-    strcpy(buf, path);
-    dedotdot(buf);
-    return expand_chroot_rel_path(buf, buf);
-}
+   The result is PATH, something in it, or in BUF, which has FAKECHROOT_PATH_MAX
+   bytes.  It is NULL, with errno set, if it does not fit in there.  The wrappers
+   that pass it straight to nextcall() need not look: nextcall(f)(NULL, ...)
+   fails.  Callers that COPY or DEREFERENCE it have to check -- see chroot.c,
+   glob.c, realpath.c, execve.c.  */
+LOCAL const char *expand_chroot_path_at (int, const char *, char *);
 
 static inline const char *expand_chroot_path(const char *path, char *buf)
 {
     return expand_chroot_path_at(AT_FDCWD, path, buf);
 }
+
+/* The same for the text of a symbolic link or a pattern, which stay as they are
+   but for ANDROID_BASE in front of an absolute one.  */
+LOCAL const char *expand_chroot_rel_path (const char *, char *);
 
 /* expand_chroot_path() for what opens or runs PATH: /proc/self/exe is the
    program there, not the loader that runs it (selfexe.c).  */
@@ -384,7 +345,5 @@ static inline const char *expand_chroot_file_at(int dirfd, const char *path, cha
 
 extern const char * const preserve_env_list[];
 extern const size_t preserve_env_list_count;
-
-int fakechroot_debug (const char *, ...);
 
 #endif

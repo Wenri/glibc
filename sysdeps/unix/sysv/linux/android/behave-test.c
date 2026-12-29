@@ -308,6 +308,20 @@ int main(int argc,char**argv){
         printf ("  realpath(\"/nix/../nix\")      %s\n", ok ? "ok" : "MISMATCH");
         if (!ok) fails++;
         free (rp); } }
+  /* The kernel walks a path from where it is in the root for the last time, which
+     may be its end: /data in here is not Android's.  */
+  if (!raw_exists ("/nix") && expect)
+    { static const char *const p[][2] = {
+        { "/x/..", "/" }, { "/x/../y/..", "/" }, { "/x/../data/..", "/" },
+        { "/x/y/../../data/..", "/" }, { "/x/../data/../.", "/" },
+        { "/x/../etc/.", "/etc" }, { "/x/../nix/store/..", "/nix" } };
+      struct stat a, b; int ok = 1;
+      for (size_t i = 0; i < sizeof p / sizeof p[0]; i++)
+        if (stat (p[i][0], &a) != 0 || stat (p[i][1], &b) != 0
+            || a.st_ino != b.st_ino || a.st_dev != b.st_dev)
+          { printf ("    %s is not %s\n", p[i][0], p[i][1]); ok = 0; }
+      printf ("  .. and . at the end           %s\n", ok ? "ok" : "MISMATCH");
+      if (!ok) fails++; }
   /* Relative paths are the kernel's to resolve, except through the root: a ".."
      stops there, and Android's directories begin there.  /nix and /etc are
      below it, /proc is not.  */

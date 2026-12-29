@@ -989,7 +989,7 @@ endif # $(subdir) == string
 # Sources are a byte-for-byte vendor import under android/ (see
 # nix-on-droid/docs/ANDROID-GLIBC.md); the fc-*.c files here are the build-visible
 # wrappers.  Every build-visible source is fc-PREFIXED and lives here, NOT in
-# the module directory, and there is deliberately NO vpath: the module holds 161
+# the module directory, and there is deliberately NO vpath: the module holds 160
 # files named after libc functions (getcwd.c, opendir.c, ...), so a vpath makes
 # them silently SHADOW glibc's own sources of the same name.  That is invisible
 # until a shadowed routine happens to be wired -- it first showed up as
@@ -1082,7 +1082,7 @@ sysdep_routines += $(android-syscall-$(subdir))
 # no glibc source is renamed for them -- they only need the include path.
 # Keep the continuation line: verify-fc.sh reads a table up to the first line
 # that ends in something other than a backslash, and an empty line is not one.
-android-support-io      := libfakechroot dedotdot \
+android-support-io      := libfakechroot \
                               selfexe
 
 android-wrappers := $(android-wrappers-$(subdir))
@@ -1136,8 +1136,8 @@ ifneq ($(boost-pp-inc),)
 android-inc += -isystem $(boost-pp-inc)
 endif
 
-# --- shims: 105 generated, 6 checked in ------------------------------------
-# 108 wrappers + 3 support objects = 111, minus the 6 in android-shim-hand.
+# --- shims: 104 generated, 6 checked in ------------------------------------
+# 108 wrappers + 2 support objects = 110, minus the 6 in android-shim-hand.
 # (110 and 116 while execv, execl, execle, execlp and execvp were wrapped: see
 # android/UNWIRED for why glibc's own are the ones to have.)
 # (Was 106/111 until verify-fc.sh's table regex was corrected: [a-z]* never

@@ -297,44 +297,7 @@ else
   fail=1
 fi
 
-echo "== 6. path-tables.h internal consistency, and the unwired manifest =="
-# path-tables.h is the whole translation POLICY -- which prefixes are local and
-# which get rewritten.  Drift here does not fail a build or move a symbol: it
-# silently changes which paths are translated, which is the most consequential
-# thing in the port and the least visible.
-#
-# This check USED to diff the header against common/pkgs/android-fakechroot.nix,
-# which the header still named as SOURCE OF TRUTH.  That file was deleted with
-# the fakechroot package, and the check then printed "skipped" WITHOUT setting
-# fail -- so it reported ALL CHECKS PASSED while guarding nothing.  With the
-# second copy gone there is no cross-file drift left to detect: the header IS
-# the source of truth now.  What remains checkable is its internal consistency,
-# which is where a hand edit actually goes wrong.
-#
-# <name>_length[] is index-parallel with <name>_list[] and each entry restates
-# its own string as sizeof("...") - 1.  Add an entry to one array and not the
-# other, or in a different order, and match_prefix_list reads a length that
-# belongs to a different prefix.  Nothing else would notice.
-ptlist() { awk -v n="$1" -v k="$2" \
-             '$0 ~ "^static const (char \\* const|size_t) "n"_"k"\\[\\] *= *\\{" {f=1; next}
-              f && /^\};/ {exit}
-              f {while (match ($0, /"[^"]*"/))
-                   { print substr ($0, RSTART+1, RLENGTH-2)
-                     $0 = substr ($0, RSTART+RLENGTH) } }' "$SRCDIR/path-tables.h"; }
-pt_fail=0
-for t in exclude include; do
-  a=$(ptlist "$t" list); b=$(ptlist "$t" length)
-  n_a=$(printf '%s\n' "$a" | grep -c .)
-  if [ "$a" = "$b" ] && [ "$n_a" -gt 0 ]; then
-    note "  ${t}_list vs ${t}_length" "$n_a entries, index-parallel  ok"
-  else
-    note "  ${t}_list vs ${t}_length" "MISMATCH"
-    diff <(printf '%s\n' "$a") <(printf '%s\n' "$b") |
-      sed "s/^</    only in ${t}_list:   /; s/^>/    only in ${t}_length: /" | grep -E 'only in'
-    pt_fail=1
-  fi
-done
-
+echo "== 6. the unwired manifest =="
 # The manifest: every .c in this directory is either named by a Makefile table
 # or listed in UNWIRED, with a reason.  Without this a vendor file that nothing
 # compiles is indistinguishable from one that does -- see UNWIRED's header for
@@ -356,13 +319,12 @@ if [ -r "$MANIFEST" ]; then
     diff <(printf '%s\n' "$derived") <(printf '%s\n' "$declared") |
       sed 's/^</    compiled by nothing, not in UNWIRED: /; s/^>/    in UNWIRED but a table names it:    /' |
       grep -E 'UNWIRED'
-    pt_fail=1
+    fail=1
   fi
 else
   note "  unwired .c vs UNWIRED" "MISSING $MANIFEST"
-  pt_fail=1
+  fail=1
 fi
-[ $pt_fail -eq 0 ] || fail=1
 
 # A SYS_* that sys-syscall-compat.h does not have makes the #ifdef around its
 # case false, and the case is gone without a word.
