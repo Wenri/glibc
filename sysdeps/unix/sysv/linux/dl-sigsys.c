@@ -180,11 +180,12 @@ sigsys_redirect (ucontext_t *ctx, int nr)
 static void
 sigsys_handler (int sig, siginfo_t *info, void *ucontext)
 {
+  ucontext_t *const ctx = (ucontext_t *) ucontext;
+
   if (info->si_code != SYS_SECCOMP)
     goto chain;
 
   {
-    ucontext_t *const ctx = (ucontext_t *) ucontext;
     const int nr = info->si_syscall;
 
     /* uid/gid calls cannot do anything on Android; report success.  */
@@ -225,7 +226,13 @@ chain:
        only NULL, so a handler installed as
        { .sa_handler = SIG_IGN, .sa_flags = SA_SIGINFO } jumped to address 1.  */
     if (h == NULL || h == (void *) SIG_IGN || h == (void *) SIG_DFL)
-      return;
+      {
+	/* A call that is in none of our lists did not run either.  What is in
+	   x0 is still its first argument, and would pass for its result.  */
+	if (info->si_code == SYS_SECCOMP)
+	  sigsys_set_return (ctx, -ENOSYS);
+	return;
+      }
 
     if (atomic_load_relaxed (&sigsys_saved_flags) & SA_SIGINFO)
       ((void (*) (int, siginfo_t *, void *)) h) (sig, info, ucontext);
@@ -266,14 +273,21 @@ _dl_sigsys_install (void)
   struct kernel_sigaction kact, koact;
 
   kact.k_sa_handler = (__sighandler_t) sigsys_handler;
-  /* SA_SIGINFO alone, deliberately.  nix-on-droid/docs/SECCOMP.md used to say delivery needs
+  /* No SA_RESTORER, deliberately.  nix-on-droid/docs/SECCOMP.md used to say delivery needs
      an SA_RESTORER trampoline, citing commit 1b08c2f846 -- but that commit
      touched only arm, i386 and x86_64, there is no aarch64 sigrestorer.S, and
      aarch64/libc_sigaction.c:21-25 propagates a restorer only when the caller
      already set the flag.  The deployed preload installs with SA_SIGINFO alone
      (sigaction.c:245) and demonstrably works on this device, because the
-     kernel supplies __kernel_rt_sigreturn from the vDSO.  */
-  kact.sa_flags = SA_SIGINFO;
+     kernel supplies __kernel_rt_sigreturn from the vDSO.
+
+     SA_ONSTACK, for what does not run on a stack of ours.  The kernel puts
+     more than 4 KB on the stack before it calls a handler.  A goroutine may
+     have less than that, with the memory of others below it, and a blocked
+     system call damaged Go programs that have cgo.  Go gives its threads signal
+     stacks, so it only takes to use them.  A thread without one is not affected.
+     A handler of the application runs there as well, through the chain above.  */
+  kact.sa_flags = SA_SIGINFO | SA_ONSTACK;
   kact.sa_restorer = NULL;
   __sigemptyset (&kact.sa_mask);
 

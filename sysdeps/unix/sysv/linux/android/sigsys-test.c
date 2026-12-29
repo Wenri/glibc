@@ -49,6 +49,8 @@
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <time.h>
+#include <ucontext.h>
+#include <sys/mman.h>
 
 #ifndef __aarch64__
 int main (void) { puts ("sigsys-test: aarch64 only, skipping"); return 0; }
@@ -62,6 +64,7 @@ int main (void) { puts ("sigsys-test: aarch64 only, skipping"); return 0; }
 #define NR_setuid       146     /* (deleted) no-op category           */
 #define NR_getuid       174
 #define NR_acct          89     /* in no category: reaches the chain  */
+#define NR_setgroups    159     /* no-op category                     */
 #define NR_keyctl       219     /* blocked category                   */
 #define NR_add_key      217     /* blocked category                   */
 #define NR_clone3       435     /* (deleted) blocked category         */
@@ -160,6 +163,15 @@ app_sigsys (int sig, siginfo_t *info, void *ctx)
   app_handler_ran = 1;
 }
 
+static ucontext_t main_context, small_context;
+static long small_result;
+
+static void
+on_small_stack (void)
+{
+  small_result = raw (NR_keyctl, 0, 0, 0, 0, 0);
+}
+
 int
 main (void)
 {
@@ -195,8 +207,35 @@ main (void)
 	 WANT ("rc", raw (NR_add_key, 0, 0, 0, 0, 0), -ENOSYS));
   CHILD ("landlock_create_ruleset -> -ENOSYS",
 	 WANT ("rc", raw (NR_landlock, 0, 0, 0, 0, 0), -ENOSYS));
-  CHILD ("clone3 -> -ENOSYS",
-	 WANT ("rc", raw (NR_clone3, 0, 0, 0, 0, 0), -ENOSYS));
+  /* Android 17 lets this one through, and then it is the kernel that does not
+     like a size of 0.  Android 12 does not.  */
+  CHILD ("clone3 -> -ENOSYS, or the kernel's own answer",
+	 {
+	   long rc = raw (NR_clone3, 0, 0, 0, 0, 0);
+	   SHOW ("clone3", rc);
+	   if (rc != -ENOSYS && rc != -EINVAL) die (1);
+	 });
+
+  /* Go's case: a stack with less room than the kernel needs to deliver a
+     signal, in a thread that has a signal stack.  Here the end of the stack
+     kills; in a Go program there is the memory of other goroutines.  */
+  CHILD ("on a 4 KB stack, with a signal stack",
+	 {
+	   static char alt[32768];
+	   stack_t ss = { .ss_sp = alt, .ss_size = sizeof alt };
+	   char *m = mmap (NULL, 65536 + 4096, PROT_NONE,
+			   MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+	   if (m == MAP_FAILED || sigaltstack (&ss, NULL) != 0
+	       || mprotect (m + 65536, 4096, PROT_READ | PROT_WRITE) != 0)
+	     { perror ("      stacks"); die (2); }
+	   getcontext (&small_context);
+	   small_context.uc_stack.ss_sp = m + 65536;
+	   small_context.uc_stack.ss_size = 4096;
+	   small_context.uc_link = &main_context;
+	   makecontext (&small_context, on_small_stack, 0);
+	   swapcontext (&main_context, &small_context);
+	   WANT ("rc", small_result, -ENOSYS);
+	 });
 
   puts ("\n== no-op category: uid/gid calls report success, change nothing ==");
 
@@ -212,24 +251,17 @@ main (void)
 	   if (uid == 0) die (2);       /* it actually worked -- wrong */
 	 });
 
+  CHILD ("setgroups -> 0",
+	 WANT ("rc", raw (NR_setgroups, 1, 0, 0, 0, 0), 0));
+
   puts ("\n== uncategorised: reaches the chain, app has SIG_DFL ==");
 
-  /* The coarse deployment gate: acct(NULL) went from rc=159 (killed by SIGSYS)
-     to returning.  But it proves less than it looks, and this is the experiment
-     that shows why.  acct is in no category, so it falls through to the chain
-     path, finds SIG_DFL and returns having written nothing to x0 -- and on
-     aarch64 x0 is both the first argument register and the return register.  So
-     the "return value" is just whatever was passed as argument 0.
-     acct(NULL) == 0 is not a success indication; it is the NULL coming back.
-     That also explains the reference glibc-plus-preload's 0, which the port
-     notes had recorded as unexplained.  */
-  CHILD ("uncategorised syscall returns its own first argument",
-	 {
-	   SHOW ("acct(NULL)", raw (NR_acct, 0, 0, 0, 0, 0));
-	   SHOW ("acct((char *) 0x1234)", raw (NR_acct, 0x1234, 0, 0, 0, 0));
-	   WANT ("acct(NULL)", raw (NR_acct, 0, 0, 0, 0, 0), 0);
-	   WANT ("acct(0x1234)", raw (NR_acct, 0x1234, 0, 0, 0, 0), 0x1234);
-	 });
+  /* acct is in no category, so it falls through to the chain and finds SIG_DFL.
+     The handler has to write an answer there as well: on aarch64 x0 is both the
+     first argument and the result, and what nobody writes is the argument, which
+     looks like success.  Hence an argument that is not 0.  */
+  CHILD ("uncategorised syscall -> -ENOSYS",
+	 WANT ("acct(0x1234)", raw (NR_acct, 0x1234, 0, 0, 0, 0), -ENOSYS));
 
   puts ("\n== the syscall() path: answered in userspace, never trapped ==");
 

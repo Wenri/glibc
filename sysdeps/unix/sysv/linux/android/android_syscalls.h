@@ -143,6 +143,9 @@ static inline bool is_noop_syscall(int syscall_nr)
 #ifdef SYS_setfsgid32
     case SYS_setfsgid32:
 #endif
+#ifdef SYS_setgroups
+    case SYS_setgroups:
+#endif
         return true;
     default:
         return false;

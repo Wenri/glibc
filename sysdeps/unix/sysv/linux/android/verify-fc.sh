@@ -364,6 +364,14 @@ else
 fi
 [ $pt_fail -eq 0 ] || fail=1
 
+# A SYS_* that sys-syscall-compat.h does not have makes the #ifdef around its
+# case false, and the case is gone without a word.
+if sh "$SRCDIR/regen-sys-syscall-compat.sh" --check; then
+  note "  sys-syscall-compat.h" "complete  ok"
+else
+  fail=1
+fi
+
 echo "== 7. the counts quoted in prose must match the tables =="
 # These went stale TWICE -- once when the shim set grew, and once when
 # gen-shim.sh took over the .globl/.set cases and android-shim-hand shrank from

@@ -301,6 +301,9 @@
 #if !defined SYS_setgid32 && defined __NR_setgid32
 # define SYS_setgid32 __NR_setgid32
 #endif
+#if !defined SYS_setgroups && defined __NR_setgroups
+# define SYS_setgroups __NR_setgroups
+#endif
 #if !defined SYS_setregid && defined __NR_setregid
 # define SYS_setregid __NR_setregid
 #endif
@@ -368,4 +371,4 @@
 # define SYS_utimensat __NR_utimensat
 #endif
 
-#endif
+#endif /* _FAKECHROOT_SYS_SYSCALL_COMPAT_H */
