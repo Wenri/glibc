@@ -18,7 +18,7 @@
    the claim is why nobody looked.  android/glob.c was fixed and this copy was
    not, so the compat arm kept an unbounded strcpy of a filesystem-supplied
    path into a stack buffer, an `rc < 0' test that is never true, a NULL deref
-   under GLOB_DOOFFS, and a prefix strip that ignored ANDROID_DISABLE_NARROW.
+   under GLOB_DOOFFS, and a prefix strip that ignored programs with real names.
 
    The shared half now lives in android/glob-narrow.h and there is nothing left
    to keep in step: only the nextcall target and the version tags differ.  */

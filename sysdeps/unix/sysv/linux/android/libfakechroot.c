@@ -33,6 +33,7 @@
 #include <stdio.h>
 #include <array_length.h>
 #include <fd_to_filename.h>
+#include <ldsodefs.h>
 
 #include "wrapper.h"
 #include "getcwd.h"
@@ -58,12 +59,20 @@ const char * const preserve_env_list[] = {
 const size_t preserve_env_list_count = sizeof preserve_env_list / sizeof preserve_env_list[0];
 
 
+LOCAL bool fakechroot_real_names;
 LOCAL bool fakechroot_debugging;
 
-/* Every wrapper asks for ANDROID_DEBUG, so look for it once.  This may come
-   before the libc has set environ.  */
+/* What holds for the whole process.  This may come before the libc has set
+   environ.  */
 static void CONSTRUCTOR fakechroot_init (int argc, char **argv, char **envp)
 {
+#ifdef SHARED
+    const ElfW(Ehdr) *const program =
+        (const void *) GL (dl_ns)[LM_ID_BASE]._ns_loaded->l_map_start;
+
+    fakechroot_real_names = memcmp(program->e_ident, ELFMAG, SELFMAG) == 0
+        && (program->e_flags & EF_ANDROID_REAL_NAMES) != 0;
+#endif
     for (; *envp != NULL; envp++) {
         if (strncmp(*envp, "ANDROID_DEBUG=", 14) == 0)
             fakechroot_debugging = true;

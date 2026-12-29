@@ -52,6 +52,12 @@
 # define CONSTRUCTOR
 #endif
 
+/* In e_flags of a program, where this architecture has none of its own: see
+   chroot_name.  common/modules/android/replace-dependencies.nix of nix-on-droid
+   sets it.  */
+#define EF_ANDROID_REAL_NAMES 0x80000000
+extern LOCAL bool fakechroot_real_names;
+
 /* A trace of the wrappers' calls, if ANDROID_DEBUG is set at the start.  */
 extern LOCAL bool fakechroot_debugging;
 LOCAL int fakechroot_debug (const char *, ...);
@@ -113,27 +119,14 @@ LOCAL bool fakechroot_localdir (const char *);
  *  - files/usr is the app's own $PREFIX, and was ANDROID_BASE itself until
  *    2.44.  Symbolic links made back then, in the store above all, still point
  *    to files/usr/nix/... and so on, where there are links to the directories
- *    of today.  What they name is /nix/..., not /usr/nix/...  */
+ *    of today.  What they name is /nix/..., not /usr/nix/...
+ *
+ * A program that hands names to system calls of its own (Bun), or to programs of
+ * Android's (Java, for Gradle), needs the real ones.  It says so in its ELF
+ * header, and that goes for it and not for what it starts.  */
 static inline const char *chroot_name(const char *path)
 {
-    /* ANDROID_DISABLE_NARROW: suppress prefix stripping in libc-level
-     * readback paths (getcwd, readlink, etc.).  Callers that mix libc
-     * calls with direct syscalls (e.g. Bun's Zig-based module resolver)
-     * see the stripped bare form come back from libc, then feed it into
-     * a raw openat that never reaches this code at all — the kernel returns
-     * ENOENT because the bare path does not exist on the real filesystem.
-     * Setting this env var keeps paths in their real-fs form throughout,
-     * so raw syscalls succeed.  The expand direction (add prefix) still
-     * runs unchanged.
-     *
-     * ADAPTED FOR GLIBC: was FAKECHROOT_DISABLE_NARROW.  Renamed because there
-     * is no preloaded libfakechroot any more -- this is a knob on libc itself.
-     * The name is part of the interface: it is set by
-     * common/overlays/{claude-code-launcher.c,go-proot.nix} and
-     * common/pkgs/proot-android.nix, and deliberately unset in
-     * hosts/nix-on-droid/home.nix, so the two repos must move together with the
-     * android-glibc.nix pin.  go-proot calls it REQUIRED.  */
-    if (!PATH_IS_BELOW(path, ANDROID_BASE) || getenv("ANDROID_DISABLE_NARROW")) {
+    if (!PATH_IS_BELOW(path, ANDROID_BASE) || fakechroot_real_names) {
         return NULL;
     }
 

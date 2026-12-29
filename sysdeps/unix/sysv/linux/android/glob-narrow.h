@@ -18,7 +18,7 @@
        so on GLOB_NOMATCH it walked a gl_pathv that was never filled,
      * indexing from 0 under GLOB_DOOFFS, where glibc fills the leading gl_offs
        slots with NULL and stores matches above them -- strcpy from NULL,
-     * an open-coded prefix strip that ignored both ANDROID_DISABLE_NARROW and
+     * an open-coded prefix strip that ignored both the programs with real names and
        the '/'-boundary test, so <BASE-parent>/usrlocal narrowed to "local".
 
    One inline function, two callers, no room to drift.  Keep it that way: if a
@@ -39,7 +39,7 @@
 
    narrow_chroot_path rewrites in place -- stripping a prefix only shortens the
    string -- so there is no temp buffer and no copy of a filesystem-supplied
-   path.  It also owns the ANDROID_DISABLE_NARROW check and the boundary rule,
+   path.  It also owns the check for programs with real names and the boundary rule,
    which is the point of routing through it rather than open-coding a
    strncmp/memmove here.  Call only when glob returned 0; on any error
    gl_pathv may be untouched.  */

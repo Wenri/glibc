@@ -57,6 +57,9 @@
 #include <sys/statfs.h>
 #include <sys/statvfs.h>
 #include <sys/syscall.h>
+#include <elf.h>
+#include <libgen.h>
+#include <stddef.h>
 /* Standalone test: takes -DANDROID_BASE from the build command line like
    the library proper (and exec-test.c) -- see config.h.  */
 #ifndef ANDROID_BASE
@@ -88,7 +91,20 @@ static int raw_exists(const char *p){ struct stat st;
   return raw(__NR_newfstatat,AT_FDCWD,(long)p,(long)&st,AT_SYMLINK_NOFOLLOW)==0; }
 static void raw_rmdir(const char *p){ raw(__NR_unlinkat,AT_FDCWD,(long)p,AT_REMOVEDIR,0); }
 static void raw_unlink(const char *p){ raw(__NR_unlinkat,AT_FDCWD,(long)p,0,0); }
+/* As a copy with the flag in its header: its own names are the kernel's, and
+   those of what it starts are not.  */
+static int names (void)
+{
+  char cwd[PATH_MAX];
+  if (chdir ("/nix") != 0 || getcwd (cwd, sizeof cwd) == NULL)
+    return 1;
+  puts (cwd);
+  fflush (stdout);
+  return system ("pwd -P");
+}
 int main(int argc,char**argv){
+  if (argc > 1 && !strcmp (argv[1], "--names"))
+    return names ();
   int expect=(argc>1&&!strcmp(argv[1],"--expect-translation")), fails=0;
   const char *rel="/fc-behave-probe"; char ub[512]; snprintf(ub,sizeof ub,"%s%s",BASE,rel);
   printf("  raw sees / and BASE as %s objects\n",
@@ -308,6 +324,28 @@ int main(int argc,char**argv){
         printf ("  realpath(\"/nix/../nix\")      %s\n", ok ? "ok" : "MISMATCH");
         if (!ok) fails++;
         free (rp); } }
+  if (!raw_exists ("/nix") && expect && is_dynamic ())
+    { static char buf[1 << 20]; char copy[] = "/tmp/behave-test.XXXXXX", out[256] = "";
+      ssize_t n = readlink ("/proc/self/exe", buf, sizeof buf - 1);
+      buf[n < 0 ? 0 : n] = '\0';
+      int from = open (buf, O_RDONLY), to = mkstemp (copy);
+      while ((n = read (from, buf, sizeof buf)) > 0)
+        if (write (to, buf, n) != n) break;
+      /* EF_ANDROID_REAL_NAMES */
+      pwrite (to, "\200", 1, offsetof (Elf64_Ehdr, e_flags) + 3);
+      fchmod (to, 0700); close (from); close (to);
+      /* The compiler may have left another libc in RUNPATH: hand on this one.  */
+      Dl_info libc;
+      if (dladdr (puts, &libc) != 0)
+        setenv ("LD_LIBRARY_PATH", dirname (strdupa (libc.dli_fname)), 1);
+      snprintf (buf, sizeof buf, "%s --names", copy);
+      FILE *p = popen (buf, "r");
+      if (p != NULL) { fread (out, 1, sizeof out - 1, p); pclose (p); }
+      unsetenv ("LD_LIBRARY_PATH");
+      unlink (copy);
+      int ok = !strcmp (out, BASE "/nix\n/nix\n");
+      printf ("  a program with real names     %s\n", ok ? "ok" : "MISMATCH");
+      if (!ok) { printf ("    %s", out); fails++; } }
   /* The kernel walks a path from where it is in the root for the last time, which
      may be its end: /data in here is not Android's.  */
   if (!raw_exists ("/nix") && expect)

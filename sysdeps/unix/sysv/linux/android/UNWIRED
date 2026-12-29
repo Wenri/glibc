@@ -9,7 +9,7 @@
 # reads as compiled, and the tree offered no way to tell.  Two of these
 # (__readlink_chk, __readlinkat_chk) are in verify-fc.sh's adapted_set, so they
 # are diffed against vendor on every run, and are documented as
-# ANDROID_DISABLE_NARROW readers -- three signals that they are live, against
+# narrow_chroot_path callers -- three signals that they are live, against
 # zero that they are not.  They contain two of the five copies of the narrow
 # rule, and neither can be tested.
 #
