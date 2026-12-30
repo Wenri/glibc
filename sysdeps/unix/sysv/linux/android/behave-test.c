@@ -60,6 +60,9 @@
 #include <elf.h>
 #include <libgen.h>
 #include <stddef.h>
+#include <iconv.h>
+#include <mntent.h>
+#include <time.h>
 /* Standalone test: takes -DANDROID_BASE from the build command line like
    the library proper (and exec-test.c) -- see config.h.  */
 #ifndef ANDROID_BASE
@@ -389,6 +392,38 @@ int main(int argc,char**argv){
                             && !strncmp (cwd, BASE "/home", sizeof BASE + 4));
       printf ("  home keeps its real name      %s\n", ok ? "ok" : "MISMATCH");
       if (!ok) fails++; }
+  /* What the libc opens for itself, by a name that it got (__open_nocancel).  The
+     zone is one with a fixed offset, made here.  */
+  if (!raw_exists ("/nix") && expect)
+    { char name[] = "/tmp/behave-own.XXXXXX", text[128]; int fd = mkstemp (name);
+      static const char zone[44 + 6 + 4] =
+        { 'T', 'Z', 'i', 'f', [39] = 1, [43] = 4, [46] = 0x15, 0x18, [50] = 'X', 'Y', 'Z' };
+      int ok = fd >= 0 && write (fd, zone, sizeof zone) == sizeof zone;
+      setenv ("TZ", name, 1); tzset ();
+      struct tm *t = localtime (&(time_t) { 0 });
+      ok = ok && t != NULL && t->tm_hour == 1 && t->tm_min == 30 && !strcmp (tzname[0], "XYZ");
+      printf ("  a time zone in the root       %s\n", ok ? "ok" : "MISMATCH");
+      if (!ok) fails++;
+      unsetenv ("TZ"); tzset ();
+
+      int n = snprintf (text, sizeof text, "device /place type options 0 0\n");
+      ok = ftruncate (fd, 0) == 0 && pwrite (fd, text, n, 0) == n;
+      FILE *m = setmntent (name, "r"); struct mntent *e = m ? getmntent (m) : NULL;
+      ok = ok && e != NULL && !strcmp (e->mnt_dir, "/place");
+      printf ("  setmntent                     %s\n", ok ? "ok" : "MISMATCH");
+      if (!ok) fails++;
+      if (m) endmntent (m);
+      close (fd); unlink (name);
+
+      /* Its tables are in the libc's own directory.  A static program has none.  */
+      if (is_dynamic ())
+        { iconv_t c = iconv_open ("UTF-8", "ISO-8859-15"); char out[4] = "", in[] = "\xa4";
+          char *from = in, *to = out; size_t left = 1, room = 3;
+          ok = c != (iconv_t) -1 && iconv (c, &from, &left, &to, &room) == 0
+               && !strcmp (out, "\xe2\x82\xac");
+          printf ("  iconv from ISO-8859-15        %s\n", ok ? "ok" : "MISMATCH");
+          if (!ok) fails++;
+          if (c != (iconv_t) -1) iconv_close (c); } }
   printf("%s\n",fails?"BEHAVIOURAL FAILURES":"behaviour as expected");
   return fails!=0;
 }

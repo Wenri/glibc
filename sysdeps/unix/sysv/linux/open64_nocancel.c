@@ -23,6 +23,17 @@
 
 #include <not-cancel.h>
 
+/* android: what the libc opens for itself comes through here: a stream with a "c"
+   in its mode (the time zone, the tables of iconv, setmntent), locales, catalogs,
+   utmp and the open action of posix_spawn.  Their names are those of a program,
+   its environment or the configuration, so they are names in the root, as they
+   are for __open.  ld.so translates its own and has a copy that does not, see
+   dl-open64_nocancel.c.  */
+#if IS_IN (libc)
+# include <config.h>
+# include "wrapper.h"
+#endif
+
 int
 __open64_nocancel (const char *file, int oflag, ...)
 {
@@ -35,6 +46,15 @@ __open64_nocancel (const char *file, int oflag, ...)
       mode = va_arg (arg, int);
       va_end (arg);
     }
+
+#if IS_IN (libc)
+  char fakechroot_buf[FAKECHROOT_PATH_MAX];
+
+  if (file != NULL
+      && (file = expand_chroot_path (file, fakechroot_buf)) == NULL)
+    /* Too long to translate; errno is already ENAMETOOLONG.  */
+    return -1;
+#endif
 
   return INLINE_SYSCALL_CALL (openat, AT_FDCWD, file, oflag | O_LARGEFILE,
 			      mode);

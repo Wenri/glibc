@@ -304,9 +304,9 @@ static int t_lstat_poisoned (void)
 /* ------------------------------------------------------------------------
    6.  posix_spawn's open file action carried an untranslated path.
 
-   __spawni_child opens it with __open_nocancel, which no wrapper covers, so the
-   child failed and exited 127 with no diagnostic.  Translating at registration
-   fixes it.  Child mode: assert the action's fd is open, exit 42.  */
+   __spawni_child opens it with __open_nocancel, which did not translate then, so
+   the child failed and exited 127 with no diagnostic.  Child mode: assert the
+   action's fd is open, exit 42.  */
 static const char *self_path;
 
 static int t_spawn_addopen (void)

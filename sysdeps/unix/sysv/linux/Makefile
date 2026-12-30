@@ -690,6 +690,7 @@ dl-routines += \
 sysdep-rtld-routines += \
   dl-brk \
   dl-getcwd \
+  dl-open64_nocancel \
   dl-openat64 \
   dl-opendir \
   dl-sbrk \
@@ -1088,15 +1089,6 @@ android-support-io      := libfakechroot \
 android-wrappers := $(android-wrappers-$(subdir))
 android-objs     := $(android-wrappers) $(android-support-$(subdir))
 
-# Defined UNCONDITIONALLY, unlike android-inc below, because two files that need
-# it live in subdirs with no android objects at all: catgets/open_catalog.c and
-# login/utmpname.c are translated in place rather than wrapped.  android-inc is
-# assigned inside the ifneq, so for those subdirs it expands to EMPTY -- which is
-# silent-failure mode 2 from the comment above, where the imported sources'
-# #include <config.h> picked up glibc's own and 91 files compiled to nothing.
-# One definition, referenced twice, so the two cannot drift.
-android-inc-path := -I$(..)sysdeps/unix/sysv/linux/android
-
 ifneq ($(android-objs),)
 
 # The imported sources are unmodified, so their `#include <config.h>' and
@@ -1117,7 +1109,7 @@ ifneq ($(android-objs),)
 # The quoted include needs no help: it misses in $(objpfx), then walks the -I
 # list to +sysdep-includes' own -I$(..)sysdeps/unix/sysv/linux, which is
 # present for every TU in the tree and is ordered AFTER include/ on purpose.
-android-inc := $(android-inc-path)
+android-inc := -I$(..)sysdeps/unix/sysv/linux/android
 
 # android/syscall.h includes nine Boost.PP headers, so syscall.c and
 # sigaction.c do not compile without them.  Boost.PP is header-only AND
@@ -1271,37 +1263,15 @@ sysdep_routines += $(addprefix fc-,$(android-objs))
 
 $(foreach f,$(android-objs),$(eval CFLAGS-fc-$(f).c += $(android-inc)))
 
-# posix_spawn's OPEN file action carries a path that the child opens with
-# __open_nocancel (spawni.c:214) -- no wrapper covers that, so the child would
-# open it untranslated and exit 127 silently.  Translate where the action is
-# REGISTERED, which is ordinary context: no child stack, no vfork-safety
-# question.  The chdir action needs nothing; spawni.c:257 uses wrapped __chdir.
-#
-# Its own flag, not a shared one: this file's symbol is not being taken over by
-# a wrapper, so it needs no rename guard -- same distinction spawni.c makes
-# below.
-#
-# Inside this ifneq on purpose: android-inc is only assigned here, and posix is
-# a subdir with android-objs, which is the subdir that compiles this file.
-CFLAGS-spawn_faction_addopen.c += -DANDROID_SPAWN_FACTION_TRANSLATE $(android-inc)
+# __open_nocancel and __open64_nocancel are one function here, translated IN PLACE
+# rather than wrapped: it is not public, so there is no name to take over.  Until
+# 2026-12 it was left as it was, and three of its callers translated for
+# themselves (catopen, utmpname, posix_spawn_file_actions_addopen).  The others
+# looked in Android's root: the time zone, iconv's tables, setmntent, locales.
+# Inside this ifneq because android-inc is only assigned here, and io has objects.
+CFLAGS-open64_nocancel.c += $(android-inc)
 
 endif
-
-# Two more files translated IN PLACE rather than wrapped, for the same reason as
-# spawn_faction_addopen: each records or opens a path through __open_nocancel,
-# which no wrapper covers, and neither needs new exported-symbol surface to fix.
-#
-#   catgets/open_catalog.c  two opens -- and wrapping catopen would miss the
-#                           second, whose path is built here from an NLSPATH
-#                           template and never passes through catopen's argument
-#   login/utmpname.c        records a name that __libc_setutent opens later
-#
-# OUTSIDE the ifneq, and using android-inc-path rather than android-inc: neither
-# `catgets' nor `login' has any android objects, so android-inc is unassigned for
-# those subdirs and would expand to empty -- the exact scoping mistake the long
-# comment above this section was written about.
-CFLAGS-open_catalog.c += -DANDROID_CATGETS_TRANSLATE $(android-inc-path)
-CFLAGS-utmpname.c     += -DANDROID_UTMP_TRANSLATE    $(android-inc-path)
 
 # posix_spawn runs args->exec IN the CLONE_VM|CLONE_VFORK child, on the stack
 # spawni.c sizes for itself.  Wiring execve makes that pointer __fc_execve,

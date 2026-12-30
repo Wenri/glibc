@@ -70,8 +70,8 @@ execlp
 execv
 execvp
 
-# -- fts/ftw: not a gap.  Both descend by dirfd + basename through wrapped
-#    __openat64_nocancel / __opendir, so the translation already applies.
+# -- fts/ftw: not a gap.  Both descend by dirfd + basename, which needs no
+#    translation, and start through wrapped __opendir / __open.
 #    fts.c and ftw.c are reached only via fts64.c/ftw64.c, which are here too.
 fts
 fts64
@@ -111,10 +111,9 @@ dlopen
 #    would be the __statfs double-wrapper hazard.
 glob64
 
-# -- posix_spawn/posix_spawnp: superseded by the in-place route
-#    (-DANDROID_SPAWN_FACTION_TRANSLATE / -DANDROID_SPAWN_STACK, ../Makefile),
-#    which translates at action-registration time rather than inside the vfork
-#    child.
+# -- posix_spawn/posix_spawnp: glibc's own end in __execve, __chdir and
+#    __open_nocancel, which translate, in the child, on a stack with room for it
+#    (-DANDROID_SPAWN_STACK, ../Makefile).
 posix_spawn
 posix_spawnp
 

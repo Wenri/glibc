@@ -61,15 +61,16 @@ echo "== 1. ld.so must be fakechroot-free =="
 leak=$(nm "$LD" 2>/dev/null | grep -Ei 'fakechroot|__fc_|rel2abs|getcwd_real' | wc -l)
 [ "$leak" -eq 0 ] && note "undefined fakechroot syms in ld.so" "0  ok" \
                   || { note "undefined fakechroot syms in ld.so" "$leak  FAIL"; fail=1; }
-# ALL SEVEN dual-compiled sources, not just the first two.  access.c, readlink.c,
-# stat64.c, lstat64.c, fstatat64.c, getcwd.c and opendir.c are each compiled
-# twice from the same text -- once for libc, once via their dl-*.c twin for
+# ALL EIGHT dual-compiled sources, not just the first two.  access.c, readlink.c,
+# stat64.c, lstat64.c, fstatat64.c, getcwd.c, opendir.c and open64_nocancel.c are
+# each compiled twice from the same text -- once for libc, once via their dl-*.c twin for
 # ld.so.  In the rtld copy the source's `#if IS_IN (rtld)' arm is the ONLY thing
 # re-emitting these names; get that arm wrong and the loader silently loses a
 # symbol it needs (elf/dl-android-paths.h:218,225, elf/dl-load.c:1833,
 # sysdeps/generic/dl-unistd.h).  This check only covered __access and __readlink
-# while the other five were unprotected.
-for s in __access __readlink __stat64 __lstat64 __fstatat64 __getcwd __opendir; do
+# while the others were unprotected.
+for s in __access __readlink __stat64 __lstat64 __fstatat64 __getcwd __opendir \
+         __open64_nocancel; do
   n=$(nm "$LD" 2>/dev/null | grep -c " $s\$")
   [ "$n" -ge 1 ] && note "ld.so has its own $s" "ok" || { note "ld.so has its own $s" "MISSING"; fail=1; }
 done
