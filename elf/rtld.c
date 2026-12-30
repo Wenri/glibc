@@ -1047,8 +1047,9 @@ load_audit_modules (struct link_map *main_map, struct audit_list *audit_list)
 }
 
 /* Check if the executable is not actually dynamically linked, and
-   invoke it directly in that case.  */
-static void
+   invoke it directly in that case.  Return true for a static PIE, which
+   dl_main starts without an execve if it can (dl-sigsys.h).  */
+static bool
 rtld_chain_load (struct link_map *main_map, char *argv0)
 {
   /* The dynamic loader run against itself.  */
@@ -1060,13 +1061,16 @@ rtld_chain_load (struct link_map *main_map, char *argv0)
   /* With DT_NEEDED dependencies, the executable is dynamically
      linked.  */
   if (__glibc_unlikely (main_map->l_info[DT_NEEDED] != NULL))
-    return;
+    return false;
 
   /* If the executable has program interpreter, it is dynamically
      linked.  */
   for (size_t i = 0; i < main_map->l_phnum; ++i)
     if (main_map->l_phdr[i].p_type == PT_INTERP)
-      return;
+      return false;
+
+  if (DL_SIGSYS_START && main_map->l_ld != NULL)
+    return true;
 
   const char *pathname = _dl_argv[0];
   if (argv0 != NULL)
@@ -1127,7 +1131,8 @@ rtld_setup_main_map (struct link_map *main_map)
 	/* This tells us where to find the dynamic section,
 	   which tells us everything we need to do.  */
 	main_map->l_ld = (void *) main_map->l_addr + ph->p_vaddr;
-	main_map->l_ld_readonly = (ph->p_flags & PF_W) == 0;
+	/* Already set if ld.so was run as a command, see dl-load.c.  */
+	main_map->l_ld_readonly |= (ph->p_flags & PF_W) == 0;
 	break;
       case PT_INTERP:
 	/* This "interpreter segment" was used by the program loader to
@@ -1591,8 +1596,9 @@ dl_main (const ElfW(Phdr) *phdr,
       /* Now the map for the main executable is available.  */
       main_map = GL(dl_ns)[LM_ID_BASE]._ns_loaded;
 
+      bool static_pie = false;
       if (__glibc_likely (state.mode == rtld_mode_normal))
-	rtld_chain_load (main_map, argv0);
+	static_pie = rtld_chain_load (main_map, argv0);
 
       phdr = main_map->l_phdr;
       phnum = main_map->l_phnum;
@@ -1633,6 +1639,12 @@ dl_main (const ElfW(Phdr) *phdr,
 
       /* Adjust arguments for the application entry point.  */
       _dl_start_args_adjust (_dl_argv - orig_argv, skip_env);
+
+      if (static_pie)
+	{
+	  _dl_set_process_name (_dl_argv[0]);
+	  _dl_sigsys_start (*user_entry, _dl_argv - 1);
+	}
     }
   else
     {

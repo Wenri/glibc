@@ -965,7 +965,8 @@ static const char *
 _dl_map_object_scan_phdrs (struct dl_pt_load_iterator *it,
 			   struct link_map *l, int mode,
 			   unsigned int *stack_flagsp, bool *has_holesp,
-			   bool *empty_dynamicp, int *errvalp)
+			   bool *empty_dynamicp, bool *has_interpp,
+			   int *errvalp)
 {
   ElfW(Addr) prev_mapend = 0;
   struct dl_machine_phdr_info minfo;
@@ -1033,6 +1034,10 @@ _dl_map_object_scan_phdrs (struct dl_pt_load_iterator *it,
 
 	case PT_PHDR:
 	  l->l_phdr = (void *) ph->p_vaddr;
+	  break;
+
+	case PT_INTERP:
+	  *has_interpp = true;
 	  break;
 
 	case PT_TLS:
@@ -1244,14 +1249,21 @@ _dl_map_object_from_fd (const char *name, const char *origname, int fd,
     struct dl_pt_load_iterator it;
     bool has_holes;
     bool empty_dynamic = false;
+    bool has_interp = false;
 
     _dl_pt_load_iterator_init (&it, fd, fbp, header.e_phoff, l->l_phnum);
     has_holes = false;
 
     errstring = _dl_map_object_scan_phdrs (&it, l, mode, &stack_flags,
-					   &has_holes, &empty_dynamic, &errval);
+					   &has_holes, &empty_dynamic,
+					   &has_interp, &errval);
     if (__glibc_unlikely (errstring != NULL))
       goto lose;
+
+    /* A static PIE that rtld_chain_load starts relocates itself, and its
+       dynamic section has to be as it is in the file.  */
+    if ((mode & __RTLD_OPENEXEC) != 0 && !has_interp)
+      l->l_ld_readonly = 1;
 
     if (__glibc_unlikely (it.nloadcmds == 0))
       {

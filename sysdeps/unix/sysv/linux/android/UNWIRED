@@ -26,6 +26,7 @@ behave-test
 exec-test
 safety-test
 sigsys-test
+static-pie-test
 smoke-test
 
 # -- Preprocess to nothing anyway: their HAVE_* guard is deliberately left

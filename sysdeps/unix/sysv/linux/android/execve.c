@@ -349,9 +349,10 @@ LOCAL exec_ctx_t exec_prepare(const char *filename)
             debug("exec: ELF needs wrapper, PT_INTERP: %s", ctx.hashbang);
         }
     } else if (result == 0) {
-        /* Valid ELF but no PT_INTERP = static binary, needs wrapper for sigaction setup */
+        /* Valid ELF but no PT_INTERP = static binary: ld.so starts a static PIE
+         * with the handler for SIGSYS in place, see dl-sigsys.c */
         ctx.type = EXEC_TYPE_ELFLOADER_ELF;
-        debug("exec: static ELF binary, using wrapper for sigaction setup");
+        debug("exec: static ELF binary, using wrapper for the SIGSYS handler");
     } else {
         /* Not ELF or read error - let kernel handle it directly */
         ctx.type = EXEC_TYPE_DIRECT_ELF;

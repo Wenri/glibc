@@ -27,12 +27,19 @@
    issues a blocked syscall is already covered, and because there is then a
    single install point with no "did the other one do it?" coordination.
 
-   NOTE it does NOT cover static binaries, contrary to what nix-on-droid/docs/SECCOMP.md used
-   to claim.  fakechroot's execve routes a PT_INTERP-less binary through ld.so
-   "for sigaction setup", but rtld_chain_load (elf/rtld.c:1056) finds no
-   DT_NEEDED and no PT_INTERP, discards the mapping and calls __rtld_execve --
-   a real execve syscall, which resets every signal disposition.  Static
-   coverage comes from a second copy of this file in libc.a instead.
+   Of static binaries it covers those that are position independent.  fakechroot's
+   execve routes a binary without PT_INTERP through ld.so, whose rtld_chain_load
+   (elf/rtld.c) would run it by a real execve, which resets every signal
+   disposition.  A static PIE is started by _dl_sigsys_start below instead, and
+   its /proc/self/exe is ld.so then.  One with a fixed address still goes by
+   execve: many of those, Go's above all, find or restart themselves by that
+   link.  What is linked with our own libc.a has a second copy of this file.
+
+   No handler helps a program that makes a blocked syscall while all signals are
+   blocked, as glibc does in every new thread and musl in setgid: the kernel
+   kills it.  So patchnar lets static programs answer these syscalls themselves
+   (patchelf --android-syscalls), and the handler is there for what that does not
+   find, such as code generated at run time.
 
    The handler body is a rewrite of android/sigaction.c:172-218
    rather than an include of it: that file's every path calls debug(), which is
@@ -308,6 +315,26 @@ _dl_sigsys_install (void)
     }
 }
 
+#if IS_IN (rtld)
+/* As the kernel starts a program, with argc on top of the stack and, in x0, no
+   function to register with atexit.  The program relocates itself and sets up
+   its own TLS; nothing of ld.so but the handler is used from here on.  */
+void
+_dl_sigsys_start (uintptr_t entry, void *sp)
+{
+  _dl_sigsys_install ();
+
+  register uintptr_t x16 asm ("x16") = entry;
+  asm volatile ("mov	sp, %0\n\t"
+		"mov	x0, xzr\n\t"
+		"mov	x29, xzr\n\t"
+		"mov	x30, xzr\n\t"
+		"br	x16"
+		: : "r" (sp), "r" (x16) : "x0", "x30", "memory");
+  __builtin_unreachable ();
+}
+#endif
+
 #else /* !__aarch64__ */
 
 int
@@ -320,5 +347,13 @@ void
 _dl_sigsys_install (void)
 {
 }
+
+#if IS_IN (rtld)
+void
+_dl_sigsys_start (uintptr_t entry, void *sp)
+{
+  __builtin_trap ();
+}
+#endif
 
 #endif

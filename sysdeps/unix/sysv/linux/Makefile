@@ -989,7 +989,7 @@ endif # $(subdir) == string
 # Sources are a byte-for-byte vendor import under android/ (see
 # nix-on-droid/docs/ANDROID-GLIBC.md); the fc-*.c files here are the build-visible
 # wrappers.  Every build-visible source is fc-PREFIXED and lives here, NOT in
-# the module directory, and there is deliberately NO vpath: the module holds 160
+# the module directory, and there is deliberately NO vpath: the module holds 161
 # files named after libc functions (getcwd.c, opendir.c, ...), so a vpath makes
 # them silently SHADOW glibc's own sources of the same name.  That is invisible
 # until a shadowed routine happens to be wired -- it first showed up as

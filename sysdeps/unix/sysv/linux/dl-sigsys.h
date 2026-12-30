@@ -19,9 +19,22 @@
 #ifndef _DL_SIGSYS_H
 #define _DL_SIGSYS_H 1
 
+#include <stdint.h>
+
 /* Install ld.so's SIGSYS handler.  Called once, from the end of dl_main.
    Internal to ld.so.  */
 extern void _dl_sigsys_install (void) attribute_hidden;
+
+/* Install it and start a static PIE that ld.so has mapped, at ENTRY and with
+   SP pointing to argc.  An execve would start it without the handler.
+   Internal to ld.so, and only there if DL_SIGSYS_START is nonzero.  */
+#ifdef __aarch64__
+# define DL_SIGSYS_START 1
+#else
+# define DL_SIGSYS_START 0
+#endif
+extern void _dl_sigsys_start (uintptr_t entry, void *sp)
+     attribute_hidden __attribute__ ((__noreturn__));
 
 /* Exchange the application's SIGSYS disposition with the one ld.so has
    recorded for chaining.  *HANDLER and *FLAGS are in/out: the recorded pair is
